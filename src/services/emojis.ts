@@ -59,7 +59,7 @@ export async function syncApplicationEmojis(): Promise<void> {
   const payload = await listed.json() as { items?: ApplicationEmoji[] };
   syncedApplicationEmojis = payload.items ?? [];
   const existing = new Set(syncedApplicationEmojis.map(item => item.name.toLowerCase()));
-  let uploaded = 0, skipped = 0, failed = 0;
+  let uploaded = 0, skipped = 0, failed = 0, removed = 0;
   for (const emoji of images) {
     if (existing.has(emoji.name)) { skipped++; continue; }
     const response = await fetch(endpoint, {
@@ -73,9 +73,16 @@ export async function syncApplicationEmojis(): Promise<void> {
     }
     await new Promise(resolve => setTimeout(resolve, 450));
   }
+  const desiredNames = new Set(images.map(emoji => emoji.name.toLowerCase()));
+  for (const obsolete of syncedApplicationEmojis.filter(emoji => !desiredNames.has(emoji.name.toLowerCase()))) {
+    const response = await fetch(endpoint + "/" + obsolete.id, { method: "DELETE", headers });
+    if (response.ok) removed++;
+    else logger.warn({ emoji: obsolete.name, status: response.status }, "Obsolete application emoji could not be removed");
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
   const refreshed = await fetch(endpoint, { headers });
   if (refreshed.ok) {
     const latest = await refreshed.json() as { items?: ApplicationEmoji[] };
     syncedApplicationEmojis = latest.items ?? syncedApplicationEmojis;
-  }\n  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, available: syncedApplicationEmojis.length }, "Continue red application emoji synchronization complete");
+  }\n  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, removed, available: syncedApplicationEmojis.length }, "Continue red application emoji synchronization complete");
 }
