@@ -494,3 +494,194 @@ export async function advanceQueue(guildId: string, shoukaku: Shoukaku, ended?: 
     logger.info({ guildId }, "Music queue finished");
   }
 }
+
+
+export async function handlePrefixMusicCommand(message: Message, command: string, args: string[]): Promise<boolean> {
+  const guild = message.guild;
+  if (!guild) return false;
+  const guildId = guild.id;
+  if (!["play","join","stay","skip","stop","leave","pause","resume","volume","queue","nowplaying","shuffle","loop","autoplay","previous","seek","clearqueue","remove","lyrics","album"].includes(command)) return false;
+  if (!message.member) return true;
+  const playerForGuild = () => shoukaku?.players.get(guildId) as Player | undefined;
+  if (!shoukaku) { await message.reply("Music is unavailable: Lavalink is not configured."); return true; }
+
+  const connectFromMessage = async (): Promise<Player | null> => {
+    const member = await guild.members.fetch(message.author.id);
+    const voice = member.voice.channel;
+    if (!voice) { await message.reply("Join a voice channel first."); return null; }
+    let player = playerForGuild();
+    const existingChannel = voiceChannels.get(guildId);
+    if (player && existingChannel && existingChannel !== voice.id) {
+      await message.reply("Continue is already active in another voice channel."); return null;
+    }
+    if (!player) {
+      player = await shoukaku.joinVoiceChannel({ guildId, channelId: voice.id, shardId: guild.shardId, deaf: true });
+      voiceChannels.set(guildId, voice.id);
+      player.on("end", () => {
+        const ended = currentTracks.get(guildId);
+        void advanceQueue(guildId, shoukaku, ended).catch(error => logger.error({ guildId, error }, "Prefix music queue advance failed"));
+      });
+      player.on("closed", () => { if (!stay247.has(guildId)) voiceChannels.delete(guildId); });
+      await player.setGlobalVolume(volumes.get(guildId) ?? 70);
+    }
+    return player;
+  };
+
+  if (command === "play" || command === "join" || command === "stay") {
+    const player = await connectFromMessage();
+    if (!player) return true;
+    if (command === "join") { await message.reply("Joined your voice channel."); return true; }
+    if (command === "stay") {
+      const channelId = voiceChannels.get(guildId);
+      if (channelId) stay247.set(guildId, channelId);
+      await message.reply("24/7 voice mode enabled.");
+      return true;
+    }
+    const query = args.join(" ").trim();
+    if (!query) { await message.reply(`Usage: ${config.PREFIX}play <SoundCloud URL or search>`); return true; }
+    if (/^https?:\\/\\//i.test(query) && !/^https?:\\/\\/(?:soundcloud\\.com|on\\.soundcloud\\.com)\\//i.test(query)) {
+      await message.reply("Use a SoundCloud URL or search phrase with this Lavalink source.");
+      return true;
+    }
+    const track = await resolveTrack(player, query);
+    if (!track) { await message.reply("No playable SoundCloud result was found."); return true; }
+    if (currentTracks.has(guildId)) {
+      const queue = queues.get(guildId) ?? [];
+      queue.push(track); queues.set(guildId, queue);
+      await message.reply(`Added to queue: **${track.title}** — ${track.author}`);
+    } else {
+      await startTrack(guildId, player, track);
+      const card = await buildMusicCard(track, "Now playing", guildId);
+      const sent = await message.reply({ components: [card.container], files: [card.attachment], flags: card.flags });
+      activeMusicCards.set(guildId, sent);
+    }
+    return true;
+  }
+
+  if (command === "queue") {
+    const current = currentTracks.get(guildId);
+    const queue = queues.get(guildId) ?? [];
+    const lines = [current ? `Now playing: ${trackLine(current)}` : "Nothing is playing.", ...queue.slice(0, 15).map((track, i) => trackLine(track, i + 1))];
+    await message.reply(lines.join("\\n").slice(0, 1900) || "The queue is empty.");
+    return true;
+  }
+  if (command === "nowplaying") {
+    const current = currentTracks.get(guildId);
+    if (!current) { await message.reply("Nothing is currently playing."); return true; }
+    const card = await buildMusicCard(current, "Now playing", guildId);
+    const sent = await message.reply({ components: [card.container], files: [card.attachment], flags: card.flags });
+    activeMusicCards.set(guildId, sent);
+    return true;
+  }
+  if (command === "album" || command === "lyrics") {
+    const current = currentTracks.get(guildId);
+    if (!current) { await message.reply("Nothing is currently playing."); return true; }
+    if (command === "album") {
+      await message.reply(`**${current.title}**\\nArtist: ${current.author}\\nAlbum: ${current.album ?? "Album metadata unavailable"}\\nDuration: ${formatTime(current.duration ?? 0)}`);
+      return true;
+    }
+    try {
+      const lyrics = await lookupLyrics(current);
+      if (!lyrics) { await message.reply("No lyrics were found for this track."); return true; }
+      const chunks = lyrics.match(/[\\s\\S]{1,1800}/g) ?? [];
+      await message.reply(`**Lyrics — ${current.title}**\\n${chunks[0]}`);
+      for (const chunk of chunks.slice(1)) await message.channel.send(chunk);
+    } catch (error) {
+      logger.warn({ error, title: current.title }, "Prefix lyrics lookup failed");
+      await message.reply("Lyrics lookup is temporarily unavailable.");
+    }
+    return true;
+  }
+
+  const player = playerForGuild();
+  if (command === "leave" || command === "stop") {
+    queues.delete(guildId); currentTracks.delete(guildId); previousTracks.delete(guildId);
+    trackPositionMs.delete(guildId); trackStartedAt.delete(guildId); trackPausedAt.delete(guildId);
+    loopModes.delete(guildId); autoPlay.delete(guildId); paused.delete(guildId);
+    await updateMusicCard(guildId, null, "Playback stopped"); activeMusicCards.delete(guildId);
+    if (command === "stop" && stay247.has(guildId) && player) {
+      await player.stopTrack();
+      await updateVoiceStatus(guildId, "silently waiting...");
+      await message.reply("Playback stopped; 24/7 mode remains connected.");
+    } else {
+      stay247.delete(guildId); await updateVoiceStatus(guildId, null);
+      if (player) await shoukaku.leaveVoiceChannel(guildId);
+      voiceChannels.delete(guildId);
+      await message.reply("Playback stopped and voice session cleared.");
+    }
+    return true;
+  }
+  if (command === "autoplay") {
+    const enabled = args[0]?.toLowerCase() !== "off";
+    if (enabled) autoPlay.add(guildId); else autoPlay.delete(guildId);
+    await message.reply(`Autoplay ${enabled ? "enabled" : "disabled"}.`);
+    return true;
+  }
+  if (command === "loop") {
+    const mode = (args[0] ?? "off").toLowerCase();
+    if (!["off","track","queue"].includes(mode)) { await message.reply("Usage: $loop off|track|queue"); return true; }
+    loopModes.set(guildId, mode as LoopMode);
+    await message.reply(`Loop mode: **${mode}**`);
+    return true;
+  }
+  if (command === "shuffle") {
+    const queue = queues.get(guildId) ?? [];
+    for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j]!, queue[i]!]; }
+    queues.set(guildId, queue);
+    await message.reply(`Shuffled ${queue.length} queued tracks.`);
+    return true;
+  }
+  if (command === "clearqueue") {
+    const count = (queues.get(guildId) ?? []).length; queues.delete(guildId);
+    await message.reply(`Removed ${count} queued tracks.`);
+    return true;
+  }
+  if (command === "remove") {
+    const position = Number(args[0]);
+    const queue = queues.get(guildId) ?? [];
+    if (!Number.isInteger(position) || position < 1 || position > queue.length) { await message.reply("Usage: $remove <queue position>"); return true; }
+    const removed = queue.splice(position - 1, 1)[0]!;
+    queues.set(guildId, queue);
+    await message.reply(`Removed **${removed.title}**.`);
+    return true;
+  }
+  if (command === "skip") {
+    if (!player) { await message.reply("Nothing is playing."); return true; }
+    await player.stopTrack(); await message.reply("Skipped the current track."); return true;
+  }
+  if (command === "previous") {
+    if (!player) { await message.reply("Nothing is playing."); return true; }
+    const previous = previousTracks.get(guildId);
+    if (!previous) { await message.reply("No previous track is saved."); return true; }
+    const current = currentTracks.get(guildId);
+    if (current) queues.set(guildId, [current, ...(queues.get(guildId) ?? [])]);
+    await startTrack(guildId, player, previous);
+    await message.reply(`Playing **${previous.title}** again.`);
+    return true;
+  }
+  if (!player) { await message.reply("Nothing is playing."); return true; }
+  if (command === "pause") {
+    await player.setPaused(true); pauseClock(guildId); paused.add(guildId);
+    await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused");
+    await message.reply("Playback paused."); return true;
+  }
+  if (command === "resume") {
+    await player.setPaused(false); resumeClock(guildId); paused.delete(guildId);
+    await updateMusicCard(guildId, currentTracks.get(guildId) ?? null);
+    await message.reply("Playback resumed."); return true;
+  }
+  if (command === "volume") {
+    const volume = Number(args[0]);
+    if (!Number.isInteger(volume) || volume < 1 || volume > 100) { await message.reply("Usage: $volume 1-100"); return true; }
+    await player.setGlobalVolume(volume); volumes.set(guildId, volume);
+    await message.reply(`Volume set to ${volume}%.`); return true;
+  }
+  if (command === "seek") {
+    const seconds = Number(args[0]);
+    if (!Number.isFinite(seconds) || seconds < 0 || seconds * 1000 > (currentTracks.get(guildId)?.duration ?? 0)) { await message.reply("Provide a valid position in seconds."); return true; }
+    await player.seekTo(seconds * 1000); seekClock(guildId, seconds * 1000);
+    await updateMusicCard(guildId, currentTracks.get(guildId) ?? null);
+    await message.reply(`Seeked to ${formatTime(seconds * 1000)}.`); return true;
+  }
+  return false;
+}
