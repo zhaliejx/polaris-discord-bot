@@ -5,6 +5,14 @@ import { config } from "../config.js";
 import { logger } from "./logger.js";
 
 type ZipImage = { name: string; data: Buffer };
+type ApplicationEmoji = { id: string; name: string; animated?: boolean };
+let syncedApplicationEmojis: ApplicationEmoji[] = [];
+
+export function getApplicationEmojiPrompt(): string {
+  if (!syncedApplicationEmojis.length) return "";
+  const available = syncedApplicationEmojis.slice(0, 80).map(emoji => `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>`).join(" ");
+  return `\nAvailable custom red emoji pack (use these exact tokens): ${available}\nIn ordinary conversational replies, use one or two relevant custom emojis naturally in most casual responses. Keep technical instructions, code, moderation incidents, and serious topics restrained; never spam emojis.`;
+}
 function readZipImages(zip: Buffer): ZipImage[] {
   let end = -1;
   for (let i = zip.length - 22; i >= Math.max(0, zip.length - 65_558); i--) {
@@ -41,7 +49,7 @@ function readZipImages(zip: Buffer): ZipImage[] {
   return [...found.values()];
 }
 export async function syncApplicationEmojis(): Promise<void> {
-  const archive = new URL("../../Black_Emoji_Pack.zip", import.meta.url);
+  const archive = new URL("../../Red_Emoji_Pack.zip", import.meta.url);
   const zip = await readFile(archive);
   const images = readZipImages(zip);
   const endpoint = "https://discord.com/api/v10/applications/" + config.DISCORD_CLIENT_ID + "/emojis";
@@ -64,5 +72,5 @@ export async function syncApplicationEmojis(): Promise<void> {
     }
     await new Promise(resolve => setTimeout(resolve, 450));
   }
-  logger.info({ archiveEntries: images.length, uploaded, skipped, failed }, "Continue application emoji synchronization complete");
+  const refreshed = await fetch(endpoint, { headers });\n  if (refreshed.ok) {\n    const latest = await refreshed.json() as { items?: ApplicationEmoji[] };\n    syncedApplicationEmojis = latest.items ?? syncedApplicationEmojis;\n  }\n  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, available: syncedApplicationEmojis.length }, "Continue red application emoji synchronization complete");
 }
