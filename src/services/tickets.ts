@@ -1,4 +1,4 @@
-import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits, type ChatInputCommandInteraction, type ButtonInteraction, type TextChannel } from "discord.js";
+import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, ContainerBuilder, MessageFlags, PermissionFlagsBits, TextDisplayBuilder, type ChatInputCommandInteraction, type ButtonInteraction, type TextChannel } from "discord.js";
 import { prisma } from "../index.js";
 
 export async function createTicket(interaction: ChatInputCommandInteraction): Promise<void> {
@@ -23,10 +23,11 @@ export async function createTicket(interaction: ChatInputCommandInteraction): Pr
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder().setCustomId("ticket:close").setLabel("Close ticket").setStyle(ButtonStyle.Danger)
   );
-  await channel.send({
-    content: `Hello <@${interaction.user.id}>. Support will be with you shortly. Please describe your issue.\n${settings?.staffRoleId ? `Support team: <@&${settings.staffRoleId}>\n` : ""}Use the button when the issue is resolved.`,
-    components: [row]
-  });
+  const panel = new ContainerBuilder().setAccentColor(0x8fc9ff)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      `## Polaris Support\nHello <@${interaction.user.id}>. Support will be with you shortly. Please describe your issue.\n${settings?.staffRoleId ? `**Support team:** <@&${settings.staffRoleId}>\n` : ""}Use the button below when the issue is resolved.`
+    ));
+  await channel.send({ components: [panel, row], flags: MessageFlags.IsComponentsV2 });
   await interaction.reply({ content: `Your ticket has been created: <#${channel.id}>`, ephemeral: true });
 }
 
