@@ -144,7 +144,7 @@ async function startTrack(guildId: string, player: Player, track: TrackInfo): Pr
   await player.playTrack({ track: { encoded: track.encoded } });
 }
 function normalizeArtist(value: string): string {
-  return value.toLocaleLowerCase().replace(/\\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
+  return value.toLocaleLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
 }
 async function searchAutoplay(player: Player, query: string): Promise<TrackInfo[]> {
   try {
