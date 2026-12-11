@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model GuildConfig {
+  id                String   @id
+  prefix            String   @default("!")
+  logChannelId      String?
+  welcomeChannelId  String?
+  ticketCategoryId  String?
+  modRoleIds        String[] @default([])
+  aiEnabled         Boolean  @default(true)
+  aiSystemPrompt    String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model ModerationCase {
+  id          String   @id @default(cuid())
+  guildId     String
+  targetId    String
+  moderatorId String
+  action      String
+  reason      String?
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([guildId, targetId, createdAt])
+}
+
+model Ticket {
+  id          String   @id @default(cuid())
+  guildId     String
+  channelId   String   @unique
+  openerId    String
+  subject     String?
+  status      String   @default("OPEN")
+  closedBy    String?
+  createdAt   DateTime @default(now())
+  closedAt    DateTime?
+
+  @@index([guildId, status])
+}
+
+model AutomodRule {
+  id        String   @id @default(cuid())
+  guildId   String
+  name      String
+  kind      String
+  enabled   Boolean  @default(true)
+  config    Json
+  createdAt DateTime @default(now())
+
+  @@index([guildId, enabled])
+}
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  guildId   String
+  userId    String
+  messages  Json
+  updatedAt DateTime @updatedAt
+
+  @@unique([guildId, userId])
+}
