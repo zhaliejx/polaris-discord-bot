@@ -16,6 +16,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
 COPY --from=build /app/dist ./dist
+COPY Black_Emoji_Pack.zip ./Black_Emoji_Pack.zip
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/node_modules/@prisma ./node_modules/@prisma
 USER node
