@@ -157,22 +157,79 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "help") {
-      await interaction.reply({
-        content: [
-          "**Continue**",
-          "`/server` — Minecraft Java and Bedrock status.",
-          "`/balance`, `/daily`, `/work`, `/pay`, `/deposit`, `/withdraw`, `/leaderboard` — Economy.",
-          "`/rank`, `/levels` — XP and leveling.",
-          "`/giveaway` — Timed giveaways (staff). `/reactionrole` — Reaction-based role assignment (staff).",
-          "`/safety` — Anti-raid and anti-nuke configuration (administrators).",
-          "`/ticket` — Open private support.",
-          "`/suggest` — Submit a community suggestion.",
-          "`/ai` — Ask the AI assistant.",
-          "`/play`, `/skip`, `/pause`, `/resume`, `/stop`, `/volume`, `/queue`, `/nowplaying`, `/shuffle`, `/loop`, `/clearqueue`, `/remove` — Music controls.",
-          "`/warn`, `/warnings`, `/kick`, `/ban`, `/unban`, `/timeout`, `/purge`, `/lock`, `/unlock`, `/slowmode` — Moderation tools.",
-          "`/setlogs`, `/setwelcome`, `/setsuggestions`, `/setticketcategory`, `/setticketstaffrole`, `/aisettings`, `/automod` — Server configuration."
-        ].join("\n"), ephemeral: true
-      }); return;
+      const help = new EmbedBuilder()
+        .setColor(0xe53945)
+        .setAuthor({ name: "CONTINUE  /  COMMAND GUIDE" })
+        .setDescription("A quick guide to the tools available in this server. Commands marked **Staff** or **Admin** require the corresponding Discord permissions.")
+        .addFields(
+          { name: "GENERAL", value: [
+            "`/help` — Show this command guide.",
+            "`/ping` — Check bot latency.",
+            "`/server` — View Minecraft Java and Bedrock status.",
+            "`/ai` — Ask the Continue AI assistant."
+          ].join("\n"), inline: false },
+          { name: "ECONOMY", value: [
+            "`/balance [user]` — Check a wallet and bank balance.",
+            "`/daily` — Claim your daily coins.",
+            "`/work` — Earn coins from a shift.",
+            "`/pay user amount` — Send coins to a member.",
+            "`/deposit amount` / `/withdraw amount` — Move coins between wallet and bank.",
+            "`/leaderboard` — View the richest members."
+          ].join("\n"), inline: false },
+          { name: "LEVELS & XP", value: [
+            "`/rank [user]` — View a member's level and XP.",
+            "`/levels leaderboard` — View the Canvas level leaderboard."
+          ].join("\n"), inline: false },
+          { name: "MUSIC", value: [
+            "`/play query` — Play a track or search SoundCloud.",
+            "`/join` / `/leave` — Join or leave voice.",
+            "`/nowplaying` / `/queue` — View playback and upcoming tracks.",
+            "`/pause` / `/resume` / `/skip` / `/previous` — Control playback.",
+            "`/volume percent` / `/seek seconds` — Adjust playback.",
+            "`/loop mode` / `/shuffle` / `/remove position` / `/clearqueue` — Manage the queue.",
+            "`/autoplay enabled` — Automatically find another track.",
+            "`/stay enabled` — Keep the bot connected 24/7.",
+            "`/stop` — Stop playback."
+          ].join("\n"), inline: false },
+          { name: "COMMUNITY", value: [
+            "`/ticket [subject]` — Open a private support ticket.",
+            "`/suggest content` — Submit a suggestion.",
+            "`/giveaway` — Create a giveaway. **Staff**",
+            "`/reactionrole` — Configure a reaction role. **Staff**"
+          ].join("\n"), inline: false },
+          { name: "MODERATION", value: [
+            "`/warn` / `/warnings` — Manage and review warnings. **Staff**",
+            "`/kick` / `/ban` / `/unban` — Manage member access. **Staff**",
+            "`/timeout` — Temporarily restrict a member. **Staff**",
+            "`/purge amount` — Delete recent messages. **Staff**",
+            "`/lock` / `/unlock` / `/slowmode` — Manage channel access and rate limits. **Staff**"
+          ].join("\n"), inline: false },
+          { name: "SERVER CONFIGURATION", value: [
+            "`/setlogs` — Choose the log channel. **Admin**",
+            "`/setwelcome` — Choose the welcome channel. **Admin**",
+            "`/setsuggestions` — Choose the suggestions channel. **Admin**",
+            "`/setticketcategory` / `/setticketstaffrole` — Configure tickets. **Admin**",
+            "`/aisettings` — Configure the AI assistant. **Admin**",
+            "`/automod` — Configure automod. **Admin**",
+            "`/safety` — Configure anti-raid and anti-nuke protection. **Admin**"
+          ].join("\n"), inline: false }
+        )
+        .setFooter({ text: "Continue  •  Polaris SMP" });
+      if (config.OWNER_ID === interaction.user.id) {
+        help.addFields({
+          name: "BOT OWNER",
+          value: [
+            "`/eco give user amount [destination]` — Grant coins.",
+            "`/levels set user level [xp]` — Set a member's level.",
+            "`/levels give user amount` — Grant XP.",
+            "`/levels reset user` — Reset a member's progress.",
+            "`/restart` or `/owner restart` — Restart Continue."
+          ].join("\n"),
+          inline: false
+        });
+      }
+      await interaction.reply({ embeds: [help], ephemeral: true });
+      return;
     }
     if (command === "ai") {
       await interaction.deferReply();
