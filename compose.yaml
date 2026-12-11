@@ -1,13 +1,26 @@
 services:
   bot:
-    build: .
+    build:
+      context: .
+      target: runtime
     restart: unless-stopped
     env_file: .env
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       lavalink:
         condition: service_started
+
+  migrate:
+    build:
+      context: .
+      target: build
+    restart: "no"
+    env_file: .env
+    command: ["npx", "prisma", "migrate", "deploy"]
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   postgres:
     image: postgres:17-alpine
