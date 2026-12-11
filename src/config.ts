@@ -20,6 +20,9 @@ const schema = z.object({
   MINECRAFT_BEDROCK_HOST: z.string().optional(),
   MINECRAFT_BEDROCK_PORT: z.coerce.number().int().positive().default(19132),
   STATUS_POLL_INTERVAL_SECONDS: z.coerce.number().int().positive().default(60),
+  DASHBOARD_CLIENT_SECRET: z.string().optional(),
+  DASHBOARD_REDIRECT_URI: z.string().url().optional(),
+  DASHBOARD_PORT: z.coerce.number().int().positive().default(3000),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   LOG_LEVEL: z.string().default("info")
 });
