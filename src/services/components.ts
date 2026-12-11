@@ -44,3 +44,20 @@ export function enforceComponentsV2(interaction: any): void {
     interaction[method] = (payload: any = {}, ...rest: any[]) => original(componentsV2Payload(payload), ...rest);
   }
 }
+
+
+/** Apply the Components V2 adapter to message-based command output. */
+export function enforceMessageComponentsV2(message: any): void {
+  if (message.__polarisComponentsV2) return;
+  Object.defineProperty(message, "__polarisComponentsV2", { value: true });
+  if (typeof message.reply === "function") {
+    const originalReply = message.reply.bind(message);
+    message.reply = (payload: any = {}, ...rest: any[]) => originalReply(componentsV2Payload(payload), ...rest);
+  }
+  const channel = message.channel;
+  if (channel && typeof channel.send === "function" && !channel.__polarisComponentsV2) {
+    Object.defineProperty(channel, "__polarisComponentsV2", { value: true });
+    const originalSend = channel.send.bind(channel);
+    channel.send = (payload: any = {}, ...rest: any[]) => originalSend(componentsV2Payload(payload), ...rest);
+  }
+}
