@@ -73,8 +73,7 @@ const commands = [
   new SlashCommandBuilder().setName("pause").setDescription("Pause playback."),
   new SlashCommandBuilder().setName("resume").setDescription("Resume playback."),
   new SlashCommandBuilder().setName("volume").setDescription("Set playback volume.")
-    .addIntegerOption((o) => o.setName("percent").setDescription("Volume from 1 to 100").setMinValue(1).setMaxValue(100).setRequired(true))
-
+    .addIntegerOption((o) => o.setName("percent").setDescription("Volume from 1 to 100").setMinValue(1).setMaxValue(100).setRequired(true)),
   new SlashCommandBuilder().setName("balance").setDescription("View your Polaris coin balance.")
     .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
   new SlashCommandBuilder().setName("daily").setDescription("Claim your daily coin reward."),
