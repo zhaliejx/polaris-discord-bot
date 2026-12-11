@@ -157,7 +157,7 @@ client.on("interactionCreate", async (interaction) => {
   enforceComponentsV2(interaction);
   try {
     if (interaction.isStringSelectMenu() && interaction.customId === "help:category") {
-      await interaction.update({ components: [buildHelpPanel(client.user!.displayAvatarURL(), interaction.values[0])], flags: HELP_COMPONENT_FLAGS });
+      await interaction.update({ components: [buildHelpPanel((client.user?.displayAvatarURL() ?? ""), interaction.values[0])], flags: HELP_COMPONENT_FLAGS });
       return;
     }
     if (interaction.isButton()) {
@@ -203,7 +203,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "help") {
-      await interaction.reply({ components: [buildHelpPanel(client.user!.displayAvatarURL())], flags: HELP_COMPONENT_FLAGS });
+      await interaction.reply({ components: [buildHelpPanel((client.user?.displayAvatarURL() ?? ""))], flags: HELP_COMPONENT_FLAGS });
       return;
     }
     if (command === "ai") {
