@@ -9,7 +9,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 async function loadServerInfo(): Promise<string> {
   try {
     // Reload on every request so server-info.txt edits take effect without a restart.
-    return (await readFile(resolve(process.cwd(), "server-info.txt"), "utf8")).trim().slice(0, 12_000);
+    return (await readFile(resolve(process.cwd(), "server-info.txt"), "utf8")).trim().slice(0, 50_000);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return "";
     throw error;
