@@ -11,6 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://polaris:ci-placeholder@localhost:5432/polaris_bot?schema=public
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: polaris
+          POSTGRES_PASSWORD: ci-placeholder
+          POSTGRES_DB: polaris_bot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U polaris -d polaris_bot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +36,8 @@ jobs:
         run: npx prisma validate
       - name: Generate Prisma client
         run: npx prisma generate
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
       - name: Typecheck
         run: npm run typecheck
       - name: Build
