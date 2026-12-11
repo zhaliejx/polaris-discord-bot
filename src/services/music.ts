@@ -1,24 +1,22 @@
-import { Shoukaku, type Player } from "shoukaku";
-import { PermissionFlagsBits, type ChatInputCommandInteraction } from "discord.js";
+import { Connectors, Shoukaku, type Player } from "shoukaku";
+import { type ChatInputCommandInteraction } from "discord.js";
 import { config } from "../config.js";
 
-const queues = new Map<string, Array<{ encoded: string; title: string; author: string; uri: string }>>();
+const queues = new Map<string, Array<{ encoded: string; title: string; author: string }>>();
 
 export function createMusic(client: import("discord.js").Client): Shoukaku | null {
   if (!config.LAVALINK_HOST || !config.LAVALINK_PASSWORD) return null;
-  const protocol = config.LAVALINK_SECURE === "true" ? "https" : "http";
-  const url = `${config.LAVALINK_HOST}:${config.LAVALINK_PORT}`;
   const shoukaku = new Shoukaku(
-    new (requireConnector())(client),
-    [{ name: config.LAVALINK_NAME, url, auth: config.LAVALINK_PASSWORD, secure: protocol === "https" }]
+    new Connectors.DiscordJS(client),
+    [{
+      name: config.LAVALINK_NAME,
+      url: `${config.LAVALINK_HOST}:${config.LAVALINK_PORT}`,
+      auth: config.LAVALINK_PASSWORD,
+      secure: config.LAVALINK_SECURE === "true"
+    }]
   );
   shoukaku.on("error", (name, error) => console.error(`Lavalink node ${name}:`, error));
   return shoukaku;
-}
-
-// Kept as a small indirection so the Discord.js connector remains explicit.
-function requireConnector(): typeof import("shoukaku").Connectors.DiscordJS {
-  return (require("shoukaku") as typeof import("shoukaku")).Connectors.DiscordJS;
 }
 
 export async function handleMusic(interaction: ChatInputCommandInteraction, shoukaku: Shoukaku | null): Promise<void> {
@@ -40,24 +38,29 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     if (!voice) { await interaction.reply({ content: "Join a voice channel first.", ephemeral: true }); return; }
     const query = interaction.options.getString("query", true).trim();
     if (/^(https?:\/\/)/i.test(query) && !/^https?:\/\/(?:soundcloud\.com|on\.soundcloud\.com)\//i.test(query)) {
-      await interaction.reply({ content: "For safety and source compatibility, use a SoundCloud URL or search phrase.", ephemeral: true });
+      await interaction.reply({ content: "Use a SoundCloud URL or search phrase. Other URL sources are not enabled on this Lavalink node.", ephemeral: true });
       return;
     }
     await interaction.deferReply();
     const active = player ?? await shoukaku.joinVoiceChannel({
       guildId, channelId: voice.id, shardId: interaction.guild.shardId, deaf: true
     });
-    const node = active.node;
-    const result = await node.rest.resolve(query.startsWith("http") ? query : `scsearch:${query}`);
+    if (!player) {
+      active.on("end", (event) => {
+        if (event.reason === "replaced") return;
+        void advanceQueue(guildId, shoukaku).catch((error) => console.error("Queue advance failed", error));
+      });
+    }
+    const result = await active.node.rest.resolve(query.startsWith("http") ? query : `scsearch:${query}`);
     const first = result?.data?.[0];
     if (!first || !("encoded" in first)) {
       await interaction.editReply("No playable SoundCloud result was found.");
       return;
     }
-    const track = first as { encoded: string; info: { title: string; author: string; uri?: string } };
+    const track = first as { encoded: string; info: { title: string; author: string } };
     const queue = queues.get(guildId) ?? [];
     if (active.track) {
-      queue.push({ encoded: track.encoded, title: track.info.title, author: track.info.author, uri: track.info.uri || "" });
+      queue.push({ encoded: track.encoded, title: track.info.title, author: track.info.author });
       queues.set(guildId, queue);
       await interaction.editReply(`Added to queue: **${track.info.title}** — ${track.info.author}`);
     } else {
