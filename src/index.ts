@@ -76,7 +76,11 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.reply({
         content: [
           "**Polaris SMP Bot**",
-          "`/server` — Minecraft Java status.",
+          "`/server` — Minecraft Java and Bedrock status.",
+          "`/balance`, `/daily`, `/work`, `/pay`, `/deposit`, `/withdraw`, `/leaderboard` — Economy.",
+          "`/rank`, `/levels` — XP and leveling.",
+          "`/giveaway` — Timed giveaways (staff). `/reactionrole` — Reaction-based role assignment (staff).",
+          "`/safety` — Anti-raid and anti-nuke configuration (administrators).",
           "`/ticket` — Open private support.",
           "`/suggest` — Submit a community suggestion.",
           "`/ai` — Ask the NVIDIA-powered assistant.",
