@@ -15,6 +15,7 @@ export interface PolarisCardInput {
   subtitle: string;
   detail?: string;
   avatarUrl?: string;
+  progress?: number;
 }
 
 export interface LevelsLeaderboardEntry {
@@ -122,6 +123,14 @@ export async function createPolarisCard(input: PolarisCardInput) {
     ctx.fillStyle = "#ff3434";
     ctx.font = "600 23px sans-serif";
     ctx.fillText(input.detail.slice(0, 70), 66, 292, 980);
+  }
+
+  if (typeof input.progress === "number") {
+    const progress = Math.max(0, Math.min(1, input.progress));
+    ctx.fillStyle = "#5a3439";
+    ctx.fillRect(66, 326, 1060, 9);
+    ctx.fillStyle = "#ff3434";
+    ctx.fillRect(66, 326, 1060 * progress, 9);
   }
 
   ctx.fillStyle = "#a86b6b";
