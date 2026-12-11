@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits, type ChatInputCommandInteraction, type ButtonInteraction } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits, type ChatInputCommandInteraction, type ButtonInteraction, type TextChannel } from "discord.js";
 import { prisma } from "../index.js";
 
 export async function createTicket(interaction: ChatInputCommandInteraction): Promise<void> {
@@ -39,7 +39,8 @@ export async function closeTicket(interaction: ButtonInteraction): Promise<void>
   await prisma.ticket.update({ where: { channelId: interaction.channelId }, data: { status: "CLOSED", closedBy: interaction.user.id, closedAt: new Date() } });
   await interaction.reply({ content: "Ticket closed. This channel will be archived shortly." });
   if (interaction.channel?.type === ChannelType.GuildText) {
-    await interaction.channel.setName(`closed-${interaction.channel.name}`.slice(0, 100)).catch(() => undefined);
-    await interaction.channel.permissionOverwrites.edit(ticket.openerId, { SendMessages: false }).catch(() => undefined);
+    const channel = interaction.channel as TextChannel;
+    await channel.setName(`closed-${channel.name}`.slice(0, 100)).catch(() => undefined);
+    await channel.permissionOverwrites.edit(ticket.openerId, { SendMessages: false }).catch(() => undefined);
   }
 }
