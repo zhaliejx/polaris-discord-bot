@@ -88,7 +88,8 @@ async function buildMusicCard(track: TrackInfo | null, title = "Now playing", gu
     kind: "NOW_PLAYING",
     title,
     subtitle: track?.title ?? "Nothing is currently playing",
-    detail: track ? `${track.author}${track.album ? " · " + track.album : ""}${guildId && track.duration ? " · " + formatTime(playbackPosition(guildId)) + " / " + formatTime(track.duration) : ""}` : "Use /play to start listening"
+    detail: track ? `${track.author}${track.album ? " · " + track.album : ""}${guildId && track.duration ? " · " + formatTime(playbackPosition(guildId)) + " / " + formatTime(track.duration) : ""}` : "Use /play to start listening",
+    ...(track?.duration && guildId ? { progress: playbackPosition(guildId) / track.duration } : {})
   });
   if (track) card.container.addActionRowComponents(controls());
   return card;
@@ -344,7 +345,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "nowplaying") {
     const current = currentTracks.get(guildId);
     if (!current) { await interaction.reply({ content: `${icon.warning} Nothing is currently playing.`, ephemeral: true }); return; }
-    const card = await createPolarisCard({ kind: "NOW_PLAYING", title: "Now playing", subtitle: current.title, detail: `${current.author}${current.album ? " · " + current.album : ""} · ${formatTime(playbackPosition(guildId))} / ${formatTime(current.duration ?? 0)}` });
+    const card = await createPolarisCard({ kind: "NOW_PLAYING", title: "Now playing", subtitle: current.title, detail: `${current.author}${current.album ? " · " + current.album : ""} · ${formatTime(playbackPosition(guildId))} / ${formatTime(current.duration ?? 0)}`, ...(current.duration ? { progress: playbackPosition(guildId) / current.duration } : {}) });
     card.container.addActionRowComponents(controls());
     await interaction.reply({ components: [card.container], files: [card.attachment], flags: card.flags });
     const message = await interaction.fetchReply();
