@@ -3,8 +3,8 @@ import { config } from "../config.js";
 type Edition = "java" | "bedrock";
 type UptimeStats = { samples: number; onlineSamples: number };
 export type MinecraftStatus =
-  | { online: true; playersOnline: number; playersMax: number; version: string; motd: string; uptimePercent: number; uptimeSamples: number }
-  | { online: false; error: string; uptimePercent: number; uptimeSamples: number };
+  | { online: true; playersOnline: number; playersMax: number; version: string; motd: string; uptimePercent: number; uptimeSamples: number; latencyMs: number }
+  | { online: false; error: string; uptimePercent: number; uptimeSamples: number; latencyMs?: number };
 
 type McStatusResponse = {
   online?: boolean;
@@ -28,15 +28,16 @@ function recordSample<T extends { online: boolean }>(edition: Edition, status: T
 
 async function queryStatus(edition: Edition, host: string | undefined, port: number): Promise<MinecraftStatus> {
   if (!host) return recordSample(edition, { online: false, error: `${edition} server host is not configured.` });
+  const startedAt = Date.now();
   try {
     const address = encodeURIComponent(`${host}:${port}`);
     const response = await fetch(`https://api.mcstatus.io/v2/status/${edition}/${address}?timeout=5`, {
       signal: AbortSignal.timeout(7000),
       headers: { accept: "application/json" }
     });
-    if (!response.ok) return recordSample(edition, { online: false, error: "The status provider could not reach the server." });
+    if (!response.ok) return recordSample(edition, { online: false, error: "The status provider could not reach the server.", latencyMs: Date.now() - startedAt });
     const data = await response.json() as McStatusResponse;
-    if (!data.online) return recordSample(edition, { online: false, error: "The server is offline or unreachable." });
+    if (!data.online) return recordSample(edition, { online: false, error: "The server is offline or unreachable.", latencyMs: Date.now() - startedAt });
     const version = typeof data.version?.name === "string"
       ? data.version.name
       : data.version?.name?.clean || "Unknown";
@@ -45,10 +46,11 @@ async function queryStatus(edition: Edition, host: string | undefined, port: num
       playersOnline: data.players?.online ?? 0,
       playersMax: data.players?.max ?? 0,
       version,
-      motd: data.motd?.clean || "Welcome to Polaris SMP."
+      motd: data.motd?.clean || "Welcome to Polaris SMP.",
+      latencyMs: Date.now() - startedAt
     });
   } catch {
-    return recordSample(edition, { online: false, error: "The status request timed out or the status provider is unavailable." });
+    return recordSample(edition, { online: false, error: "The status request timed out or the status provider is unavailable.", latencyMs: Date.now() - startedAt });
   }
 }
 
