@@ -1,6 +1,8 @@
 import { EmbedBuilder, PermissionFlagsBits, type ChatInputCommandInteraction, type Message } from "discord.js";
 import { prisma } from "../index.js";
 
+const recentMessages = new Map<string, { content: string; count: number; timestamp: number }>();
+
 function reasonOf(interaction: ChatInputCommandInteraction): string {
   return interaction.options.getString("reason") || `Action by ${interaction.user.tag}`;
 }
