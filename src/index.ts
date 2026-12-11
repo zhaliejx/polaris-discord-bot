@@ -64,8 +64,8 @@ client.on("interactionCreate", async (interaction) => {
           "`/ticket` — Open private support.",
           "`/ai` — Ask the NVIDIA-powered assistant.",
           "`/play`, `/skip`, `/pause`, `/resume`, `/stop`, `/volume` — Music controls.",
-          "`/warn`, `/kick`, `/ban`, `/unban`, `/timeout` — Moderation tools.",
-          "`/setlogs`, `/setticketcategory`, `/aisettings` — Server configuration."
+          "`/warn`, `/warnings`, `/kick`, `/ban`, `/unban`, `/timeout`, `/purge`, `/lock`, `/unlock`, `/slowmode` — Moderation tools.",
+          "`/setlogs`, `/setticketcategory`, `/setticketstaffrole`, `/aisettings`, `/automod` — Server configuration."
         ].join("\n"), ephemeral: true
       }); return;
     }
@@ -84,7 +84,31 @@ client.on("interactionCreate", async (interaction) => {
       )) { await interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true }); return; }
       await handleModeration(interaction); return;
     }
-    if (["setlogs", "setticketcategory", "aisettings", "automod"].includes(command)) {
+    if (command === "warnings") {
+      if (!interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) { await interaction.reply({ content: "Moderate Members permission is required.", ephemeral: true }); return; }
+      const user = interaction.options.getUser("user", true);
+      const rows = await prisma.moderationCase.findMany({ where: { guildId: interaction.guildId!, targetId: user.id, action: "WARN" }, orderBy: { createdAt: "desc" }, take: 10 });
+      await interaction.reply({ content: rows.length ? rows.map((item, i) => `**${i + 1}.** ${item.reason || "No reason"} — <t:${Math.floor(item.createdAt.getTime() / 1000)}:R>`).join("\\n") : `No recorded warnings for <@${user.id}>.`, ephemeral: true }); return;
+    }
+    if (command === "purge") {
+      if (!interaction.channel || !interaction.channel.isTextBased() || !("bulkDelete" in interaction.channel)) { await interaction.reply({ content: "This command requires a text channel.", ephemeral: true }); return; }
+      const amount = interaction.options.getInteger("amount", true);
+      await interaction.deferReply({ ephemeral: true });
+      const deleted = await interaction.channel.bulkDelete(amount, true);
+      await interaction.editReply(`Deleted ${deleted.size} recent messages. Messages older than 14 days are skipped by Discord.`); return;
+    }
+    if (command === "lock" || command === "unlock") {
+      if (!interaction.guild || !interaction.channel || !("permissionOverwrites" in interaction.channel)) { await interaction.reply({ content: "This command requires a server text channel.", ephemeral: true }); return; }
+      await interaction.channel.permissionOverwrites.edit(interaction.guild.roles.everyone, { SendMessages: command === "unlock" ? null : false });
+      await interaction.reply({ content: `Channel ${command === "lock" ? "locked" : "unlocked"}.` }); return;
+    }
+    if (command === "slowmode") {
+      if (!interaction.channel || !("setRateLimitPerUser" in interaction.channel)) { await interaction.reply({ content: "This command requires a text channel.", ephemeral: true }); return; }
+      const seconds = interaction.options.getInteger("seconds", true);
+      await interaction.channel.setRateLimitPerUser(seconds);
+      await interaction.reply({ content: `Slowmode set to ${seconds} seconds.` }); return;
+    }
+    if (["setlogs", "setticketcategory", "setticketstaffrole", "aisettings", "automod"].includes(command)) {
       if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
         await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
       }
@@ -97,6 +121,10 @@ client.on("interactionCreate", async (interaction) => {
         const category = interaction.options.getChannel("category", true);
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { ticketCategoryId: category.id } });
         await interaction.reply({ content: `New tickets will be created in **${category.name}**.`, ephemeral: true });
+      } else if (command === "setticketstaffrole") {
+        const role = interaction.options.getRole("role", true);
+        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { staffRoleId: role.id } });
+        await interaction.reply({ content: `Ticket staff role set to <@&${role.id}>.`, ephemeral: true });
       } else if (command === "aisettings") {
         const enabled = interaction.options.getBoolean("enabled", true);
         const prompt = interaction.options.getString("system_prompt");
