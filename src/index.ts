@@ -37,8 +37,8 @@ function chunkAiResponse(content: string, maxLength = 1200): string[] {
   let remaining = content.trim();
 
   while (remaining.length > maxLength) {
-    let splitAt = remaining.lastIndexOf("\\n\\n", maxLength);
-    if (splitAt < Math.floor(maxLength * 0.4)) splitAt = remaining.lastIndexOf("\\n", maxLength);
+    let splitAt = remaining.lastIndexOf(String.fromCharCode(10) + String.fromCharCode(10), maxLength);
+    if (splitAt < Math.floor(maxLength * 0.4)) splitAt = remaining.lastIndexOf(String.fromCharCode(10), maxLength);
     if (splitAt < Math.floor(maxLength * 0.4)) splitAt = remaining.lastIndexOf(" ", maxLength);
     if (splitAt <= 0) splitAt = maxLength;
 
