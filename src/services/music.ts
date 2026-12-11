@@ -379,7 +379,7 @@ export async function handleMusicButton(interaction: ButtonInteraction, shoukaku
     const previous = previousTracks.get(guildId);
     if (!previous) { await interaction.reply({ content: `${icon.warning} No previous track saved.`, ephemeral: true }); return; }
     await startTrack(guildId, player, previous);
-    await interaction.reply({ content: `${icon.previous} Replaying **${previous.title}**.`, ephemeral: true });
+    await interaction.reply({ content: `${icon.previous} Replaying **${previous.title}**.` });
   } else if (id === "music:stop") {
     queues.delete(guildId); currentTracks.delete(guildId); loopModes.delete(guildId); autoPlay.delete(guildId); paused.delete(guildId);
     await updateMusicCard(guildId, null, "Playback stopped"); activeMusicCards.delete(guildId);
