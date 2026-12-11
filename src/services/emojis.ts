@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { inflateRawSync } from "node:zlib";
 import { basename, extname } from "node:path";
 import { config } from "../config.js";
@@ -73,17 +73,24 @@ export async function syncApplicationEmojis(): Promise<void> {
     }
     await new Promise(resolve => setTimeout(resolve, 450));
   }
-  const desiredNames = new Set(images.map(emoji => emoji.name.toLowerCase()));
-  for (const obsolete of syncedApplicationEmojis.filter(emoji => !desiredNames.has(emoji.name.toLowerCase()))) {
-    const response = await fetch(endpoint + "/" + obsolete.id, { method: "DELETE", headers });
-    if (response.ok) removed++;
-    else logger.warn({ emoji: obsolete.name, status: response.status }, "Obsolete application emoji could not be removed");
-    await new Promise(resolve => setTimeout(resolve, 300));
-  }
+  // Preserve every existing application emoji; this sync only adds missing pack entries.
   const refreshed = await fetch(endpoint, { headers });
-  if (refreshed.ok) {
-    const latest = await refreshed.json() as { items?: ApplicationEmoji[] };
-    syncedApplicationEmojis = latest.items ?? syncedApplicationEmojis;
-  }
-  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, removed, available: syncedApplicationEmojis.length }, "Continue red application emoji synchronization complete");
+  if (!refreshed.ok) throw new Error("Could not refresh application emojis: HTTP " + refreshed.status);
+  const latest = await refreshed.json() as { items?: ApplicationEmoji[] };
+  syncedApplicationEmojis = latest.items ?? [];
+
+  // Persist a complete name/ID/token index at the repository root for other services and operators.
+  const manifest = [
+    "# Continue application emoji registry",
+    "# Generated automatically at startup. Do not edit manually.",
+    "# Format: name | id | Discord mention",
+    "",
+    ...syncedApplicationEmojis
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(emoji => `${emoji.name} | ${emoji.id} | <${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>`)
+  ].join("\\n") + "\\n";
+  await writeFile(new URL("../../emoji-id.txt", import.meta.url), manifest, "utf8");
+
+  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, available: syncedApplicationEmojis.length, manifest: "emoji-id.txt" }, "Continue red application emoji synchronization complete");
 }
