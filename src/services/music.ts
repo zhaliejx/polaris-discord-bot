@@ -8,7 +8,7 @@ import { polarisPanel } from "./components.js";
 import { config } from "../config.js";
 import { logger } from "./logger.js";
 
-type TrackInfo = { encoded: string; title: string; author: string; uri?: string; duration?: number; genre?: string; tags?: string[] };
+type TrackInfo = { encoded: string; title: string; author: string; uri?: string; duration?: number; album?: string; genre?: string; tags?: string[] };
 type LoopMode = "off" | "track" | "queue";
 const queues = new Map<string, TrackInfo[]>();
 const currentTracks = new Map<string, TrackInfo>();
@@ -21,6 +21,34 @@ const paused = new Set<string>();
 const volumes = new Map<string, number>();
 const autoplayHistory = new Map<string, string[]>();
 const activeMusicCards = new Map<string, Message>();
+const trackPositionMs = new Map<string, number>();
+const trackStartedAt = new Map<string, number>();
+const trackPausedAt = new Map<string, number>();
+
+function playbackPosition(guildId: string): number {
+  const base = trackPositionMs.get(guildId) ?? 0;
+  const started = trackStartedAt.get(guildId);
+  return base + (started && !trackPausedAt.has(guildId) ? Date.now() - started : 0);
+}
+function formatTime(ms: number): string {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+function pauseClock(guildId: string): void {
+  if (trackPausedAt.has(guildId)) return;
+  trackPositionMs.set(guildId, playbackPosition(guildId));
+  trackStartedAt.delete(guildId);
+  trackPausedAt.set(guildId, Date.now());
+}
+function resumeClock(guildId: string): void {
+  if (!trackPausedAt.has(guildId)) return;
+  trackPausedAt.delete(guildId);
+  trackStartedAt.set(guildId, Date.now());
+}
+function seekClock(guildId: string, ms: number): void {
+  trackPositionMs.set(guildId, ms);
+  if (!trackPausedAt.has(guildId)) trackStartedAt.set(guildId, Date.now());
+}
 
 const icon = { music: "🎵", headphones: "🎧", queue: "📜", play: "▶️", pause: "⏸️", skip: "⏭️", stop: "⏹️", shuffle: "🔀", loop: "🔁", auto: "♾️", volume: "🔊", previous: "⏮️", success: "✅", warning: "⚠️", radio: "📻" };
 
@@ -55,12 +83,12 @@ function trackLine(track: TrackInfo, index?: number): string {
   const duration = track.duration ? ` · ${Math.floor(track.duration / 60000)}:${String(Math.floor(track.duration / 1000) % 60).padStart(2, "0")}` : "";
   return `${prefix} **${track.title}** — ${track.author}${duration}`;
 }
-async function buildMusicCard(track: TrackInfo | null, title = "Now playing") {
+async function buildMusicCard(track: TrackInfo | null, title = "Now playing", guildId?: string) {
   const card = await createPolarisCard({
     kind: "NOW_PLAYING",
     title,
     subtitle: track?.title ?? "Nothing is currently playing",
-    detail: track ? track.author : "Use /play to start listening"
+    detail: track ? `${track.author}${track.album ? " · " + track.album : ""}${guildId && track.duration ? " · " + formatTime(playbackPosition(guildId)) + " / " + formatTime(track.duration) : ""}` : "Use /play to start listening"
   });
   if (track) card.container.addActionRowComponents(controls());
   return card;
@@ -69,7 +97,7 @@ async function updateMusicCard(guildId: string, track: TrackInfo | null, title =
   const message = activeMusicCards.get(guildId);
   if (!message) return;
   try {
-    const card = await buildMusicCard(track, title);
+    const card = await buildMusicCard(track, title, guildId);
     await message.edit({ components: [card.container], files: [card.attachment], attachments: [] });
   } catch (error) {
     activeMusicCards.delete(guildId);
@@ -77,7 +105,7 @@ async function updateMusicCard(guildId: string, track: TrackInfo | null, title =
   }
 }
 async function sendTrackCard(interaction: ChatInputCommandInteraction, track: TrackInfo, queued = false): Promise<void> {
-  const card = await buildMusicCard(track, queued ? "Added to queue" : "Now playing");
+  const card = await buildMusicCard(track, queued ? "Added to queue" : "Now playing", interaction.guildId ?? undefined);
   const message = await interaction.editReply({ components: [card.container], files: [card.attachment], flags: card.flags });
   if (interaction.guildId && !queued) activeMusicCards.set(interaction.guildId, message);
 }
@@ -90,6 +118,8 @@ function toTrack(raw: any): TrackInfo | null {
     author: String(info.author ?? "Unknown artist"),
     ...(typeof info.uri === "string" ? { uri: info.uri } : {}),
     ...(typeof info.length === "number" ? { duration: info.length } : {}),
+    ...(typeof info.album === "string" && info.album.trim() ? { album: info.album.trim() } : {}),
+    ...(typeof raw.pluginInfo?.album === "string" && !info.album ? { album: raw.pluginInfo.album } : {}),
     ...(typeof info.genre === "string" && info.genre.trim() ? { genre: info.genre.trim() } : {}),
     ...(Array.isArray(info.tags) ? { tags: info.tags.filter((tag: unknown): tag is string => typeof tag === "string").slice(0, 5) } : {}),
     ...(typeof raw.pluginInfo?.genre === "string" && !info.genre ? { genre: raw.pluginInfo.genre } : {})
@@ -177,6 +207,9 @@ async function startTrack(guildId: string, player: Player, track: TrackInfo): Pr
   const current = currentTracks.get(guildId);
   if (current) previousTracks.set(guildId, current);
   currentTracks.set(guildId, track);
+  trackPositionMs.set(guildId, 0);
+  trackStartedAt.set(guildId, Date.now());
+  trackPausedAt.delete(guildId);
   await player.playTrack({ track: { encoded: track.encoded } });
   await updateVoiceStatus(guildId, `Playing: ${track.title}`);
   await updateMusicCard(guildId, track);
@@ -294,7 +327,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "nowplaying") {
     const current = currentTracks.get(guildId);
     if (!current) { await interaction.reply({ content: `${icon.warning} Nothing is currently playing.`, ephemeral: true }); return; }
-    const card = await createPolarisCard({ kind: "NOW_PLAYING", title: "Now playing", subtitle: current.title, detail: current.author });
+    const card = await createPolarisCard({ kind: "NOW_PLAYING", title: "Now playing", subtitle: current.title, detail: `${current.author}${current.album ? " · " + current.album : ""} · ${formatTime(playbackPosition(guildId))} / ${formatTime(current.duration ?? 0)}` });
     card.container.addActionRowComponents(controls());
     await interaction.reply({ components: [card.container], files: [card.attachment], flags: card.flags });
     const message = await interaction.fetchReply();
@@ -325,7 +358,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
 
   const player = shoukaku.players.get(guildId) as Player | undefined;
   if (command === "leave" || command === "stop") {
-    queues.delete(guildId); currentTracks.delete(guildId); previousTracks.delete(guildId); autoplayHistory.delete(guildId);
+    queues.delete(guildId); currentTracks.delete(guildId); previousTracks.delete(guildId); autoplayHistory.delete(guildId); trackPositionMs.delete(guildId); trackStartedAt.delete(guildId); trackPausedAt.delete(guildId);
     await updateMusicCard(guildId, null, "Playback stopped"); activeMusicCards.delete(guildId);
     loopModes.delete(guildId); autoPlay.delete(guildId); paused.delete(guildId);
     if (command === "stop" && stay247.has(guildId) && player) {
@@ -351,16 +384,16 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     await startTrack(guildId, player, previous);
     await interaction.reply({ content: `${icon.previous} Playing **${previous.title}** again.` });
   } else if (command === "pause") {
-    await player.setPaused(true); paused.add(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused"); await interaction.reply({ content: `${icon.pause} Playback paused.` });
+    await player.setPaused(true); pauseClock(guildId); paused.add(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused"); await interaction.reply({ content: `${icon.pause} Playback paused.` });
   } else if (command === "resume") {
-    await player.setPaused(false); paused.delete(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null); await interaction.reply({ content: `${icon.play} Playback resumed.` });
+    await player.setPaused(false); resumeClock(guildId); paused.delete(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null); await interaction.reply({ content: `${icon.play} Playback resumed.` });
   } else if (command === "volume") {
     const volume = interaction.options.getInteger("percent", true);
     await player.setGlobalVolume(volume); volumes.set(guildId, volume);
     await interaction.reply({ content: `${icon.volume} Volume set to **${volume}%**.` });
   } else if (command === "seek") {
     const seconds = interaction.options.getInteger("seconds", true);
-    await player.seekTo(seconds * 1000);
+    await player.seekTo(seconds * 1000); seekClock(guildId, seconds * 1000); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null);
     await interaction.reply({ content: `⏩ Seeked to **${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}**.` });
   }
 }
@@ -371,8 +404,8 @@ export async function handleMusicButton(interaction: ButtonInteraction, shoukaku
   if (!player) { await interaction.reply({ content: `${icon.warning} No active music session.`, ephemeral: true }); return; }
   const id = interaction.customId;
   if (id === "music:toggle") {
-    if (paused.has(guildId)) { await player.setPaused(false); paused.delete(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null); await interaction.reply({ content: `${icon.play} Playback resumed.` }); }
-    else { await player.setPaused(true); paused.add(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused"); await interaction.reply({ content: `${icon.pause} Playback paused.` }); }
+    if (paused.has(guildId)) { await player.setPaused(false); resumeClock(guildId); paused.delete(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null); await interaction.reply({ content: `${icon.play} Playback resumed.` }); }
+    else { await player.setPaused(true); pauseClock(guildId); paused.add(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused"); await interaction.reply({ content: `${icon.pause} Playback paused.` }); }
   } else if (id === "music:skip") {
     await player.stopTrack(); await interaction.reply({ content: `${icon.skip} Skipped.` });
   } else if (id === "music:previous") {
@@ -381,7 +414,7 @@ export async function handleMusicButton(interaction: ButtonInteraction, shoukaku
     await startTrack(guildId, player, previous);
     await interaction.reply({ content: `${icon.previous} Replaying **${previous.title}**.` });
   } else if (id === "music:stop") {
-    queues.delete(guildId); currentTracks.delete(guildId); loopModes.delete(guildId); autoPlay.delete(guildId); paused.delete(guildId);
+    queues.delete(guildId); currentTracks.delete(guildId); loopModes.delete(guildId); autoPlay.delete(guildId); paused.delete(guildId); trackPositionMs.delete(guildId); trackStartedAt.delete(guildId); trackPausedAt.delete(guildId);
     await updateMusicCard(guildId, null, "Playback stopped"); activeMusicCards.delete(guildId);
     if (stay247.has(guildId)) { await player.stopTrack(); await updateVoiceStatus(guildId, "silently waiting..."); await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps me connected.` }); }
     else { stay247.delete(guildId); await updateVoiceStatus(guildId, null); await shoukaku.leaveVoiceChannel(guildId); voiceChannels.delete(guildId); await interaction.reply({ content: `${icon.stop} Playback stopped and I left voice.` }); }
@@ -411,6 +444,7 @@ export async function advanceQueue(guildId: string, shoukaku: Shoukaku, ended?: 
     logger.warn({ guildId }, "Autoplay could not find a related track");
   }
   currentTracks.delete(guildId);
+  trackPositionMs.delete(guildId); trackStartedAt.delete(guildId); trackPausedAt.delete(guildId);
   await updateMusicCard(guildId, null, "Queue finished");
   if (stay247.has(guildId)) await updateVoiceStatus(guildId, "silently waiting...");
   else await updateVoiceStatus(guildId, null);
