@@ -36,12 +36,13 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
 
   try {
     switch (command) {
-      case "help":
-        return void await message.reply({
-          embeds: [new EmbedBuilder().setColor(0xe53945).setTitle("Continue — Prefix Commands")
-            .setDescription(`Prefix: \`${prefix}\`\n\n**Utility:** ping, avatar, userinfo, serverinfo, membercount, botinfo, invite, channelinfo, roleinfo, roles, emoji, timestamp, servericon, banner, botstats\n**Fun:** poll, choose, coinflip, roll, calc, reverse, upper, lower, randomcolor, hex, binary, decodebinary, quote\n**Moderation:** purge, slowmode, lock, unlock, announce, nick, kick, ban, timeout, untimeout, topic\n**Other:** say, remind, afk, memberlist, rolecount`)
-            .setFooter({ text: `Use ${prefix}help for this list` })]
-        }).then(() => true) as never;
+      case "help": {
+        const helpEmbed = new EmbedBuilder().setColor(0xe53945).setTitle("Continue — Prefix Commands")
+          .setDescription(`Prefix: \`${prefix}\`\n\n**Utility:** ping, avatar, userinfo, serverinfo, membercount, botinfo, invite, channelinfo, roleinfo, roles, emoji, timestamp, servericon, banner, botstats\n**Fun:** poll, choose, coinflip, roll, calc, reverse, upper, lower, randomcolor, hex, binary, decodebinary, quote\n**Moderation:** purge, slowmode, lock, unlock, announce, nick, kick, ban, timeout, untimeout, topic\n**Other:** say, remind, afk, memberlist, rolecount`)
+          .setFooter({ text: `Use ${prefix}help for this list` });
+        await message.reply({ embeds: [helpEmbed] });
+        return true;
+      }
       case "ping":
         await message.reply(`Pong. Gateway latency: **${message.client.ws.ping} ms** · Message round-trip: **${Date.now() - message.createdTimestamp} ms**`); return true;
       case "avatar": {
@@ -84,16 +85,16 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
       case "invite":
         await message.reply(`https://discord.com/oauth2/authorize?client_id=${message.client.user!.id}&permissions=8&scope=bot%20applications.commands`); return true;
       case "poll": {
-        if (!input.includes("|")) return void await usage(message, "poll Question | Option 1 | Option 2") as never;
+        if (!input.includes("|")) await usage(message, "poll Question | Option 1 | Option 2"); return true;
         const [question, ...options] = input.split("|").map(item => item.trim()).filter(Boolean);
-        if (!question || options.length < 2 || options.length > 10) return void await usage(message, "poll Question | Option 1 | Option 2 (up to 10 options)") as never;
+        if (!question || options.length < 2 || options.length > 10) await usage(message, "poll Question | Option 1 | Option 2 (up to 10 options)"); return true;
         const symbols = ["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟"];
         const poll = await message.channel.send({ embeds: [new EmbedBuilder().setColor(0xe53945).setTitle("Poll").setDescription(`**${safeText(question)}**\n\n${options.map((option, i) => `${symbols[i]} ${safeText(option)}`).join("\n")}`).setFooter({ text: `Poll by ${message.author.tag}` })] });
         for (let i = 0; i < options.length; i++) await poll.react(symbols[i]!);
         return true;
       }
       case "choose":
-        if (args.length < 2) return void await usage(message, "choose option 1 | option 2 | option 3") as never;
+        if (args.length < 2) await usage(message, "choose option 1 | option 2 | option 3"); return true;
         await message.reply(`I choose: **${safeText(args.join(" ").split("|").map(x => x.trim()).filter(Boolean)[Math.floor(Math.random() * args.join(" ").split("|").filter(Boolean).length)] ?? "No option")}**`); return true;
       case "coinflip":
         await message.reply(Math.random() < 0.5 ? "Heads." : "Tails."); return true;
@@ -102,9 +103,9 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
         await message.reply(`You rolled **${Math.floor(Math.random() * sides) + 1}** (1–${sides}).`); return true;
       }
       case "calc": {
-        if (!input || !/^[0-9+\-*/().%\s]+$/.test(input)) return void await usage(message, "calc 12 * (4 + 2)") as never;
+        if (!input || !/^[0-9+\-*/().%\s]+$/.test(input)) await usage(message, "calc 12 * (4 + 2)"); return true;
         const tokens = input.match(/\d+(?:\.\d+)?|[()+\-*/%.]/g) ?? [];
-        if (tokens.join("") !== input.replace(/\s+/g, "")) return void await message.reply("Invalid calculation.") as never;
+        if (tokens.join("") !== input.replace(/\s+/g, "")) await message.reply("Invalid calculation."); return true;
         const values: number[] = [];
         const ops: string[] = [];
         const precedence = (op: string) => op === "+" || op === "-" ? 1 : op === "*" || op === "/" || op === "%" ? 2 : 0;
@@ -138,64 +139,64 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
       case "upper": await message.reply(input.toLocaleUpperCase().slice(0, 1900) || "Provide text."); return true;
       case "lower": await message.reply(input.toLocaleLowerCase().slice(0, 1900) || "Provide text."); return true;
       case "say":
-        if (!can(message, PermissionFlagsBits.ManageMessages)) return void await message.reply("Manage Messages permission required.") as never;
-        if (!input) return void await usage(message, "say message") as never;
+        if (!can(message, PermissionFlagsBits.ManageMessages)) await message.reply("Manage Messages permission required."); return true;
+        if (!input) await usage(message, "say message"); return true;
         await message.delete().catch(() => undefined);
         await message.channel.send({ content: safeText(input), allowedMentions: { parse: [] } }); return true;
       case "purge": {
-        if (!can(message, PermissionFlagsBits.ManageMessages)) return void await message.reply("Manage Messages permission required.") as never;
-        if (message.channel.type !== ChannelType.GuildText) return void await message.reply("Use this in a server text channel.") as never;
+        if (!can(message, PermissionFlagsBits.ManageMessages)) await message.reply("Manage Messages permission required."); return true;
+        if (message.channel.type !== ChannelType.GuildText) await message.reply("Use this in a server text channel."); return true;
         const amount = Math.max(1, Math.min(100, Number(args[0]) || 0));
-        if (!amount) return void await usage(message, "purge 25") as never;
+        if (!amount) await usage(message, "purge 25"); return true;
         const deleted = await (message.channel as TextChannel).bulkDelete(amount + 1, true);
         await message.channel.send(`Deleted ${Math.max(0, deleted.size - 1)} messages.`).then(msg => setTimeout(() => msg.delete().catch(() => undefined), 5000)); return true;
       }
       case "slowmode": {
-        if (!can(message, PermissionFlagsBits.ManageChannels)) return void await message.reply("Manage Channels permission required.") as never;
-        if (message.channel.type !== ChannelType.GuildText) return void await message.reply("Use this in a server text channel.") as never;
+        if (!can(message, PermissionFlagsBits.ManageChannels)) await message.reply("Manage Channels permission required."); return true;
+        if (message.channel.type !== ChannelType.GuildText) await message.reply("Use this in a server text channel."); return true;
         const seconds = Math.max(0, Math.min(21600, Number(args[0]) || 0));
         await (message.channel as TextChannel).setRateLimitPerUser(seconds);
         await message.reply(`Slowmode set to ${seconds}s.`); return true;
       }
       case "lock":
       case "unlock":
-        if (!can(message, PermissionFlagsBits.ManageChannels)) return void await message.reply("Manage Channels permission required.") as never;
-        if (message.channel.type !== ChannelType.GuildText) return void await message.reply("Use this in a server text channel.") as never;
+        if (!can(message, PermissionFlagsBits.ManageChannels)) await message.reply("Manage Channels permission required."); return true;
+        if (message.channel.type !== ChannelType.GuildText) await message.reply("Use this in a server text channel."); return true;
         await (message.channel as TextChannel).permissionOverwrites.edit(message.guild.roles.everyone, { SendMessages: command === "lock" ? false : null });
         await message.reply(`Channel ${command}ed.`); return true;
       case "announce":
-        if (!can(message, PermissionFlagsBits.ManageGuild)) return void await message.reply("Manage Server permission required.") as never;
-        if (!input) return void await usage(message, "announce message") as never;
+        if (!can(message, PermissionFlagsBits.ManageGuild)) await message.reply("Manage Server permission required."); return true;
+        if (!input) await usage(message, "announce message"); return true;
         await message.channel.send({ embeds: [new EmbedBuilder().setColor(0xe53945).setTitle("Announcement").setDescription(safeText(input)).setFooter({ text: message.guild.name })] }); return true;
       case "nick":
-        if (!can(message, PermissionFlagsBits.ManageNicknames)) return void await message.reply("Manage Nicknames permission required.") as never;
-        if (!target || !args.slice(1).join(" ")) return void await usage(message, "nick @member new nickname") as never;
+        if (!can(message, PermissionFlagsBits.ManageNicknames)) await message.reply("Manage Nicknames permission required."); return true;
+        if (!target || !args.slice(1).join(" ")) await usage(message, "nick @member new nickname"); return true;
         await target.setNickname(args.slice(1).join(" ").slice(0, 32));
         await message.reply(`Updated nickname for ${target}.`); return true;
       case "kick":
-        if (!can(message, PermissionFlagsBits.KickMembers)) return void await message.reply("Kick Members permission required.") as never;
-        if (!target) return void await usage(message, "kick @member [reason]") as never;
+        if (!can(message, PermissionFlagsBits.KickMembers)) await message.reply("Kick Members permission required."); return true;
+        if (!target) await usage(message, "kick @member [reason]"); return true;
         await target.kick(args.slice(1).join(" ") || "No reason provided");
         await message.reply(`Kicked ${target.user.tag}.`); return true;
       case "ban":
-        if (!can(message, PermissionFlagsBits.BanMembers)) return void await message.reply("Ban Members permission required.") as never;
-        if (!target) return void await usage(message, "ban @member [reason]") as never;
+        if (!can(message, PermissionFlagsBits.BanMembers)) await message.reply("Ban Members permission required."); return true;
+        if (!target) await usage(message, "ban @member [reason]"); return true;
         await target.ban({ reason: args.slice(1).join(" ") || "No reason provided" });
         await message.reply(`Banned ${target.user.tag}.`); return true;
       case "timeout": {
-        if (!can(message, PermissionFlagsBits.ModerateMembers)) return void await message.reply("Moderate Members permission required.") as never;
-        if (!target) return void await usage(message, "timeout @member 10m [reason]") as never;
+        if (!can(message, PermissionFlagsBits.ModerateMembers)) await message.reply("Moderate Members permission required."); return true;
+        if (!target) await usage(message, "timeout @member 10m [reason]"); return true;
         const duration = args[1] ?? "";
         const match = /^(\d+)(s|m|h|d)$/.exec(duration);
-        if (!match) return void await usage(message, "timeout @member 10m [reason]") as never;
+        if (!match) await usage(message, "timeout @member 10m [reason]"); return true;
         const ms = Number(match[1]) * ({ s: 1000, m: 60000, h: 3600000, d: 86400000 }[match[2]!] ?? 0);
-        if (ms < 1000 || ms > 28 * 86400000) return void await message.reply("Timeout must be between 1 second and 28 days.") as never;
+        if (ms < 1000 || ms > 28 * 86400000) await message.reply("Timeout must be between 1 second and 28 days."); return true;
         await target.timeout(ms, args.slice(2).join(" ") || "No reason provided");
         await message.reply(`Timed out ${target.user.tag}.`); return true;
       }
       case "untimeout":
-        if (!can(message, PermissionFlagsBits.ModerateMembers)) return void await message.reply("Moderate Members permission required.") as never;
-        if (!target) return void await usage(message, "untimeout @member") as never;
+        if (!can(message, PermissionFlagsBits.ModerateMembers)) await message.reply("Moderate Members permission required."); return true;
+        if (!target) await usage(message, "untimeout @member"); return true;
         await target.timeout(null);
         await message.reply(`Removed timeout from ${target.user.tag}.`); return true;
       case "channelinfo": {
@@ -204,35 +205,35 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
       }
       case "roleinfo": {
         const role = message.mentions.roles.first();
-        if (!role) return void await usage(message, "roleinfo @role") as never;
+        if (!role) await usage(message, "roleinfo @role"); return true;
         await message.reply(`**${role.name}**\nID: ${role.id}\nMembers: ${role.members.size}\nColor: ${role.hexColor}\nPosition: ${role.position}`); return true;
       }
       case "roles":
         await message.reply(message.guild.roles.cache.sort((a, b) => b.position - a.position).map(role => role.name).slice(0, 50).join(" · ").slice(0, 1900) || "No roles found."); return true;
       case "emoji": {
         const emoji = args[0];
-        if (!emoji) return void await usage(message, "emoji :name:") as never;
+        if (!emoji) await usage(message, "emoji :name:"); return true;
         await message.reply(`Emoji: ${emoji}`); return true;
       }
       case "timestamp": {
         const date = input ? new Date(input) : new Date();
-        if (Number.isNaN(date.getTime())) return void await usage(message, 'timestamp "2026-12-25 18:00"') as never;
+        if (Number.isNaN(date.getTime())) await usage(message, 'timestamp "2026-12-25 18:00"'); return true;
         const unix = Math.floor(date.getTime() / 1000);
         await message.reply(`<t:${unix}:F> · <t:${unix}:R>\n\`<t:${unix}:F>\``); return true;
       }
       case "remind": {
         const match = /^(\d+)(s|m|h)$/.exec(args[0] ?? "");
-        if (!match || !args.slice(1).join(" ")) return void await usage(message, "remind 10m message") as never;
+        if (!match || !args.slice(1).join(" ")) await usage(message, "remind 10m message"); return true;
         const ms = Number(match[1]) * ({ s: 1000, m: 60000, h: 3600000 }[match[2]!] ?? 0);
-        if (ms > 7 * 86400000) return void await message.reply("Reminder must be within 7 days; reminders reset when the bot restarts.") as never;
+        if (ms > 7 * 86400000) await message.reply("Reminder must be within 7 days; reminders reset when the bot restarts."); return true;
         await message.reply(`Reminder set for ${args[0]}.`);
         setTimeout(() => { void message.author.send(`Reminder from ${message.guild!.name}: ${args.slice(1).join(" ")}`).catch(() => undefined); }, ms).unref(); return true;
       }
       case "afk":
         await message.reply(`AFK note: ${safeText(input || "Away")}. This is a one-time notice; persistent AFK tracking is not enabled.`); return true;
       case "topic":
-        if (!can(message, PermissionFlagsBits.ManageChannels)) return void await message.reply("Manage Channels permission required.") as never;
-        if (message.channel.type !== ChannelType.GuildText) return void await message.reply("Use this in a server text channel.") as never;
+        if (!can(message, PermissionFlagsBits.ManageChannels)) await message.reply("Manage Channels permission required."); return true;
+        if (message.channel.type !== ChannelType.GuildText) await message.reply("Use this in a server text channel."); return true;
         await (message.channel as TextChannel).setTopic(input.slice(0, 1024));
         await message.reply("Channel topic updated."); return true;
       case "servericon":
@@ -244,13 +245,13 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
         await message.reply(`Random color: **${hex}**`); return true;
       }
       case "hex":
-        if (!input) return void await usage(message, "hex text") as never;
+        if (!input) await usage(message, "hex text"); return true;
         await message.reply(Buffer.from(input, "utf8").toString("hex").slice(0, 1800)); return true;
       case "binary":
-        if (!input) return void await usage(message, "binary text") as never;
+        if (!input) await usage(message, "binary text"); return true;
         await message.reply(input.split("").map(char => char.charCodeAt(0).toString(2).padStart(8, "0")).join(" ").slice(0, 1800)); return true;
       case "decodebinary": {
-        if (!/^[01\s]+$/.test(input) || !input.trim()) return void await usage(message, "decodebinary 01001000 01101001") as never;
+        if (!/^[01\s]+$/.test(input) || !input.trim()) await usage(message, "decodebinary 01001000 01101001"); return true;
         const decoded = input.trim().split(/\s+/).map(byte => String.fromCharCode(parseInt(byte, 2))).join("");
         await message.reply(decoded.slice(0, 1800)); return true;
       }
