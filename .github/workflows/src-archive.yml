@@ -1,0 +1,22 @@
+name: Source Archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".github/workflows/src-archive.yml"
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package src folder
+        run: zip -r continue-src.zip src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: continue-src
+          path: continue-src.zip
+          if-no-files-found: error
+          retention-days: 7
