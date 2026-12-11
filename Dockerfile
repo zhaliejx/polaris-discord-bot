@@ -18,6 +18,5 @@ RUN npm install --omit=dev --fetch-retries=5 --fetch-retry-mintimeout=20000 --fe
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/node_modules/@prisma ./node_modules/@prisma
-COPY prisma ./prisma
 USER node
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
+CMD ["node", "dist/index.js"]
