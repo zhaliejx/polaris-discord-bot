@@ -31,12 +31,12 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
         await i.reply({ content: `Your next daily reward is available <t:${Math.ceil((Date.now()+left)/1000)}:R>.`, ephemeral: true }); return true;
       }
       await prisma.economyAccount.update({ where: { id: a.id }, data: { wallet: { increment: 500n }, lastDaily: new Date() } });
-      await i.reply({ content: "Daily reward claimed: **500 coins**.", ephemeral: true });
+      await i.reply({ content: "Daily reward claimed: **500 coins**." });
     } else if (cmd === "work") {
       const a = await account(i.guildId, i.user.id);
       const amount = BigInt(100 + Math.floor(Math.random() * 201));
       await prisma.economyAccount.update({ where: { id: a.id }, data: { wallet: { increment: amount } } });
-      await i.reply({ content: `You completed a shift and earned **${money(amount)} coins**.`, ephemeral: true });
+      await i.reply({ content: `You completed a shift and earned **${money(amount)} coins**.` });
     } else if (cmd === "pay") {
       const target = i.options.getUser("user", true);
       const amount = BigInt(i.options.getInteger("amount", true));
@@ -47,7 +47,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
         prisma.economyAccount.update({ where: { id: sender.id }, data: { wallet: { decrement: amount } } }),
         prisma.economyAccount.upsert({ where: { guildId_userId: { guildId: i.guildId, userId: target.id } }, create: { guildId: i.guildId, userId: target.id, wallet: amount }, update: { wallet: { increment: amount } } })
       ]);
-      await i.reply({ content: `Transferred **${money(amount)} coins** to <@${target.id}>.`, ephemeral: true });
+      await i.reply({ content: `Transferred **${money(amount)} coins** to <@${target.id}>.` });
     } else if (cmd === "deposit" || cmd === "withdraw") {
       const amount = BigInt(i.options.getInteger("amount", true));
       const a = await account(i.guildId, i.user.id);
@@ -56,10 +56,10 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
       await prisma.economyAccount.update({ where: { id: a.id }, data: cmd === "deposit"
         ? { wallet: { decrement: amount }, bank: { increment: amount } }
         : { bank: { decrement: amount }, wallet: { increment: amount } } });
-      await i.reply({ content: `${cmd === "deposit" ? "Deposited" : "Withdrew"} **${money(amount)} coins**.`, ephemeral: true });
+      await i.reply({ content: `${cmd === "deposit" ? "Deposited" : "Withdrew"} **${money(amount)} coins**.` });
     } else {
       const rows = await prisma.economyAccount.findMany({ where: { guildId: i.guildId }, orderBy: { wallet: "desc" }, take: 10 });
-      await i.reply({ content: rows.length ? rows.map((a, n) => `**${n+1}.** <@${a.userId}> — ${money(a.wallet)} coins`).join("\n") : "No economy accounts yet.", ephemeral: true });
+      await i.reply({ content: rows.length ? rows.map((a, n) => `**${n+1}.** <@${a.userId}> — ${money(a.wallet)} coins`).join("\n") : "No economy accounts yet." });
     }
     return true;
   }
@@ -76,7 +76,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
   if (cmd === "rank") {
     const target = i.options.getUser("user") ?? i.user;
     const p = await prisma.levelProfile.findUnique({ where: { guildId_userId: { guildId: i.guildId, userId: target.id } } });
-    await i.reply({ content: p ? `**${target.username}** · Level **${p.level}** · ${p.xp}/${xpFor(p.level)} XP` : `${target.username} has not earned XP yet.`, ephemeral: true });
+    await i.reply({ content: p ? `**${target.username}** · Level **${p.level}** · ${p.xp}/${xpFor(p.level)} XP` : `${target.username} has not earned XP yet.` });
     return true;
   }
   if (cmd === "levels") {
@@ -143,7 +143,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     const msg = await textChannel.send({ components: [polarisPanel(`## Polaris Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with 🎉 to enter.\n-# Giveaway ID: ${g.id}`)], flags: 1 << 15 });
     await msg.react("🎉");
     await prisma.giveaway.update({ where: { id: g.id }, data: { messageId: msg.id } });
-    await i.reply({ content: `Giveaway posted in <#${textChannel.id}>.`, ephemeral: true });
+    await i.reply({ content: `Giveaway posted in <#${textChannel.id}>.` });
     return true;
   }
   if (cmd === "reactionrole") {
@@ -158,7 +158,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     if (!message) { await i.reply({ content: "Message not found.", ephemeral: true }); return true; }
     await prisma.reactionRole.upsert({ where: { messageId_emoji: { messageId, emoji } }, create: { guildId: i.guildId, channelId: channel.id, messageId, emoji, roleId: role.id }, update: { roleId: role.id } });
     await message.react(emoji);
-    await i.reply({ content: `Reaction role saved: ${emoji} → <@&${role.id}>.`, ephemeral: true });
+    await i.reply({ content: `Reaction role saved: ${emoji} → <@&${role.id}>.` });
     return true;
   }
   if (cmd === "safety") {
