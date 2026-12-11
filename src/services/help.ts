@@ -1,0 +1,77 @@
+import {
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags,
+  SectionBuilder, SeparatorBuilder, SeparatorSpacingSize, StringSelectMenuBuilder,
+  TextDisplayBuilder, ThumbnailBuilder
+} from "discord.js";
+import { config } from "../config.js";
+
+type HelpCategory = { value: string; label: string; description: string; emoji: string; body: string };
+
+const categories: HelpCategory[] = [
+  { value: "security", label: "Security", description: "Protect your server with anti-raid and anti-nuke safeguards", emoji: "🛡️", body: "## Security\n`/safety enabled raid_threshold nuke_threshold` — Configure anti-raid and anti-nuke protection.\n\nContinue watches member joins and destructive audit-log activity, then applies the configured safeguards." },
+  { value: "moderation", label: "Moderation", description: "Kick, ban, timeout, warn and manage members", emoji: "🔨", body: "## Moderation\n- `/warn user [reason]` — Record a member warning.\n- `/warnings user` — Review recorded warnings.\n- `/kick user [reason]` and `/ban user [reason]` — Moderate member access.\n- `/unban user` — Remove a ban.\n- `/timeout user minutes [reason]` — Apply a timeout.\n- `/purge amount` — Bulk-delete recent messages.\n- `/lock`, `/unlock`, `/slowmode seconds` — Manage the current channel.\n\nStaff commands require the corresponding Discord permissions." },
+  { value: "logging", label: "Logging", description: "Send moderation and automod events to a dedicated channel", emoji: "📑", body: "## Logging\n- `/setlogs channel` — Choose the moderation and automod log channel.\n\nThe bot records supported moderation and automod events in the configured channel." },
+  { value: "automod", label: "Automod", description: "Automatically moderate spam, invites and excessive mentions", emoji: "🤖", body: "## Automod\n- `/automod enabled block_invites mention_limit timeout_seconds` — Configure automod filters.\n\nChoose whether automod is enabled, whether Discord invites are blocked, and the mention-spam threshold and timeout." },
+  { value: "greetings", label: "Greet & Farewell", description: "Welcome new members with a configured channel", emoji: "👋", body: "## Greet & Farewell\n- `/setwelcome channel` — Set the channel for member welcome messages.\n\nWelcome messages are sent when a member joins the server." },
+  { value: "leveling", label: "Leveling", description: "Earn XP, view rank cards and browse the leaderboard", emoji: "⭐", body: "## Leveling\n- `/rank [user]` — View a member's level and XP.\n- `/levels leaderboard` — View the Canvas level leaderboard.\n\nMembers earn XP through normal server activity." },
+  { value: "music", label: "Music", description: "Play tracks and control playback in voice channels", emoji: "🎵", body: "## Music\n- `/play query` — Play a SoundCloud track or search.\n- `/join`, `/leave`, `/stay enabled` — Manage the voice connection.\n- `/nowplaying`, `/queue`, `/lyrics`, `/album` — Track information.\n- `/pause`, `/resume`, `/skip`, `/previous`, `/stop` — Playback controls.\n- `/volume percent`, `/seek seconds` — Adjust playback.\n- `/loop mode`, `/shuffle`, `/autoplay enabled` — Queue behavior.\n- `/remove position`, `/clearqueue` — Manage upcoming tracks.\n\nPrefix equivalents are available, for example `$play`, `$skip`, `$lyrics` and `$queue`." },
+  { value: "giveaways", label: "Giveaways", description: "Create giveaways and manage winners", emoji: "🎁", body: "## Giveaways\n- `/giveaway prize minutes [winners] [channel]` — Start a giveaway.\n\nMembers enter through the giveaway message. Staff can create giveaways with the required server permissions." },
+  { value: "suggestions", label: "Suggestions", description: "Let members submit ideas for the community", emoji: "💡", body: "## Suggestions\n- `/suggest content` — Submit a suggestion.\n- `/setsuggestions channel` — Set the suggestions channel.\n\nMembers can submit ideas for the server through the suggestion workflow." },
+  { value: "economy", label: "Economy", description: "Earn, transfer and manage Polaris coins", emoji: "🪙", body: "## Economy\n- `/balance [user]` — View wallet and bank balances.\n- `/daily` — Claim the daily reward.\n- `/work` — Earn coins from a shift.\n- `/pay user amount` — Transfer coins.\n- `/deposit amount`, `/withdraw amount` — Move coins between wallet and bank.\n- `/leaderboard` — View the coin leaderboard.\n\nBot-owner controls: `/eco give user amount [destination]`." },
+  { value: "ai", label: "AI Assistant", description: "Ask Continue questions about the server and more", emoji: "✦", body: "## AI Assistant\n- `/ai prompt` — Ask the Continue assistant a question.\n\nYou can also mention Continue, reply to one of its messages, or include its name in a message to start a conversation. Server-specific information can be provided through `server-info.txt`." },
+  { value: "general", label: "General", description: "Useful bot and server information", emoji: "ℹ️", body: "## General\n- `/help` — Open this help panel.\n- `/ping` — Check gateway and command latency.\n- `/server` — View Minecraft Java and Bedrock status.\n\nPrefix commands: `$help`, `$ping`, `$server`, plus the configured utility commands." },
+  { value: "configuration", label: "Server Configuration", description: "Configure Continue features for your server", emoji: "⚙️", body: "## Server Configuration\n- `/setlogs channel` — Set the log channel.\n- `/setwelcome channel` — Set the welcome channel.\n- `/setsuggestions channel` — Set the suggestions channel.\n- `/setticketcategory category`, `/setticketstaffrole role` — Configure support tickets.\n- `/aisettings enabled [system_prompt]` — Configure the AI assistant.\n- `/automod` — Configure automatic moderation.\n- `/safety` — Configure server protection.\n\nConfiguration commands require the relevant server permissions." }
+];
+
+function categoryMenu(): ActionRowBuilder<StringSelectMenuBuilder> {
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId("help:category")
+    .setPlaceholder("Select a category...")
+    .setMinValues(1)
+    .setMaxValues(1)
+    .addOptions(categories.map(category => ({
+      label: category.label,
+      description: category.description.slice(0, 100),
+      value: category.value,
+      emoji: category.emoji
+    })));
+  return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu);
+}
+
+function inviteRow(): ActionRowBuilder<ButtonBuilder> {
+  const invite = new ButtonBuilder()
+    .setStyle(ButtonStyle.Link)
+    .setLabel("Invite")
+    .setURL("https://discord.com/oauth2/authorize?client_id=" + config.DISCORD_CLIENT_ID + "&scope=bot%20applications.commands");
+  return new ActionRowBuilder<ButtonBuilder>().addComponents(invite);
+}
+
+export function buildHelpPanel(avatarUrl: string, selected?: string): ContainerBuilder {
+  const category = categories.find(item => item.value === selected);
+  const container = new ContainerBuilder().setAccentColor(0xe53945);
+  if (!category) {
+    container.addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(
+          "## ✦ Help Panel\nSelect a category from the dropdown menu below to explore my commands."
+        ))
+        .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl))
+    );
+  } else {
+    container.addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(category.body))
+        .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl))
+    );
+  }
+  container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small));
+  container.addActionRowComponents(categoryMenu());
+  container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small));
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+    "Use `/help` for this guide, or run a command directly to see its options."
+  ));
+  container.addActionRowComponents(inviteRow());
+  return container;
+}
+
+export const HELP_COMPONENT_FLAGS = MessageFlags.IsComponentsV2;
