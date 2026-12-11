@@ -1,4 +1,5 @@
-import { ChannelType, PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction, type Message, type GuildMember, type Role, type Guild } from "discord.js";
+import { ChannelType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction, type Message, type GuildMember, type Role, type Guild } from "discord.js";
+import { polarisPanel } from "./components.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { prisma } from "../index.js";
 
@@ -18,7 +19,7 @@ export const extendedPrefixCommandNames=[
 const safe=(s:string)=>s.replace(/@everyone|@here/g,"@\u200beveryone").slice(0,1800);
 const uid=(s:string,f:string)=>s.match(/\d{17,20}/)?.[0]??f;
 const member=async(c:Ctx,s:string)=>c.guild.members.fetch(uid(s,c.user.id)).catch(()=>null);
-const role=(c:Ctx,s:string):Role|null=>{const id=s.match(/\d{17,20}/)?.[0];return id?c.guild.roles.cache.get(id)??null:c.guild.roles.cache.find(r=>r.name.toLowerCase()===s.toLowerCase())??null;};
+const role=(c:Ctx,s:string):Role|null=>{const id=s.match(/<@&(\d{17,20})>/)?.[1]??s.match(/\d{17,20}/)?.[0];return id?c.guild.roles.cache.get(id)??null:c.guild.roles.cache.find(r=>r.name.toLowerCase()===s.toLowerCase())??null;};
 const duration=(ms:number)=>{const n=Math.floor(ms/1000),d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60);return [d?d+"d":"",h?h+"h":"",m?m+"m":"",!d&&!h&&!m?n+"s":""].filter(Boolean).join(" ");};
 async function requirePerm(c:Ctx,p:bigint,name:string){if(c.member.permissions.has(p))return true;await c.send(name+" permission required.");return false;}
 async function runShared(c:Ctx,cmd:string,input:string):Promise<boolean>{
@@ -54,8 +55,8 @@ async function runShared(c:Ctx,cmd:string,input:string):Promise<boolean>{
  else if(cmd==="quotelist")await c.send([...quotes.entries()].slice(0,20).map(([k,v])=>k+" — "+v.text.slice(0,90)).join("\n")||"No quotes saved during this session.");
  else if(cmd==="quoteget"){const q=quotes.get(input.trim());await c.send(q?"“"+q.text+"” — "+q.author:"Quote ID not found.");}
  else if(["textstats","wordcount","charcount","readability"].includes(cmd)){if(!input){await c.send("Provide text after the command.");return true;}const w=input.trim().split(/\s+/),sent=Math.max(1,(input.match(/[.!?]+/g)??[]).length),syll=Math.max(1,(input.toLowerCase().match(/[aeiouy]{1,2}/g)??[]).length),score=(206.835-1.015*w.length/sent-84.6*syll/w.length).toFixed(1);await c.send(cmd==="wordcount"?"Words: "+w.length:cmd==="charcount"?"Characters: "+input.length+" · Without spaces: "+input.replace(/\s/g,"").length:cmd==="readability"?"Flesch reading-ease estimate: "+score:"Words: "+w.length+"\nCharacters: "+input.length+"\nLines: "+input.split(/\r?\n/).length+"\nReadability: "+score);}
- else if(cmd==="pollcreate"){const [q,...opts]=input.split("|").map(x=>x.trim()).filter(Boolean);if(!q||opts.length<2||opts.length>10){await c.send("Usage: pollcreate question | option 1 | option 2");return true;}const em=["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟"],msg=await c.channel.send("**"+safe(q)+"**\n"+opts.map((x,i)=>em[i]+" "+safe(x)).join("\n"));for(let i=0;i<opts.length;i++)await msg.react(em[i]);await c.send("Poll created: "+msg.url);}
- else if(cmd==="pollend"||cmd==="pollresults"){const msg=await c.channel.messages.fetch(id).catch(()=>null);if(!msg){await c.send("Poll message not found in this channel.");return true;}const results=msg.reactions.cache.map(x=>x.emoji.toString()+" "+x.count).join("\n")||"No votes.";if(cmd==="pollend")await msg.edit({content:msg.content+"\n\nPoll closed by "+c.user.tag,allowedMentions:{parse:[]}});await c.send(results);}
+ else if(cmd==="pollcreate"){const [q,...opts]=input.split("|").map(x=>x.trim()).filter(Boolean);if(!q||opts.length<2||opts.length>10){await c.send("Usage: pollcreate question | option 1 | option 2");return true;}const em=["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟"],msg=await c.channel.send({components:[polarisPanel("## "+safe(q)+"\n"+opts.map((x,i)=>em[i]+" "+safe(x)).join("\n"))],flags:MessageFlags.IsComponentsV2});for(let i=0;i<opts.length;i++)await msg.react(em[i]);await c.send("Poll created: "+msg.url);}
+ else if(cmd==="pollend"||cmd==="pollresults"){const msg=await c.channel.messages.fetch(id).catch(()=>null);if(!msg){await c.send("Poll message not found in this channel.");return true;}const results=msg.reactions.cache.map(x=>x.emoji.toString()+" "+x.count).join("\n")||"No votes.";if(cmd==="pollend")await msg.reactions.removeAll().catch(()=>undefined);await c.send((cmd==="pollend"?"Poll closed.\n":"Poll results:\n")+results);}
  else if(cmd==="reminderlist")await c.send([...reminders.values()].filter(x=>x.userId===c.user.id).map(x=>x.id+" — "+x.text+" (<t:"+Math.floor(x.due/1000)+":R>)").join("\n")||"No active reminders.");
  else if(cmd==="remindercancel"){const x=reminders.get(input.trim());if(!x||x.userId!==c.user.id){await c.send("Reminder not found.");return true;}clearTimeout(x.timer);reminders.delete(x.id);await c.send("Reminder cancelled.");}
  else if(cmd==="afkset"){afk.set(c.user.id,input||"AFK");await c.send("AFK status set.");}
