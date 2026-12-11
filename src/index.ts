@@ -1,9 +1,10 @@
 import {
-  ActivityType, Client, EmbedBuilder, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel, type Message
+  ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel, type Message
 } from "discord.js";
 import { PrismaClient } from "@prisma/client";
 import { logger } from "./services/logger.js";
 import { syncApplicationEmojis } from "./services/emojis.js";
+import { buildHelpPanel, HELP_COMPONENT_FLAGS } from "./services/help.js";
 import { config } from "./config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
@@ -155,6 +156,10 @@ client.on("guildAuditLogEntryCreate", (entry, guild) => void guardAuditAction(en
 client.on("interactionCreate", async (interaction) => {
   enforceComponentsV2(interaction);
   try {
+    if (interaction.isStringSelectMenu() && interaction.customId === "help:category") {
+      await interaction.update({ components: [buildHelpPanel(client.user!.displayAvatarURL(), interaction.values[0])], flags: HELP_COMPONENT_FLAGS });
+      return;
+    }
     if (interaction.isButton()) {
       if (interaction.customId.startsWith("music:")) { await handleMusicButton(interaction, music); return; }
       if (interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
@@ -198,79 +203,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "help") {
-      const help = new EmbedBuilder()
-        .setColor(0xe53945)
-        .setAuthor({ name: "CONTINUE  /  COMMAND GUIDE" })
-        .setDescription("A quick guide to the tools available in this server. Commands marked **Staff** or **Admin** require the corresponding Discord permissions.")
-        .addFields(
-          { name: "GENERAL", value: [
-            "`/help` — Show this command guide.",
-            "`/ping` — Check bot latency.",
-            "`/server` — View Minecraft Java and Bedrock status.",
-            "`/ai` — Ask the Continue AI assistant."
-          ].join("\n"), inline: false },
-          { name: "ECONOMY", value: [
-            "`/balance [user]` — Check a wallet and bank balance.",
-            "`/daily` — Claim your daily coins.",
-            "`/work` — Earn coins from a shift.",
-            "`/pay user amount` — Send coins to a member.",
-            "`/deposit amount` / `/withdraw amount` — Move coins between wallet and bank.",
-            "`/leaderboard` — View the richest members."
-          ].join("\n"), inline: false },
-          { name: "LEVELS & XP", value: [
-            "`/rank [user]` — View a member's level and XP.",
-            "`/levels leaderboard` — View the Canvas level leaderboard."
-          ].join("\n"), inline: false },
-          { name: "MUSIC", value: [
-            "`/play query` — Play a track or search SoundCloud.",
-            "`/join` / `/leave` — Join or leave voice.",
-            "`/nowplaying` / `/queue` — View playback and upcoming tracks.",
-            "`/pause` / `/resume` / `/skip` / `/previous` — Control playback.",
-            "`/volume percent` / `/seek seconds` — Adjust playback.",
-            "`/loop mode` / `/shuffle` / `/remove position` / `/clearqueue` — Manage the queue.",
-            "`/autoplay enabled` — Automatically find another track.",
-            "`/stay enabled` — Keep the bot connected 24/7.",
-            "`/stop` — Stop playback."
-          ].join("\n"), inline: false },
-          { name: "COMMUNITY", value: [
-            "`/ticket [subject]` — Open a private support ticket.",
-            "`/suggest content` — Submit a suggestion.",
-            "`/giveaway` — Create a giveaway. **Staff**",
-            "`/reactionrole` — Configure a reaction role. **Staff**"
-          ].join("\n"), inline: false },
-          { name: "MODERATION", value: [
-            "`/warn` / `/warnings` — Manage and review warnings. **Staff**",
-            "`/kick` / `/ban` / `/unban` — Manage member access. **Staff**",
-            "`/timeout` — Temporarily restrict a member. **Staff**",
-            "`/purge amount` — Delete recent messages. **Staff**",
-            "`/lock` / `/unlock` / `/slowmode` — Manage channel access and rate limits. **Staff**"
-          ].join("\n"), inline: false },
-          { name: "SERVER CONFIGURATION", value: [
-            "`/setlogs` — Choose the log channel. **Admin**",
-            "`/setwelcome` — Choose the welcome channel. **Admin**",
-            "`/setsuggestions` — Choose the suggestions channel. **Admin**",
-            "`/setticketcategory` / `/setticketstaffrole` — Configure tickets. **Admin**",
-            "`/aisettings` — Configure the AI assistant. **Admin**",
-            "`/automod` — Configure automod. **Admin**",
-            "`/safety` — Configure anti-raid and anti-nuke protection. **Admin**"
-          ].join("\n"), inline: false }
-        )
-        .setFooter({ text: "Continue  •  Polaris SMP" });
-      if (config.OWNER_ID === interaction.user.id) {
-        help.addFields({
-          name: "BOT OWNER",
-          value: [
-            "`/eco give user amount [destination]` — Grant coins.",
-            "`/levels set user level [xp]` — Set a member's level.",
-            "`/levels give user amount` — Grant XP.",
-            "`/levels reset user` — Reset a member's progress.",
-            "`/restart` or `/owner restart` — Restart Continue."
-          ].join("\n"),
-          inline: false
-        });
-      }
-      // The command guide is public so everyone in the server can use it.
-      await interaction.reply({ embeds: [help] });
+      await interaction.reply({ components: [buildHelpPanel(client.user.displayAvatarURL())], flags: HELP_COMPONENT_FLAGS });
       return;
     }
     if (command === "ai") {
