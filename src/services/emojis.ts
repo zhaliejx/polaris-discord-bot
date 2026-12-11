@@ -74,5 +74,8 @@ export async function syncApplicationEmojis(): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 450));
   }
   const refreshed = await fetch(endpoint, { headers });
-  if (refreshed.ok) {\n    const latest = await refreshed.json() as { items?: ApplicationEmoji[] };\n    syncedApplicationEmojis = latest.items ?? syncedApplicationEmojis;\n  }\n  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, available: syncedApplicationEmojis.length }, "Continue red application emoji synchronization complete");
+  if (refreshed.ok) {
+    const latest = await refreshed.json() as { items?: ApplicationEmoji[] };
+    syncedApplicationEmojis = latest.items ?? syncedApplicationEmojis;
+  }\n  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, available: syncedApplicationEmojis.length }, "Continue red application emoji synchronization complete");
 }
