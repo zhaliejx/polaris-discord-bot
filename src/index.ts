@@ -63,6 +63,16 @@ async function updateServerStatusMessages(): Promise<void> {
   }
 }
 
+async function updateServerStatusAges(): Promise<void> {
+  for (const [guildId, message] of serverStatusMessages) {
+    try { await message.edit({ content: lastCheckedText() }); }
+    catch (error) {
+      serverStatusMessages.delete(guildId);
+      logger.warn({ guildId, error }, "Minecraft status age could not be refreshed; the message may have been deleted");
+    }
+  }
+}
+
 async function refreshServerStatusMessages(): Promise<void> {
   if (minecraftRefreshInFlight) return minecraftRefreshInFlight;
   minecraftRefreshInFlight = (async () => {
@@ -86,7 +96,7 @@ client.once("ready", (readyClient) => {
   }, 10_000);
   minecraftTimer.unref();
   const minecraftAgeTimer = setInterval(() => {
-    if (serverStatusMessages.size && latestMinecraftStatuses) void updateServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status age update failed"));
+    if (serverStatusMessages.size && latestMinecraftStatuses) void updateServerStatusAges().catch(error => logger.error({ error }, "Minecraft status age update failed"));
   }, 1_000);
   minecraftAgeTimer.unref();
 });
