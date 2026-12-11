@@ -4,6 +4,7 @@ import {
 import { config } from "../config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./minecraft.js";
 import { createMinecraftStatusCard } from "./cards.js";
+import { handlePrefixMusicCommand } from "./music.js";
 
 const commandNames = [
   "help", "ping", "avatar", "userinfo", "serverinfo", "membercount", "botinfo", "invite",
@@ -42,6 +43,7 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
   if (!body) return false;
   const [rawCommand, ...args] = body.split(/\s+/);
   const command = rawCommand!.toLowerCase();
+  if (await handlePrefixMusicCommand(message, command, args)) return true;
   if (!commandNames.includes(command as typeof commandNames[number])) return false;
   const input = args.join(" ");
   const target = message.mentions.members?.first();
