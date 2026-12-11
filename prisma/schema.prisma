@@ -22,6 +22,12 @@ model GuildConfig {
   automodBlockInvites   Boolean  @default(true)
   automodMentionLimit   Int      @default(6)
   automodTimeoutSeconds Int      @default(60)
+  raidProtectionEnabled Boolean @default(true)
+  raidJoinThreshold Int @default(8)
+  raidWindowSeconds Int @default(15)
+  antiNukeEnabled Boolean @default(true)
+  antiNukeThreshold Int @default(3)
+  antiNukeWindowSeconds Int @default(10)
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 }
@@ -87,4 +93,72 @@ model Suggestion {
   updatedAt DateTime @updatedAt
 
   @@index([guildId, status, createdAt])
+}
+
+
+model EconomyAccount {
+  id String @id @default(cuid())
+  guildId String
+  userId String
+  wallet BigInt @default(0)
+  bank BigInt @default(0)
+  lastDaily DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([guildId, userId])
+  @@index([guildId, wallet])
+}
+model LevelProfile {
+  id String @id @default(cuid())
+  guildId String
+  userId String
+  xp Int @default(0)
+  level Int @default(0)
+  lastMessageAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([guildId, userId])
+  @@index([guildId, level, xp])
+}
+model Giveaway {
+  id String @id @default(cuid())
+  guildId String
+  channelId String
+  messageId String? @unique
+  prize String
+  winners Int @default(1)
+  endsAt DateTime
+  status String @default("ACTIVE")
+  createdBy String
+  createdAt DateTime @default(now())
+  endedAt DateTime?
+  @@index([status, endsAt])
+}
+model ReactionRole {
+  id String @id @default(cuid())
+  guildId String
+  channelId String
+  messageId String
+  emoji String
+  roleId String
+  createdAt DateTime @default(now())
+  @@unique([messageId, emoji])
+  @@index([guildId, messageId])
+}
+model AuditGuardEvent {
+  id String @id @default(cuid())
+  guildId String
+  actorId String
+  action String
+  createdAt DateTime @default(now())
+  @@index([guildId, actorId, action, createdAt])
+}
+model TicketTranscript {
+  id String @id @default(cuid())
+  ticketId String @unique
+  guildId String
+  channelId String
+  content String
+  createdAt DateTime @default(now())
+  @@index([guildId, createdAt])
 }
