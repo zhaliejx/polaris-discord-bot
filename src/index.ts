@@ -86,6 +86,7 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (command === "warnings") {
       if (!interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) { await interaction.reply({ content: "Moderate Members permission is required.", ephemeral: true }); return; }
+      if (!interaction.guildId) { await interaction.reply({ content: "Use this command inside a server.", ephemeral: true }); return; }
       const user = interaction.options.getUser("user", true);
       const rows = await prisma.moderationCase.findMany({ where: { guildId: interaction.guildId!, targetId: user.id, action: "WARN" }, orderBy: { createdAt: "desc" }, take: 10 });
       await interaction.reply({ content: rows.length ? rows.map((item, i) => `**${i + 1}.** ${item.reason || "No reason"} — <t:${Math.floor(item.createdAt.getTime() / 1000)}:R>`).join("\\n") : `No recorded warnings for <@${user.id}>.`, ephemeral: true }); return;
