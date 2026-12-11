@@ -275,7 +275,8 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     if (!current) { await interaction.reply({ content: `${icon.warning} Nothing is currently playing.`, ephemeral: true }); return; }
     const card = await createPolarisCard({ kind: "NOW_PLAYING", title: "Now playing", subtitle: current.title, detail: current.author });
     card.container.addActionRowComponents(controls());
-    const message = await interaction.reply({ components: [card.container], files: [card.attachment], flags: card.flags, fetchReply: true });
+    await interaction.reply({ components: [card.container], files: [card.attachment], flags: card.flags });
+    const message = await interaction.fetchReply();
     activeMusicCards.set(guildId, message); return;
   }
   if (command === "shuffle") {
