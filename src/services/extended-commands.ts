@@ -169,7 +169,7 @@ export async function handleExtendedPrefixCommand(message:Message,command:string
  const input=args.join(" ");
  try {
  if(command==="remind"){const match=input.match(/^(\d+)(s|m|h|d)\s+(.+)$/i);if(!match){await ctx.send("Usage: remind 10m message (maximum 7 days).");return true;}const amount=Number(match[1]),unit=match[2]!.toLowerCase(),text=match[3]!;const ms=amount*(unit==="s"?1000:unit==="m"?60000:unit==="h"?3600000:86400000);if(!Number.isSafeInteger(ms)||ms<1000||ms>604800000){await ctx.send("Reminder duration must be between 1 second and 7 days.");return true;}const id=randomUUID().slice(0,8),due=Date.now()+ms;const timer=setTimeout(()=>{void message.channel.send("<@"+message.author.id+"> reminder: "+safe(text)).catch(()=>undefined);reminders.delete(id);},ms);reminders.set(id,{id,userId:message.author.id,channelId:message.channelId,due,text,timer});await ctx.send("Reminder `"+id+"` set for <t:"+Math.floor(due/1000)+":R>.");return true;}
- return defs.some(([n])=>n===command)?runShared(ctx,command,input):prefixOnly(ctx,command,input,args);
+ return await (defs.some(([n])=>n===command)?runShared(ctx,command,input):prefixOnly(ctx,command,input,args));
  } catch (error) {
   console.error("[Extended prefix command]", command, error);
   await ctx.send("That command could not be completed. Check its arguments and the bot permissions.").catch(()=>undefined);
