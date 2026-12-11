@@ -7,21 +7,26 @@ export async function createTicket(interaction: ChatInputCommandInteraction): Pr
   const existing = await prisma.ticket.findFirst({ where: { guildId: guild.id, openerId: interaction.user.id, status: "OPEN" } });
   if (existing) { await interaction.reply({ content: `You already have an open ticket: <#${existing.channelId}>`, ephemeral: true }); return; }
   const settings = await prisma.guildConfig.findUnique({ where: { id: guild.id } });
+  const overwrites = [
+    { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+    { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles] },
+    { id: interaction.client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageChannels] },
+    ...(settings?.staffRoleId ? [{ id: settings.staffRoleId, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] }] : [])
+  ];
   const channel = await guild.channels.create({
     name: `ticket-${interaction.user.username.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 16) || "member"}`,
     type: ChannelType.GuildText,
     ...(settings?.ticketCategoryId ? { parent: settings.ticketCategoryId } : {}),
-    permissionOverwrites: [
-      { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
-      { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles] },
-      { id: interaction.client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageChannels] }
-    ]
+    permissionOverwrites: overwrites
   });
   await prisma.ticket.create({ data: { guildId: guild.id, channelId: channel.id, openerId: interaction.user.id, subject: interaction.options.getString("subject") } });
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder().setCustomId("ticket:close").setLabel("Close ticket").setStyle(ButtonStyle.Danger)
   );
-  await channel.send({ content: `Hello <@${interaction.user.id}>. Support will be with you shortly. Please describe your issue.\nUse the button when the issue is resolved.`, components: [row] });
+  await channel.send({
+    content: `Hello <@${interaction.user.id}>. Support will be with you shortly. Please describe your issue.\n${settings?.staffRoleId ? `Support team: <@&${settings.staffRoleId}>\n` : ""}Use the button when the issue is resolved.`,
+    components: [row]
+  });
   await interaction.reply({ content: `Your ticket has been created: <#${channel.id}>`, ephemeral: true });
 }
 
