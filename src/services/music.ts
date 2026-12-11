@@ -197,7 +197,6 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     if (enabled) autoPlay.add(guildId); else autoPlay.delete(guildId);
     await interaction.reply({ content: `${enabled ? "♾️ Autoplay enabled" : "⏹️ Autoplay disabled"}. ${enabled ? "When your queue ends, I’ll find another SoundCloud track." : "I’ll stop when your queue is empty."}`, ephemeral: true }); return;
   }
-  if (command === "247") return;
   if (command === "queue") {
     const queue = queues.get(guildId) ?? [];
     const current = currentTracks.get(guildId);
