@@ -19,5 +19,7 @@ COPY --from=build /app/dist ./dist
 COPY Red_Emoji_Pack.zip ./Red_Emoji_Pack.zip
 COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=build /app/node_modules/@prisma ./node_modules/@prisma
+# The runtime sync writes emoji-id.txt to the project root.
+RUN chown -R node:node /app
 USER node
 CMD ["node", "dist/index.js"]
