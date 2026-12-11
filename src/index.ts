@@ -4,7 +4,7 @@ import {
 import { PrismaClient } from "@prisma/client";
 import pino from "pino";
 import { config } from "./config.js";
-import { getJavaStatus } from "./services/minecraft.js";
+import { getBedrockStatus, getJavaStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
 import { handleAutomod, handleModeration } from "./services/moderation.js";
 import { closeTicket, createTicket } from "./services/tickets.js";
@@ -45,15 +45,15 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (command === "server") {
       await interaction.deferReply();
-      const result = await getJavaStatus();
-      if (!result.online) { await interaction.editReply(`Polaris SMP status unavailable: ${result.error}`); return; }
-      const embed = new EmbedBuilder().setColor(0x8fc9ff).setTitle("Polaris SMP — Java Edition")
-        .setDescription(result.motd || "Welcome to Polaris SMP.")
+      const [java, bedrock] = await Promise.all([getJavaStatus(), getBedrockStatus()]);
+      const format = (status: Awaited<ReturnType<typeof getJavaStatus>>) => status.online
+        ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}`
+        : `Unavailable · ${status.error}`;
+      const embed = new EmbedBuilder().setColor(0x8fc9ff).setTitle("Polaris SMP — Server Status")
         .addFields(
-          { name: "Players", value: `${result.playersOnline}/${result.playersMax}`, inline: true },
-          { name: "Version", value: result.version, inline: true },
-          { name: "Status", value: "Online", inline: true }
-        ).setFooter({ text: "Polaris SMP" }).setTimestamp();
+          { name: "Java Edition", value: java.online ? `${format(java)}\\n${java.motd}` : format(java), inline: false },
+          { name: "Bedrock Edition", value: bedrock.online ? `${format(bedrock)}\\n${bedrock.motd}` : format(bedrock), inline: false }
+        ).setFooter({ text: "Status supplied by mcstatus.io" }).setTimestamp();
       await interaction.editReply({ embeds: [embed] }); return;
     }
     if (command === "help") {
