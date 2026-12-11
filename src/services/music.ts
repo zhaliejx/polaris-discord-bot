@@ -160,14 +160,18 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   const guildId = interaction.guildId;
   const command = interaction.commandName;
 
-  if (command === "stay" && !interaction.options.getBoolean("enabled", true)) {\n    stay247.delete(guildId);\n    await interaction.reply({ content: `✅ **24/7 mode disabled.** Use ` + "`/leave`" + ` whenever you want me to disconnect.`, ephemeral: true });\n    return;\n  }\n  if (command === "play" || command === "join" || command === "stay") {
+  if (command === "stay" && !interaction.options.getBoolean("enabled", true)) {
+    stay247.delete(guildId);
+    await interaction.reply({ content: "✅ **24/7 mode disabled.** Use /leave whenever you want me to disconnect.", ephemeral: true });
+    return;
+  }
+  if (command === "play" || command === "join" || command === "stay") {
     const active = await connect(interaction, shoukaku);
     if (!active) return;
     if (command === "join") { await interaction.reply({ content: `${icon.headphones} Joined your voice channel. Ready when you are!`, ephemeral: true }); return; }
-    if (command === "247") {
-      const enabled = interaction.options.getBoolean("enabled", true);
-      if (enabled) { stay247.set(guildId, voiceChannels.get(guildId)!); await interaction.reply({ content: `${icon.success} **24/7 mode enabled.** I’ll stay in this voice channel while the bot is online.`, ephemeral: true }); }
-      else { stay247.delete(guildId); await interaction.reply({ content: `${icon.success} **24/7 mode disabled.** I can leave when playback ends or you use `/leave`.`, ephemeral: true }); }
+    if (command === "stay") {
+      stay247.set(guildId, voiceChannels.get(guildId)!);
+      await interaction.reply({ content: `${icon.success} **24/7 mode enabled.** I’ll stay in this voice channel while the bot is online.`, ephemeral: true });
       return;
     }
     const query = interaction.options.getString("query", true).trim();
@@ -240,7 +244,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     voiceChannels.delete(guildId);
     await interaction.reply({ content: `${icon.stop} Playback stopped. Continue left the voice channel and cleared the session.`, ephemeral: true }); return;
   }
-  if (!player) { await interaction.reply({ content: `${icon.warning} Nothing is playing. Use `/play` first.`, ephemeral: true }); return; }
+  if (!player) { await interaction.reply({ content: `${icon.warning} Nothing is playing. Use the /play command first.`, ephemeral: true }); return; }
   if (command === "skip") {
     await player.stopTrack(); await interaction.reply({ content: `${icon.skip} Skipped the current track.`, ephemeral: true });
   } else if (command === "previous") {
