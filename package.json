@@ -1,9 +1,9 @@
 {
-  "name": "polaris-discord-bot",
+  "name": "continue-discord-bot",
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Modular Discord bot for Polaris SMP",
+  "description": "Continue Discord bot for Polaris SMP",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -14,7 +14,8 @@
     "db:dev": "prisma migrate dev",
     "commands:deploy": "tsx src/deploy-commands.ts",
     "typecheck": "tsc --noEmit",
-    "commands:deploy:built": "node dist/deploy-commands.js"
+    "commands:deploy:built": "node dist/deploy-commands.js",
+    "start:panel": "npm run db:generate && npm run db:migrate && npm run build && npm run commands:deploy:built && npm start"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.80",
