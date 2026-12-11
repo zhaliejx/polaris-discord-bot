@@ -221,10 +221,10 @@ export async function createMinecraftStatusCard(java: MinecraftEditionStatus, be
       ctx.fillStyle = "#d8ced0";
       ctx.font = "500 18px sans-serif";
       ctx.fillText(`Version: ${status.version.slice(0, 34)}`, x + 28, y + 230);
-      ctx.fillText(`Ping: ${status.latencyMs} ms`, x + 28, y + 264);
+      ctx.fillText(`Query time: ${status.latencyMs} ms`, x + 28, y + 264);
     } else {
       ctx.fillText(status.error.slice(0, 46), x + 28, y + 150);
-      ctx.fillText("Ping: unavailable", x + 28, y + 190);
+      ctx.fillText("Query time: unavailable", x + 28, y + 190);
     }
     ctx.fillStyle = "#9b898e";
     ctx.font = "500 17px sans-serif";
