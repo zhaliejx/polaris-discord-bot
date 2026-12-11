@@ -76,6 +76,8 @@ const commands = [
     .addIntegerOption((o) => o.setName("percent").setDescription("Volume from 1 to 100").setMinValue(1).setMaxValue(100).setRequired(true)),
   new SlashCommandBuilder().setName("queue").setDescription("View the current music queue."),
   new SlashCommandBuilder().setName("nowplaying").setDescription("Show the current track and playback controls."),
+  new SlashCommandBuilder().setName("lyrics").setDescription("Find lyrics for the currently playing track."),
+  new SlashCommandBuilder().setName("album").setDescription("Show album and track metadata for the current song."),
   new SlashCommandBuilder().setName("shuffle").setDescription("Shuffle the queued tracks."),
   new SlashCommandBuilder().setName("loop").setDescription("Choose how tracks repeat.")
     .addStringOption(o=>o.setName("mode").setDescription("Loop mode").setRequired(true)
