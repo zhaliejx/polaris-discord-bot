@@ -5,6 +5,7 @@ import {
 } from "discord.js";
 import { prisma } from "../index.js";
 import { logger } from "../index.js";
+import { createPolarisCard } from "./cards.js";
 
 const money = (n: bigint) => n.toLocaleString("en-US");
 async function account(guildId: string, userId: string) {
@@ -125,7 +126,21 @@ export async function awardMessageXp(message: Message): Promise<void> {
     create: { guildId: message.guildId, userId: message.author.id, xp, level: nextLevel, lastMessageAt: new Date() },
     update: { xp: nextLevel>level ? xp-xpFor(level) : xp, level: nextLevel, lastMessageAt: new Date() }
   });
-  if (nextLevel>level && message.channel.isTextBased() && "send" in message.channel) await (message.channel as TextChannel).send(`Congratulations <@${message.author.id}> — you reached **level ${nextLevel}**!`).catch(()=>undefined);
+  if (nextLevel > level && message.channel.isTextBased() && "send" in message.channel) {
+    const card = await createPolarisCard({
+      kind: "LEVEL_UP",
+      title: `Level ${nextLevel} reached`,
+      subtitle: `${message.author.globalName ?? message.author.username} just leveled up.`,
+      detail: `+ ${gain} XP · Keep chatting to reach the next level.`,
+      avatarUrl: message.author.displayAvatarURL({ extension: "png", size: 256 })
+    });
+    await (message.channel as TextChannel).send({
+      components: [card.container],
+      files: [card.attachment],
+      flags: card.flags,
+      allowedMentions: { users: [message.author.id] }
+    }).catch(() => undefined);
+  }
 }
 
 export async function handleReactionRole(reaction: MessageReaction | PartialMessageReaction, user: User, add: boolean): Promise<void> {
