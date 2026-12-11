@@ -14,6 +14,7 @@ import { createSuggestion, handleSuggestionButton, postWelcome } from "./service
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleFeatureCommand, handleReactionRole } from "./services/features.js";
 import { startDashboard } from "./dashboard.js";
 import { enforceComponentsV2 } from "./services/components.js";
+import { createMinecraftStatusCard } from "./services/cards.js";
 
 export { logger };
 export const prisma = new PrismaClient();
@@ -55,25 +56,11 @@ function lastCheckedText(): string {
   return `(last checked: ${seconds} second${seconds === 1 ? "" : "s"} ago)`;
 }
 
-function buildServerStatusEmbed(java: MinecraftStatus, bedrock: MinecraftStatus): EmbedBuilder {
-  const format = (status: MinecraftStatus) => {
-    const uptimeLine = `Observed uptime: **${status.uptimePercent.toFixed(2)}%**`;
-    return status.online
-      ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}\n${uptimeLine}\n\`\`\`\n${status.motd}\n\`\`\``
-      : `Unavailable · ${status.error}\n${uptimeLine}`;
-  };
-  return new EmbedBuilder().setColor(java.online || bedrock.online ? 0x2ecc71 : 0xe74c3c).setTitle("Continue — Server Status")
-    .addFields(
-      { name: "Java Edition", value: format(java), inline: false },
-      { name: "Bedrock Edition", value: format(bedrock), inline: false }
-    );
-}
-
 async function updateServerStatusMessages(): Promise<void> {
   if (!latestMinecraftStatuses) return;
-  const embed = buildServerStatusEmbed(...latestMinecraftStatuses);
+  const attachment = await createMinecraftStatusCard(...latestMinecraftStatuses, new Date(lastMinecraftCheckAt));
   for (const [guildId, message] of serverStatusMessages) {
-    try { await message.edit({ content: lastCheckedText(), embeds: [embed] }); }
+    try { await message.edit({ content: lastCheckedText(), files: [attachment], attachments: [] }); }
     catch (error) {
       serverStatusMessages.delete(guildId);
       logger.warn({ guildId, error }, "Minecraft status message could not be refreshed; it may have been deleted");
@@ -110,14 +97,11 @@ client.once("ready", (readyClient) => {
   startDashboard(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
+  void refreshServerStatusMessages().catch(error => logger.error({ error }, "Initial Minecraft status check failed"));
   const minecraftTimer = setInterval(() => {
-    if (serverStatusMessages.size) void refreshServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status refresh failed"));
-  }, 10_000);
+    void refreshServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status refresh failed"));
+  }, config.STATUS_POLL_INTERVAL_SECONDS * 1000);
   minecraftTimer.unref();
-  const minecraftAgeTimer = setInterval(() => {
-    if (serverStatusMessages.size && latestMinecraftStatuses) void updateServerStatusAges().catch(error => logger.error({ error }, "Minecraft status age update failed"));
-  }, 1_000);
-  minecraftAgeTimer.unref();
 });
 client.on("guildMemberAdd", (member) => {
   void postWelcome(member).catch((error) => logger.error({ error }, "Welcome handler failed"));
@@ -206,7 +190,8 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.deferReply();
       latestMinecraftStatuses = await refreshMinecraftStatuses();
       lastMinecraftCheckAt = Date.now();
-      const message = await interaction.editReply({ content: lastCheckedText(), embeds: [buildServerStatusEmbed(...latestMinecraftStatuses)] });
+      const attachment = await createMinecraftStatusCard(...latestMinecraftStatuses, new Date(lastMinecraftCheckAt));
+      const message = await interaction.editReply({ content: lastCheckedText(), files: [attachment], attachments: [] });
       if (interaction.guildId) serverStatusMessages.set(interaction.guildId, message);
       return;
     }
