@@ -106,7 +106,24 @@ const commands = [
   new SlashCommandBuilder().setName("leaderboard").setDescription("View the server coin leaderboard."),
   new SlashCommandBuilder().setName("rank").setDescription("View a member's level and XP.")
     .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
-  new SlashCommandBuilder().setName("levels").setDescription("View the server level leaderboard."),
+  new SlashCommandBuilder().setName("eco").setDescription("Owner economy controls.")
+    .addSubcommand(s=>s.setName("give").setDescription("Give coins to a member.")
+      .addUserOption(o=>o.setName("user").setDescription("Recipient").setRequired(true))
+      .addIntegerOption(o=>o.setName("amount").setDescription("Coins to grant").setMinValue(1).setRequired(true))
+      .addStringOption(o=>o.setName("destination").setDescription("Wallet or bank").addChoices({name:"Wallet",value:"wallet"},{name:"Bank",value:"bank"}))),
+  new SlashCommandBuilder().setName("levels").setDescription("View and manage server levels.")
+    .addSubcommand(s=>s.setName("leaderboard").setDescription("Show the level leaderboard as a Canvas image."))
+    .addSubcommand(s=>s.setName("set").setDescription("Set a member's level and XP (owner only).")
+      .addUserOption(o=>o.setName("user").setDescription("Member").setRequired(true))
+      .addIntegerOption(o=>o.setName("level").setDescription("Level to set").setMinValue(0).setMaxValue(100000).setRequired(true))
+      .addIntegerOption(o=>o.setName("xp").setDescription("XP within the level").setMinValue(0).setMaxValue(10000000)))
+    .addSubcommand(s=>s.setName("give").setDescription("Grant XP to a member (owner only).")
+      .addUserOption(o=>o.setName("user").setDescription("Member").setRequired(true))
+      .addIntegerOption(o=>o.setName("amount").setDescription("XP to grant").setMinValue(1).setMaxValue(10000000).setRequired(true)))
+    .addSubcommand(s=>s.setName("reset").setDescription("Reset a member's level and XP (owner only).")
+      .addUserOption(o=>o.setName("user").setDescription("Member").setRequired(true))),
+  new SlashCommandBuilder().setName("owner").setDescription("Bot owner controls.")
+    .addSubcommand(s=>s.setName("restart").setDescription("Restart Continue (owner only).")),
   new SlashCommandBuilder().setName("giveaway").setDescription("Start a giveaway.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(o=>o.setName("prize").setDescription("Giveaway prize").setRequired(true).setMaxLength(150))
