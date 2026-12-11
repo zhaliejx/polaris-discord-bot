@@ -6,6 +6,7 @@ import {
 import { prisma } from "../index.js";
 import { logger } from "../index.js";
 import { createPolarisCard } from "./cards.js";
+import { polarisPanel } from "./components.js";
 
 const money = (n: bigint) => n.toLocaleString("en-US");
 async function account(guildId: string, userId: string) {
@@ -181,7 +182,7 @@ async function sendSecurityAlert(guild: import("discord.js").Guild, channelId: s
   if (!channelId) return;
   const channel = await guild.channels.fetch(channelId).catch(() => null);
   if (channel?.isTextBased() && "send" in channel) {
-    await channel.send({ content, allowedMentions: { parse: [] } }).catch(() => undefined);
+    await channel.send({ components: [polarisPanel(content, 0xe0a14b)], flags: 1 << 15, allowedMentions: { parse: [] } }).catch(() => undefined);
   }
 }
 
@@ -303,7 +304,7 @@ export async function finishGiveaways(client: import("discord.js").Client): Prom
       const eligible = [...(users?.values() ?? [])].filter(u=>!u.bot);
       const winners: User[]=[];
       while (eligible.length && winners.length<g.winners) { const winner = eligible.splice(Math.floor(Math.random()*eligible.length),1)[0]; if (winner) winners.push(winner); }
-      await message.reply(winners.length ? `Congratulations ${winners.map(w=>`<@${w.id}>`).join(", ")}! You won **${g.prize}**.` : `Giveaway ended for **${g.prize}**, but there were no valid entries.`);
+      await message.reply({ components: [polarisPanel(winners.length ? `## Giveaway results\\nCongratulations ${winners.map(w=>`<@${w.id}>`).join(", ")}! You won **${g.prize}**.` : `## Giveaway ended\\nNo valid entries for **${g.prize}**.`)], flags: 1 << 15, allowedMentions: { users: winners.map(w=>w.id) } });
       await prisma.giveaway.update({ where: { id: g.id }, data: { status: "ENDED", endedAt: new Date() } });
     } catch (error) {
       logger.warn({ giveawayId: g.id, error }, "Giveaway finalization failed");
