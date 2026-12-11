@@ -41,7 +41,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-The container runs `prisma migrate deploy` before starting the bot. Deploy slash commands from a machine with the same `.env`:
+Compose runs a one-shot `migrate` service before starting the bot. The bot runtime image does not include the Prisma CLI. Deploy slash commands from a machine with the same `.env`:
 
 ```bash
 npm install
