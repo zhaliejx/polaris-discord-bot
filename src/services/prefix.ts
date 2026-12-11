@@ -167,7 +167,7 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
       case "announce":
         if (!can(message, PermissionFlagsBits.ManageGuild)) { await message.reply("Manage Server permission required."); return true; }
         if (!input) { await usage(message, "announce message"); return true; }
-        await (message.channel as TextChannel).send({ embeds: [new EmbedBuilder().setColor(0xe53945).setTitle("Announcement").setDescription(safeText(input)).setFooter({ text: message.guild.name })] }); return true;
+        await (message.channel as TextChannel).send({ embeds: [new EmbedBuilder().setColor(0xe53945).setTitle("Announcement").setDescription(safeText(input)).setFooter({ text: message.guild!.name })] }); return true;
       case "nick":
         if (!can(message, PermissionFlagsBits.ManageNicknames)) { await message.reply("Manage Nicknames permission required."); return true; }
         if (!target || !args.slice(1).join(" ")) { await usage(message, "nick @member new nickname"); return true; }
@@ -182,7 +182,7 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
         if (!can(message, PermissionFlagsBits.BanMembers)) { await message.reply("Ban Members permission required."); return true; }
         if (!target) { await usage(message, "ban @member [reason]"); return true; }
         await target!.ban({ reason: args.slice(1).join(" ") || "No reason provided" });
-        await message.reply(`Banned ${target.user.tag}.`); return true;
+        await message.reply(`Banned ${target!.user.tag}.`); return true;
       case "timeout": {
         if (!can(message, PermissionFlagsBits.ModerateMembers)) { await message.reply("Moderate Members permission required."); return true; }
         if (!target) { await usage(message, "timeout @member 10m [reason]"); return true; }
@@ -192,13 +192,13 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
         const ms = Number(match![1]) * ({ s: 1000, m: 60000, h: 3600000, d: 86400000 }[match![2]!] ?? 0);
         if (ms < 1000 || ms > 28 * 86400000) { await message.reply("Timeout must be between 1 second and 28 days."); return true; }
         await target!.timeout(ms, args.slice(2).join(" ") || "No reason provided");
-        await message.reply(`Timed out ${target.user.tag}.`); return true;
+        await message.reply(`Timed out ${target!.user.tag}.`); return true;
       }
       case "untimeout":
         if (!can(message, PermissionFlagsBits.ModerateMembers)) { await message.reply("Moderate Members permission required."); return true; }
         if (!target) { await usage(message, "untimeout @member"); return true; }
         await target.timeout(null);
-        await message.reply(`Removed timeout from ${target.user.tag}.`); return true;
+        await message.reply(`Removed timeout from ${target!.user.tag}.`); return true;
       case "channelinfo": {
         const channel = message.mentions.channels.first() ?? message.channel;
         await message.reply(`**#${"name" in channel ? channel.name : "channel"}**\nID: ${channel.id}\nType: ${channel.type}`); return true;
@@ -206,7 +206,7 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
       case "roleinfo": {
         const role = message.mentions.roles.first();
         if (!role) { await usage(message, "roleinfo @role"); return true; }
-        await message.reply(`**${role!.name}**\nID: ${role.id}\nMembers: ${role!.members.size}\nColor: ${role!.hexColor}\nPosition: ${role!.position}`); return true;
+        await message.reply(`**${role!.name}**\nID: ${role!.id}\nMembers: ${role!.members.size}\nColor: ${role!.hexColor}\nPosition: ${role!.position}`); return true;
       }
       case "roles":
         await message.reply(message.guild.roles.cache.sort((a, b) => b.position - a.position).map(role => role.name).slice(0, 50).join(" · ").slice(0, 1900) || "No roles found."); return true;
