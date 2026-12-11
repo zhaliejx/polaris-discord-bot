@@ -1,13 +1,14 @@
 import OpenAI from "openai";
 import { config } from "../config.js";
+import { prisma } from "../index.js";
 
 const ai = config.NVIDIA_API_KEY
   ? new OpenAI({ apiKey: config.NVIDIA_API_KEY, baseURL: "https://integrate.api.nvidia.com/v1" })
   : null;
 
-export async function askPolarisAI(prompt: string, guildId: string, userId: string): Promise<string> {
+export async function askPolarisAI(prompt: string, guildId: string, _userId: string): Promise<string> {
   if (!ai) return "AI is not configured yet. Ask an administrator to add NVIDIA_API_KEY.";
-  const guild = await (await import("../index.js")).prisma.guildConfig.findUnique({ where: { id: guildId } });
+  const guild = await prisma.guildConfig.findUnique({ where: { id: guildId } });
   if (guild?.aiEnabled === false) return "The AI assistant is disabled in this server.";
   const systemPrompt = guild?.aiSystemPrompt || config.AI_SYSTEM_PROMPT;
   let context = "";
@@ -22,7 +23,7 @@ export async function askPolarisAI(prompt: string, guildId: string, userId: stri
         const data = await response.json() as { answer?: string; results?: Array<{ title: string; url: string; content: string }> };
         context = [data.answer, ...(data.results || []).map((item) => `${item.title}: ${item.content} (${item.url})`)].filter(Boolean).join("\n").slice(0, 7000);
       }
-    } catch { /* Search is optional; continue without external context. */ }
+    } catch { /* Optional search failure must not break the assistant. */ }
   }
   const completion = await ai.chat.completions.create({
     model: config.NVIDIA_MODEL,
