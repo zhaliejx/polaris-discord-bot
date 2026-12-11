@@ -30,8 +30,8 @@ function usage(message: Message, text: string): Promise<Message> {
 }
 const prefixStatusMessages = new Map<string, Message>();
 
-export async function updatePrefixStatusCards(java: MinecraftStatus, bedrock: MinecraftStatus, checkedAt: Date): Promise<void> {
-  const attachment = await createMinecraftStatusCard(java, bedrock, checkedAt);
+export async function updatePrefixStatusCards(status: MinecraftStatus, checkedAt: Date): Promise<void> {
+  const card = await createMinecraftStatusCard(status, checkedAt);
   for (const [guildId, message] of prefixStatusMessages) {
     try { await message.edit({ components: [card.container], files: [card.attachment], attachments: [], flags: MessageFlags.IsComponentsV2 }); }
     catch { prefixStatusMessages.delete(guildId); }
