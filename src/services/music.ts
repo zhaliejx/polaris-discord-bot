@@ -532,9 +532,15 @@ export async function handlePrefixMusicCommand(message: Message, command: string
     if (!player) return true;
     if (command === "join") { await message.reply("Joined your voice channel."); return true; }
     if (command === "stay") {
+      if (args[0]?.toLowerCase() === "off") {
+        stay247.delete(guildId);
+        await updateVoiceStatus(guildId, null);
+        await message.reply("24/7 voice mode disabled.");
+        return true;
+      }
       const channelId = voiceChannels.get(guildId);
       if (channelId) stay247.set(guildId, channelId);
-      await message.reply("24/7 voice mode enabled.");
+      await message.reply("24/7 voice mode enabled. Use $stay off to disable it.");
       return true;
     }
     const query = args.join(" ").trim();
