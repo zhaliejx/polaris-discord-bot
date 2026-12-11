@@ -74,6 +74,13 @@ const commands = [
   new SlashCommandBuilder().setName("resume").setDescription("Resume playback."),
   new SlashCommandBuilder().setName("volume").setDescription("Set playback volume.")
     .addIntegerOption((o) => o.setName("percent").setDescription("Volume from 1 to 100").setMinValue(1).setMaxValue(100).setRequired(true)),
+  new SlashCommandBuilder().setName("queue").setDescription("View the current music queue."),
+  new SlashCommandBuilder().setName("nowplaying").setDescription("Show the current track and playback controls."),
+  new SlashCommandBuilder().setName("shuffle").setDescription("Shuffle the queued tracks."),
+  new SlashCommandBuilder().setName("loop").setDescription("Toggle looping for the current track."),
+  new SlashCommandBuilder().setName("clearqueue").setDescription("Clear all upcoming tracks."),
+  new SlashCommandBuilder().setName("remove").setDescription("Remove a track from the queue.")
+    .addIntegerOption(o=>o.setName("position").setDescription("Queue position to remove").setMinValue(1).setRequired(true)),
   new SlashCommandBuilder().setName("balance").setDescription("View your Polaris coin balance.")
     .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
   new SlashCommandBuilder().setName("daily").setDescription("Claim your daily coin reward."),
