@@ -289,7 +289,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     const lines = [`## ${icon.queue} Music queue`, current ? `**Now playing:** ${trackLine(current)}` : "Nothing is currently playing.", ...queue.slice(0, 15).map((track, i) => trackLine(track, i + 1))];
     if (queue.length > 15) lines.push(`…and ${queue.length - 15} more tracks.`);
     lines.push(`\n${icon.auto} Autoplay: **${autoPlay.has(guildId) ? "On" : "Off"}** · ${icon.loop} Loop: **${loopMode(guildId)}** · ${icon.volume} Volume: **${volumes.get(guildId) ?? 70}%**`);
-    await interaction.reply({ components: [polarisPanel(lines.join("\n"))], flags: 1 << 15, ephemeral: true }); return;
+    await interaction.reply({ components: [polarisPanel(lines.join("\n"))], flags: 1 << 15 }); return;
   }
   if (command === "nowplaying") {
     const current = currentTracks.get(guildId);
