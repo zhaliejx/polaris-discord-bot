@@ -4,7 +4,7 @@ Continue is a modular Discord bot for Polaris SMP built with TypeScript, discord
 
 ## Included modules
 
-- **Minecraft:** Java and Bedrock Edition status with online player count, version, and MOTD (via mcstatus.io).
+- **Minecraft:** Java Edition-only live status with online player count, version, MOTD, latency, observed uptime, and a Components V2 Canvas status card (via mcstatus.io).
 - **Moderation:** warn, warnings, kick, ban, unban, timeout, purge, lock, unlock, and slowmode.
 - **Automod:** Discord invite filtering, mass-mention and mention-spam detection, repeated-character and repeated-message spam detection, configurable thresholds, and moderation logs.
 - **Tickets:** private support channels, staff-role access, category placement, and close workflow.
@@ -88,9 +88,105 @@ npm run dev
 
 Never commit `.env`, bot tokens, API keys, or database passwords. Use host secrets or GitHub Actions secrets. The bot only uses the SoundCloud source enabled in the supplied Lavalink configuration; add and review additional Lavalink source plugins separately if you want more providers.
 
+## Command catalog
+
+Continue registers **100 top-level slash commands** and supports **250 unique prefix command names** with the configurable `PREFIX` value (default `# Continue Discord Bot for Polaris SMP
+
+Continue is a modular Discord bot for Polaris SMP built with TypeScript, discord.js, PostgreSQL, Prisma, and Lavalink.
+
+## Included modules
+
+- **Minecraft:** Java Edition-only live status with online player count, version, MOTD, latency, observed uptime, and a Components V2 Canvas status card (via mcstatus.io).
+- **Moderation:** warn, warnings, kick, ban, unban, timeout, purge, lock, unlock, and slowmode.
+- **Automod:** Discord invite filtering, mass-mention and mention-spam detection, repeated-character and repeated-message spam detection, configurable thresholds, and moderation logs.
+- **Tickets:** private support channels, staff-role access, category placement, and close workflow.
+- **Community:** Canvas-rendered welcome cards, a Components V2 suggestions board with staff approve/decline controls, and server community messaging.
+- **AI:** NVIDIA NIM chat completion with a per-server system prompt and optional Tavily web search.
+- **Music:** Lavalink playback, SoundCloud search/URLs, Canvas-rendered now-playing/queue cards using Discord Components V2, skip, pause, resume, stop, and volume.
+- **Visual cards:** Canvas-generated welcome and level-up artwork, with Discord Components V2 layouts for rich message surfaces.
+- **Operations:** PostgreSQL migrations, Docker Compose, structured logs, and GitHub Actions typecheck/build.
+
+## Requirements
+
+- Node.js 22+
+- Discord application and bot token
+- PostgreSQL 17 (or Docker Compose)
+- Lavalink v4
+- NVIDIA NIM API key for AI
+- Tavily API key (optional web search)
+
+## Configure
+
+1. Copy `.env.example` to `.env`.
+2. Fill in `DISCORD_TOKEN` and `DISCORD_CLIENT_ID`. Set `DISCORD_GUILD_ID` during initial testing to deploy commands instantly to one server.
+3. Set strong unique values for `POSTGRES_PASSWORD` and `LAVALINK_PASSWORD`.
+4. Set `DATABASE_URL` to use the Compose service hostname `postgres` when running in Docker.
+5. Add NVIDIA and Tavily keys if those features are required.
+6. Add the correct Minecraft Java hostname and port. No server address is assumed.
+
+Invite the application with the OAuth2 scopes `bot` and `applications.commands`. Enable the **Server Members Intent** and **Message Content Intent** in the Discord Developer Portal. Grant the bot View Channels, Send Messages, Embed Links, Read Message History, Manage Channels, Manage Messages, Manage Roles, Manage Server, View Audit Log, Moderate Members, Kick Members, Ban Members, Connect, and Speak as needed. Position its role above the members and roles it should moderate. The anti-nuke role quarantine requires Manage Roles and a bot role above the actor; the anti-raid verification lockdown requires Manage Server.
+
+## Pterodactyl deployment
+
+Install command: `npm install`
+
+Startup command (runs Prisma generation and migrations, compiles TypeScript, deploys slash commands, then starts Continue):
+
+```bash
+npm run start:panel
+```
+
+Set the server's Node.js runtime to Node 22 or newer. Configure the variables from `.env.example` in the panel environment. The command expects PostgreSQL and (if music is enabled) a reachable Lavalink v4 node. Slash commands are redeployed on each start; use `npm run commands:deploy` manually if you prefer to deploy them separately.
+
+## Docker deployment
+
+```bash
+cp .env.example .env
+# Edit .env with real credentials and a strong POSTGRES_PASSWORD.
+docker compose up -d --build
+# Register the Discord slash commands using the built runtime image:
+docker compose run --rm bot npm run commands:deploy:built
+```
+
+Compose runs a one-shot `migrate` service before starting the bot. The bot runtime image does not include the Prisma CLI. Deploy slash commands from a machine with the same `.env`:
+
+```bash
+npm install
+npx prisma generate
+npm run commands:deploy
+```
+
+## Web dashboard\n\nThe dashboard is served by the bot on port `3000`. To enable it:\n\n1. In the Discord Developer Portal, open your application > OAuth2 and add the exact redirect URL, for example `https://control.your-domain.example/auth/callback`.\n2. Set `DASHBOARD_CLIENT_SECRET` to the OAuth2 client secret, `DASHBOARD_REDIRECT_URI` to that exact URL, and `DASHBOARD_PORT=3000` in `.env`.\n3. Publish port 3000 behind a TLS reverse proxy (Caddy, Nginx, or Traefik). Do not expose the dashboard directly to the public internet without HTTPS. In production, set `NODE_ENV=production` so the session cookie is marked Secure.\n4. Rebuild: `docker compose up -d --build`. Visit `https://control.your-domain.example`. Sign-in uses Discord OAuth; only servers where the signed-in user currently has Manage Server and the bot is installed are listed.\n\nThe dashboard provides per-server tabs for general routing, moderation logs, automod thresholds, anti-raid, anti-nuke, community channels, ticket routing, and AI assistant settings. OAuth sessions are in-memory and expire after one hour; a bot restart signs everyone out.\n\n## Local development
+
+```bash
+npm install
+npx prisma generate
+npm run db:dev
+npm run commands:deploy
+npm run dev
+```
+
+## Server setup commands
+
+- `/setlogs #channel`
+- `/setwelcome #channel`
+- `/setsuggestions #channel`
+- `/setticketcategory category`
+- `/setticketstaffrole @role`
+- `/aisettings enabled system_prompt`
+- `/automod enabled block_invites mention_limit timeout_seconds`
+
+## Security notes
+
+Never commit `.env`, bot tokens, API keys, or database passwords. Use host secrets or GitHub Actions secrets. The bot only uses the SoundCloud source enabled in the supplied Lavalink configuration; add and review additional Lavalink source plugins separately if you want more providers.
+
+). Shared commands have both slash and prefix entry points; command equivalents are counted once in the prefix total. The slash deploy script validates the 100-command Discord limit and rejects duplicate names before deployment.
+
+The catalog covers moderation and server safety, server/member/role/channel inspection, utilities and text analysis, economy and leveling, music playback, polls and community tools, AI, and owner controls. Prefix responses and slash replies are adapted to Discord Components V2. Some lightweight utilities (saved quotes, AFK state, and reminders) are process-memory features and reset when the bot restarts; economy, leveling, moderation cases, giveaways, and configuration use PostgreSQL.
+
 ## Current scope
 
-The foundation and first functional modules are implemented. Giveaways, economy, leveling, reaction roles, scheduled announcements, ticket transcripts, and a persistent web dashboard are not included yet.
+The project includes the modules documented above, including Java-only Minecraft status monitoring, moderation, automod, ticket workflows, community suggestions and welcomes, economy, leveling, giveaways, reaction roles, AI, music, and the web dashboard.
 
 
 ## Extended community features
