@@ -4,7 +4,7 @@ import { prisma } from "../index.js";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 const ai = config.NVIDIA_API_KEY
-  ? new OpenAI({ apiKey: config.NVIDIA_API_KEY, baseURL: "https://integrate.api.nvidia.com/v1" })
+  ? new OpenAI({ apiKey: config.NVIDIA_API_KEY, baseURL: config.AI_BASE_URL })
   : null;
 
 export async function askPolarisAI(prompt: string, guildId: string, userId: string): Promise<string> {
@@ -42,7 +42,8 @@ export async function askPolarisAI(prompt: string, guildId: string, userId: stri
     ]
   });
   const answer = completion.choices[0]?.message.content?.trim() || "I couldn't generate a response. Please try again.";
-  const next: ChatMessage[] = [...history.slice(-10), { role: "user", content: prompt }, { role: "assistant", content: answer }];
+  // Retain the latest 10 individual messages (user + assistant), not 10 conversation turns.
+  const next: ChatMessage[] = [...history, { role: "user", content: prompt }, { role: "assistant", content: answer }].slice(-10);
   await prisma.aiConversation.upsert({
     where: { guildId_userId: { guildId, userId } },
     create: { guildId, userId, messages: next },
