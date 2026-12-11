@@ -8,6 +8,15 @@ type ZipImage = { name: string; data: Buffer };
 type ApplicationEmoji = { id: string; name: string; animated?: boolean };
 let syncedApplicationEmojis: ApplicationEmoji[] = [];
 
+export function getApplicationEmojiId(name: string): string | undefined {
+  return syncedApplicationEmojis.find(emoji => emoji.name.toLowerCase() === name.toLowerCase())?.id;
+}
+
+export function getApplicationEmojiMention(name: string): string {
+  const emoji = syncedApplicationEmojis.find(item => item.name.toLowerCase() === name.toLowerCase());
+  return emoji ? `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>` : "";
+}
+
 export function getApplicationEmojiPrompt(): string {
   if (!syncedApplicationEmojis.length) return "";
   const available = syncedApplicationEmojis.slice(0, 80).map(emoji => `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>`).join(" ");
