@@ -14,7 +14,7 @@ import { createMusic, handleMusic, handleMusicButton } from "./services/music.js
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleFeatureCommand, handleReactionRole } from "./services/features.js";
 import { startDashboard } from "./dashboard.js";
-import { enforceComponentsV2 } from "./services/components.js";
+import { enforceComponentsV2, enforceMessageComponentsV2 } from "./services/components.js";
 import { createMinecraftStatusCard } from "./services/cards.js";
 import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.js";
 
@@ -111,6 +111,7 @@ client.on("guildMemberAdd", (member) => {
   void guardMemberJoin(member).catch((error) => logger.error({ error }, "Anti-raid handler failed"));
 });
 client.on("messageCreate", (message) => {
+  enforceMessageComponentsV2(message);
   void handlePrefixCommand(message, music).catch((error) => logger.error({ error, messageId: message.id }, "Prefix command handler failed"));
   void handleAutomod(message).catch((error) => logger.error({ error }, "Automod handler failed"));
   void awardMessageXp(message).catch((error) => logger.error({ error }, "Leveling handler failed"));
