@@ -58,8 +58,8 @@ client.on("interactionCreate", async (interaction) => {
         : `Unavailable · ${status.error}`;
       const embed = new EmbedBuilder().setColor(0x8fc9ff).setTitle("Polaris SMP — Server Status")
         .addFields(
-          { name: "Java Edition", value: java.online ? `${format(java)}\\n${java.motd}` : format(java), inline: false },
-          { name: "Bedrock Edition", value: bedrock.online ? `${format(bedrock)}\\n${bedrock.motd}` : format(bedrock), inline: false }
+          { name: "Java Edition", value: java.online ? `${format(java)}\n${java.motd}` : format(java), inline: false },
+          { name: "Bedrock Edition", value: bedrock.online ? `${format(bedrock)}\n${bedrock.motd}` : format(bedrock), inline: false }
         ).setFooter({ text: "Status supplied by mcstatus.io" }).setTimestamp();
       await interaction.editReply({ embeds: [embed] }); return;
     }
