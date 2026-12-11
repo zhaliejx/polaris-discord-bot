@@ -39,8 +39,8 @@ client.on("messageCreate", (message) => {
   void handleAutomod(message).catch((error) => logger.error({ error }, "Automod handler failed"));
   void awardMessageXp(message).catch((error) => logger.error({ error }, "Leveling handler failed"));
 });
-client.on("messageReactionAdd", (reaction, user) => void handleReactionRole(reaction, user, true).catch(error => logger.error({ error }, "Reaction role add failed")));
-client.on("messageReactionRemove", (reaction, user) => void handleReactionRole(reaction, user, false).catch(error => logger.error({ error }, "Reaction role remove failed")));
+client.on("messageReactionAdd", (reaction, user) => void user.fetch().then(fullUser => handleReactionRole(reaction, fullUser, true)).catch(error => logger.error({ error }, "Reaction role add failed")));
+client.on("messageReactionRemove", (reaction, user) => void user.fetch().then(fullUser => handleReactionRole(reaction, fullUser, false)).catch(error => logger.error({ error }, "Reaction role remove failed")));
 client.on("guildAuditLogEntryCreate", (entry, guild) => void guardAuditAction(entry, guild).catch(error => logger.error({ error }, "Anti-nuke handler failed")));
 
 client.on("interactionCreate", async (interaction) => {
