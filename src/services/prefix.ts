@@ -1,0 +1,273 @@
+import {
+  ChannelType, EmbedBuilder, PermissionFlagsBits, type Message, type TextChannel
+} from "discord.js";
+import { config } from "../config.js";
+
+const commandNames = [
+  "help", "ping", "avatar", "userinfo", "serverinfo", "membercount", "botinfo", "invite",
+  "poll", "choose", "coinflip", "roll", "calc", "reverse", "upper", "lower", "say",
+  "purge", "slowmode", "lock", "unlock", "announce", "nick", "kick", "ban", "timeout",
+  "untimeout", "channelinfo", "roleinfo", "roles", "emoji", "timestamp", "remind", "afk",
+  "topic", "servericon", "banner", "botstats", "randomcolor", "hex", "binary",
+  "decodebinary", "quote", "memberlist", "rolecount"
+] as const;
+
+function can(message: Message, permission: bigint): boolean {
+  return !!message.member?.permissions.has(permission);
+}
+function usage(message: Message, text: string): Promise<Message> {
+  return message.reply(`Usage: \`${config.PREFIX}${text}\``);
+}
+function safeText(value: string): string {
+  return value.replace(/@everyone|@here/g, "@\u200beveryone");
+}
+
+export async function handlePrefixCommand(message: Message): Promise<boolean> {
+  if (!message.guild || message.author.bot || message.webhookId) return false;
+  const prefix = config.PREFIX;
+  if (!message.content.startsWith(prefix)) return false;
+  const body = message.content.slice(prefix.length).trim();
+  if (!body) return false;
+  const [rawCommand, ...args] = body.split(/\s+/);
+  const command = rawCommand!.toLowerCase();
+  if (!commandNames.includes(command as typeof commandNames[number])) return false;
+  const input = args.join(" ");
+  const target = message.mentions.members?.first();
+
+  try {
+    switch (command) {
+      case "help":
+        return void await message.reply({
+          embeds: [new EmbedBuilder().setColor(0xe53945).setTitle("Continue — Prefix Commands")
+            .setDescription(`Prefix: \`${prefix}\`\n\n**Utility:** ping, avatar, userinfo, serverinfo, membercount, botinfo, invite, channelinfo, roleinfo, roles, emoji, timestamp, servericon, banner, botstats\n**Fun:** poll, choose, coinflip, roll, calc, reverse, upper, lower, randomcolor, hex, binary, decodebinary, quote\n**Moderation:** purge, slowmode, lock, unlock, announce, nick, kick, ban, timeout, untimeout, topic\n**Other:** say, remind, afk, memberlist, rolecount`)
+            .setFooter({ text: `Use ${prefix}help for this list` })]
+        }).then(() => true) as never;
+      case "ping":
+        await message.reply(`Pong. Gateway latency: **${message.client.ws.ping} ms** · Message round-trip: **${Date.now() - message.createdTimestamp} ms**`); return true;
+      case "avatar": {
+        const user = message.mentions.users.first() ?? message.author;
+        await message.reply({ content: user.displayAvatarURL({ size: 1024 }), allowedMentions: { parse: [] } }); return true;
+      }
+      case "userinfo": {
+        const member = target ?? message.member!;
+        const roles = member.roles.cache.filter(role => role.id !== message.guild!.id).map(role => role.toString()).slice(0, 12);
+        const embed = new EmbedBuilder().setColor(0xe53945).setTitle(member.user.tag)
+          .setThumbnail(member.displayAvatarURL({ size: 256 }))
+          .addFields(
+            { name: "User ID", value: member.id, inline: true },
+            { name: "Joined server", value: member.joinedAt ? `<t:${Math.floor(member.joinedAt.getTime() / 1000)}:R>` : "Unknown", inline: true },
+            { name: "Account created", value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`, inline: true },
+            { name: "Roles", value: roles.join(" ") || "None" }
+          );
+        await message.reply({ embeds: [embed] }); return true;
+      }
+      case "serverinfo": {
+        const guild = message.guild;
+        const embed = new EmbedBuilder().setColor(0xe53945).setTitle(guild.name).setThumbnail(guild.iconURL({ size: 256 }))
+          .addFields(
+            { name: "Members", value: String(guild.memberCount), inline: true },
+            { name: "Channels", value: String(guild.channels.cache.size), inline: true },
+            { name: "Roles", value: String(guild.roles.cache.size), inline: true },
+            { name: "Created", value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
+            { name: "Owner", value: `<@${guild.ownerId}>`, inline: true },
+            { name: "Server ID", value: guild.id, inline: true }
+          );
+        await message.reply({ embeds: [embed] }); return true;
+      }
+      case "membercount":
+        await message.reply(`**${message.guild.memberCount.toLocaleString()}** members are in ${message.guild.name}.`); return true;
+      case "botinfo":
+      case "botstats": {
+        const client = message.client;
+        await message.reply(`**Continue**\nServers: ${client.guilds.cache.size}\nUsers (cached): ${client.guilds.cache.reduce((sum, guild) => sum + guild.memberCount, 0)}\nUptime: ${Math.floor((client.uptime ?? 0) / 3600000)}h ${Math.floor(((client.uptime ?? 0) % 3600000) / 60000)}m\nNode: ${process.version}`); return true;
+      }
+      case "invite":
+        await message.reply(`https://discord.com/oauth2/authorize?client_id=${message.client.user!.id}&permissions=8&scope=bot%20applications.commands`); return true;
+      case "poll": {
+        if (!input.includes("|")) return void await usage(message, "poll Question | Option 1 | Option 2") as never;
+        const [question, ...options] = input.split("|").map(item => item.trim()).filter(Boolean);
+        if (!question || options.length < 2 || options.length > 10) return void await usage(message, "poll Question | Option 1 | Option 2 (up to 10 options)") as never;
+        const symbols = ["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟"];
+        const poll = await message.channel.send({ embeds: [new EmbedBuilder().setColor(0xe53945).setTitle("Poll").setDescription(`**${safeText(question)}**\n\n${options.map((option, i) => `${symbols[i]} ${safeText(option)}`).join("\n")}`).setFooter({ text: `Poll by ${message.author.tag}` })] });
+        for (let i = 0; i < options.length; i++) await poll.react(symbols[i]!);
+        return true;
+      }
+      case "choose":
+        if (args.length < 2) return void await usage(message, "choose option 1 | option 2 | option 3") as never;
+        await message.reply(`I choose: **${safeText(args.join(" ").split("|").map(x => x.trim()).filter(Boolean)[Math.floor(Math.random() * args.join(" ").split("|").filter(Boolean).length)] ?? "No option")}**`); return true;
+      case "coinflip":
+        await message.reply(Math.random() < 0.5 ? "Heads." : "Tails."); return true;
+      case "roll": {
+        const sides = Math.max(2, Math.min(100000, Number(args[0] ?? 6) || 6));
+        await message.reply(`You rolled **${Math.floor(Math.random() * sides) + 1}** (1–${sides}).`); return true;
+      }
+      case "calc": {
+        if (!input || !/^[0-9+\-*/().%\s]+$/.test(input)) return void await usage(message, "calc 12 * (4 + 2)") as never;
+        const tokens = input.match(/\d+(?:\.\d+)?|[()+\-*/%.]/g) ?? [];
+        if (tokens.join("") !== input.replace(/\s+/g, "")) return void await message.reply("Invalid calculation.") as never;
+        const values: number[] = [];
+        const ops: string[] = [];
+        const precedence = (op: string) => op === "+" || op === "-" ? 1 : op === "*" || op === "/" || op === "%" ? 2 : 0;
+        let expectNumber = true;
+        for (const token of tokens) {
+          if (/^\d/.test(token)) { if (!expectNumber) throw new Error("syntax"); values.push(Number(token)); expectNumber = false; }
+          else if (token === "(") { ops.push(token); expectNumber = true; }
+          else if (token === ")") {
+            while (ops.length && ops.at(-1) !== "(") apply();
+            if (ops.pop() !== "(") throw new Error("syntax");
+            expectNumber = false;
+          } else {
+            if (expectNumber && (token === "-" || token === "+")) { values.push(0); }
+            else if (expectNumber) throw new Error("syntax");
+            while (ops.length && ops.at(-1) !== "(" && precedence(ops.at(-1)!) >= precedence(token)) apply();
+            ops.push(token); expectNumber = true;
+          }
+        }
+        while (ops.length) { if (ops.at(-1) === "(") throw new Error("syntax"); apply(); }
+        const result = values[0];
+        if (values.length !== 1 || !Number.isFinite(result)) throw new Error("syntax");
+        await message.reply(`Result: **${result}**`); return true;
+        function apply() {
+          const op = ops.pop()!;
+          const b = values.pop()!;
+          const a = values.pop()!;
+          values.push(op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : op === "/" ? a / b : a % b);
+        }
+      }
+      case "reverse": await message.reply(input.split("").reverse().join("").slice(0, 1900)); return true;
+      case "upper": await message.reply(input.toLocaleUpperCase().slice(0, 1900) || "Provide text."); return true;
+      case "lower": await message.reply(input.toLocaleLowerCase().slice(0, 1900) || "Provide text."); return true;
+      case "say":
+        if (!can(message, PermissionFlagsBits.ManageMessages)) return void await message.reply("Manage Messages permission required.") as never;
+        if (!input) return void await usage(message, "say message") as never;
+        await message.delete().catch(() => undefined);
+        await message.channel.send({ content: safeText(input), allowedMentions: { parse: [] } }); return true;
+      case "purge": {
+        if (!can(message, PermissionFlagsBits.ManageMessages)) return void await message.reply("Manage Messages permission required.") as never;
+        if (message.channel.type !== ChannelType.GuildText) return void await message.reply("Use this in a server text channel.") as never;
+        const amount = Math.max(1, Math.min(100, Number(args[0]) || 0));
+        if (!amount) return void await usage(message, "purge 25") as never;
+        const deleted = await (message.channel as TextChannel).bulkDelete(amount + 1, true);
+        await message.channel.send(`Deleted ${Math.max(0, deleted.size - 1)} messages.`).then(msg => setTimeout(() => msg.delete().catch(() => undefined), 5000)); return true;
+      }
+      case "slowmode": {
+        if (!can(message, PermissionFlagsBits.ManageChannels)) return void await message.reply("Manage Channels permission required.") as never;
+        if (message.channel.type !== ChannelType.GuildText) return void await message.reply("Use this in a server text channel.") as never;
+        const seconds = Math.max(0, Math.min(21600, Number(args[0]) || 0));
+        await (message.channel as TextChannel).setRateLimitPerUser(seconds);
+        await message.reply(`Slowmode set to ${seconds}s.`); return true;
+      }
+      case "lock":
+      case "unlock":
+        if (!can(message, PermissionFlagsBits.ManageChannels)) return void await message.reply("Manage Channels permission required.") as never;
+        if (message.channel.type !== ChannelType.GuildText) return void await message.reply("Use this in a server text channel.") as never;
+        await (message.channel as TextChannel).permissionOverwrites.edit(message.guild.roles.everyone, { SendMessages: command === "lock" ? false : null });
+        await message.reply(`Channel ${command}ed.`); return true;
+      case "announce":
+        if (!can(message, PermissionFlagsBits.ManageGuild)) return void await message.reply("Manage Server permission required.") as never;
+        if (!input) return void await usage(message, "announce message") as never;
+        await message.channel.send({ embeds: [new EmbedBuilder().setColor(0xe53945).setTitle("Announcement").setDescription(safeText(input)).setFooter({ text: message.guild.name })] }); return true;
+      case "nick":
+        if (!can(message, PermissionFlagsBits.ManageNicknames)) return void await message.reply("Manage Nicknames permission required.") as never;
+        if (!target || !args.slice(1).join(" ")) return void await usage(message, "nick @member new nickname") as never;
+        await target.setNickname(args.slice(1).join(" ").slice(0, 32));
+        await message.reply(`Updated nickname for ${target}.`); return true;
+      case "kick":
+        if (!can(message, PermissionFlagsBits.KickMembers)) return void await message.reply("Kick Members permission required.") as never;
+        if (!target) return void await usage(message, "kick @member [reason]") as never;
+        await target.kick(args.slice(1).join(" ") || "No reason provided");
+        await message.reply(`Kicked ${target.user.tag}.`); return true;
+      case "ban":
+        if (!can(message, PermissionFlagsBits.BanMembers)) return void await message.reply("Ban Members permission required.") as never;
+        if (!target) return void await usage(message, "ban @member [reason]") as never;
+        await target.ban({ reason: args.slice(1).join(" ") || "No reason provided" });
+        await message.reply(`Banned ${target.user.tag}.`); return true;
+      case "timeout": {
+        if (!can(message, PermissionFlagsBits.ModerateMembers)) return void await message.reply("Moderate Members permission required.") as never;
+        if (!target) return void await usage(message, "timeout @member 10m [reason]") as never;
+        const duration = args[1] ?? "";
+        const match = /^(\d+)(s|m|h|d)$/.exec(duration);
+        if (!match) return void await usage(message, "timeout @member 10m [reason]") as never;
+        const ms = Number(match[1]) * ({ s: 1000, m: 60000, h: 3600000, d: 86400000 }[match[2]!] ?? 0);
+        if (ms < 1000 || ms > 28 * 86400000) return void await message.reply("Timeout must be between 1 second and 28 days.") as never;
+        await target.timeout(ms, args.slice(2).join(" ") || "No reason provided");
+        await message.reply(`Timed out ${target.user.tag}.`); return true;
+      }
+      case "untimeout":
+        if (!can(message, PermissionFlagsBits.ModerateMembers)) return void await message.reply("Moderate Members permission required.") as never;
+        if (!target) return void await usage(message, "untimeout @member") as never;
+        await target.timeout(null);
+        await message.reply(`Removed timeout from ${target.user.tag}.`); return true;
+      case "channelinfo": {
+        const channel = message.mentions.channels.first() ?? message.channel;
+        await message.reply(`**#${"name" in channel ? channel.name : "channel"}**\nID: ${channel.id}\nType: ${channel.type}`); return true;
+      }
+      case "roleinfo": {
+        const role = message.mentions.roles.first();
+        if (!role) return void await usage(message, "roleinfo @role") as never;
+        await message.reply(`**${role.name}**\nID: ${role.id}\nMembers: ${role.members.size}\nColor: ${role.hexColor}\nPosition: ${role.position}`); return true;
+      }
+      case "roles":
+        await message.reply(message.guild.roles.cache.sort((a, b) => b.position - a.position).map(role => role.name).slice(0, 50).join(" · ").slice(0, 1900) || "No roles found."); return true;
+      case "emoji": {
+        const emoji = args[0];
+        if (!emoji) return void await usage(message, "emoji :name:") as never;
+        await message.reply(`Emoji: ${emoji}`); return true;
+      }
+      case "timestamp": {
+        const date = input ? new Date(input) : new Date();
+        if (Number.isNaN(date.getTime())) return void await usage(message, 'timestamp "2026-12-25 18:00"') as never;
+        const unix = Math.floor(date.getTime() / 1000);
+        await message.reply(`<t:${unix}:F> · <t:${unix}:R>\n\`<t:${unix}:F>\``); return true;
+      }
+      case "remind": {
+        const match = /^(\d+)(s|m|h)$/.exec(args[0] ?? "");
+        if (!match || !args.slice(1).join(" ")) return void await usage(message, "remind 10m message") as never;
+        const ms = Number(match[1]) * ({ s: 1000, m: 60000, h: 3600000 }[match[2]!] ?? 0);
+        if (ms > 7 * 86400000) return void await message.reply("Reminder must be within 7 days; reminders reset when the bot restarts.") as never;
+        await message.reply(`Reminder set for ${args[0]}.`);
+        setTimeout(() => { void message.author.send(`Reminder from ${message.guild!.name}: ${args.slice(1).join(" ")}`).catch(() => undefined); }, ms).unref(); return true;
+      }
+      case "afk":
+        await message.reply(`AFK note: ${safeText(input || "Away")}. This is a one-time notice; persistent AFK tracking is not enabled.`); return true;
+      case "topic":
+        if (!can(message, PermissionFlagsBits.ManageChannels)) return void await message.reply("Manage Channels permission required.") as never;
+        if (message.channel.type !== ChannelType.GuildText) return void await message.reply("Use this in a server text channel.") as never;
+        await (message.channel as TextChannel).setTopic(input.slice(0, 1024));
+        await message.reply("Channel topic updated."); return true;
+      case "servericon":
+        await message.reply(message.guild.iconURL({ size: 1024 }) ?? "This server has no icon."); return true;
+      case "banner":
+        await message.reply(message.guild.bannerURL({ size: 1024 }) ?? "This server has no banner."); return true;
+      case "randomcolor": {
+        const hex = "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+        await message.reply(`Random color: **${hex}**`); return true;
+      }
+      case "hex":
+        if (!input) return void await usage(message, "hex text") as never;
+        await message.reply(Buffer.from(input, "utf8").toString("hex").slice(0, 1800)); return true;
+      case "binary":
+        if (!input) return void await usage(message, "binary text") as never;
+        await message.reply(input.split("").map(char => char.charCodeAt(0).toString(2).padStart(8, "0")).join(" ").slice(0, 1800)); return true;
+      case "decodebinary": {
+        if (!/^[01\s]+$/.test(input) || !input.trim()) return void await usage(message, "decodebinary 01001000 01101001") as never;
+        const decoded = input.trim().split(/\s+/).map(byte => String.fromCharCode(parseInt(byte, 2))).join("");
+        await message.reply(decoded.slice(0, 1800)); return true;
+      }
+      case "quote": {
+        const quotes = ["The best way out is always through. — Robert Frost","Great things are done by a series of small things brought together. — Vincent van Gogh","It always seems impossible until it's done. — Nelson Mandela"];
+        await message.reply(quotes[Math.floor(Math.random() * quotes.length)]!); return true;
+      }
+      case "memberlist":
+        await message.reply(message.guild.members.cache.filter(member => !member.user.bot).map(member => member.user.tag).slice(0, 40).join("\n").slice(0, 1800) || "No cached members."); return true;
+      case "rolecount":
+        await message.reply(`This server has **${message.guild.roles.cache.size}** roles.`); return true;
+    }
+  } catch (error) {
+    await message.reply("That command could not be completed. Check the bot's permissions and command arguments.").catch(() => undefined);
+    return true;
+  }
+  return false;
+}
+
+export const prefixCommandNames = commandNames;
