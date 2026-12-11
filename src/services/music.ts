@@ -327,15 +327,17 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "leave" || command === "stop") {
     queues.delete(guildId); currentTracks.delete(guildId); previousTracks.delete(guildId); autoplayHistory.delete(guildId);
     await updateMusicCard(guildId, null, "Playback stopped"); activeMusicCards.delete(guildId);
-    loopModes.delete(guildId); autoPlay.delete(guildId); stay247.delete(guildId); paused.delete(guildId);
-    if (stay247.has(guildId) && player) {
+    loopModes.delete(guildId); autoPlay.delete(guildId); paused.delete(guildId);
+    if (command === "stop" && stay247.has(guildId) && player) {
       await player.stopTrack();
       await updateVoiceStatus(guildId, "silently waiting...");
-    } else {
-      await updateVoiceStatus(guildId, null);
-      if (player) await shoukaku.leaveVoiceChannel(guildId);
-      voiceChannels.delete(guildId);
+      await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps Continue connected.`, ephemeral: true });
+      return;
     }
+    stay247.delete(guildId);
+    await updateVoiceStatus(guildId, null);
+    if (player) await shoukaku.leaveVoiceChannel(guildId);
+    voiceChannels.delete(guildId);
     await interaction.reply({ content: `${icon.stop} Playback stopped. Continue left the voice channel and cleared the session.`, ephemeral: true }); return;
   }
   if (!player) { await interaction.reply({ content: `${icon.warning} Nothing is playing. Use the /play command first.`, ephemeral: true }); return; }
