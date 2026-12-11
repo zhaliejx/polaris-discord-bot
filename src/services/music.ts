@@ -247,17 +247,17 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "stay" && !interaction.options.getBoolean("enabled", true)) {
     stay247.delete(guildId);
     await updateVoiceStatus(guildId, null);
-    await interaction.reply({ content: "✅ **24/7 mode disabled.** Use /leave whenever you want me to disconnect.", ephemeral: true });
+    await interaction.reply({ content: "✅ **24/7 mode disabled.** Use /leave whenever you want me to disconnect." });
     return;
   }
   if (command === "play" || command === "join" || command === "stay") {
     const active = await connect(interaction, shoukaku);
     if (!active) return;
-    if (command === "join") { await interaction.reply({ content: `${icon.headphones} Joined your voice channel. Ready when you are!`, ephemeral: true }); return; }
+    if (command === "join") { await interaction.reply({ content: `${icon.headphones} Joined your voice channel. Ready when you are!` }); return; }
     if (command === "stay") {
       stay247.set(guildId, voiceChannels.get(guildId)!);
       if (!currentTracks.has(guildId)) await updateVoiceStatus(guildId, "silently waiting...");
-      await interaction.reply({ content: `${icon.success} **24/7 mode enabled.** I’ll stay in this voice channel while the bot is online.`, ephemeral: true });
+      await interaction.reply({ content: `${icon.success} **24/7 mode enabled.** I’ll stay in this voice channel while the bot is online.` });
       return;
     }
     const query = interaction.options.getString("query", true).trim();
@@ -281,7 +281,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "autoplay") {
     const enabled = interaction.options.getBoolean("enabled", true);
     if (enabled) autoPlay.add(guildId); else autoPlay.delete(guildId);
-    await interaction.reply({ content: `${enabled ? "♾️ Autoplay enabled" : "⏹️ Autoplay disabled"}. ${enabled ? "When your queue ends, I’ll find another SoundCloud track." : "I’ll stop when your queue is empty."}`, ephemeral: true }); return;
+    await interaction.reply({ content: `${enabled ? "♾️ Autoplay enabled" : "⏹️ Autoplay disabled"}. ${enabled ? "When your queue ends, I’ll find another SoundCloud track." : "I’ll stop when your queue is empty."}` }); return;
   }
   if (command === "queue") {
     const queue = queues.get(guildId) ?? [];
@@ -304,23 +304,23 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     const queue = queues.get(guildId) ?? [];
     for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j]!, queue[i]!]; }
     queues.set(guildId, queue);
-    await interaction.reply({ content: `${icon.shuffle} Shuffled **${queue.length}** queued tracks.`, ephemeral: true }); return;
+    await interaction.reply({ content: `${icon.shuffle} Shuffled **${queue.length}** queued tracks.` }); return;
   }
   if (command === "loop") {
     const mode = interaction.options.getString("mode", true) as LoopMode;
     loopModes.set(guildId, mode);
-    await interaction.reply({ content: `${icon.loop} Loop mode set to **${mode}**.`, ephemeral: true }); return;
+    await interaction.reply({ content: `${icon.loop} Loop mode set to **${mode}**.` }); return;
   }
   if (command === "clearqueue") {
     const removed = (queues.get(guildId) ?? []).length; queues.delete(guildId);
-    await interaction.reply({ content: `${icon.success} Cleared **${removed}** queued tracks.`, ephemeral: true }); return;
+    await interaction.reply({ content: `${icon.success} Cleared **${removed}** queued tracks.` }); return;
   }
   if (command === "remove") {
     const position = interaction.options.getInteger("position", true);
     const queue = queues.get(guildId) ?? [];
     if (position < 1 || position > queue.length) { await interaction.reply({ content: `${icon.warning} That queue position does not exist.`, ephemeral: true }); return; }
     const [removed] = queue.splice(position - 1, 1); queues.set(guildId, queue);
-    await interaction.reply({ content: `${icon.success} Removed **${removed!.title}** from the queue.`, ephemeral: true }); return;
+    await interaction.reply({ content: `${icon.success} Removed **${removed!.title}** from the queue.` }); return;
   }
 
   const player = shoukaku.players.get(guildId) as Player | undefined;
@@ -331,37 +331,37 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     if (command === "stop" && stay247.has(guildId) && player) {
       await player.stopTrack();
       await updateVoiceStatus(guildId, "silently waiting...");
-      await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps Continue connected.`, ephemeral: true });
+      await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps Continue connected.` });
       return;
     }
     stay247.delete(guildId);
     await updateVoiceStatus(guildId, null);
     if (player) await shoukaku.leaveVoiceChannel(guildId);
     voiceChannels.delete(guildId);
-    await interaction.reply({ content: `${icon.stop} Playback stopped. Continue left the voice channel and cleared the session.`, ephemeral: true }); return;
+    await interaction.reply({ content: `${icon.stop} Playback stopped. Continue left the voice channel and cleared the session.` }); return;
   }
   if (!player) { await interaction.reply({ content: `${icon.warning} Nothing is playing. Use the /play command first.`, ephemeral: true }); return; }
   if (command === "skip") {
-    await player.stopTrack(); await interaction.reply({ content: `${icon.skip} Skipped the current track.`, ephemeral: true });
+    await player.stopTrack(); await interaction.reply({ content: `${icon.skip} Skipped the current track.` });
   } else if (command === "previous") {
     const previous = previousTracks.get(guildId);
     if (!previous) { await interaction.reply({ content: `${icon.warning} There is no previous track in this session.`, ephemeral: true }); return; }
     const current = currentTracks.get(guildId);
     if (current) queues.set(guildId, [current, ...(queues.get(guildId) ?? [])]);
     await startTrack(guildId, player, previous);
-    await interaction.reply({ content: `${icon.previous} Playing **${previous.title}** again.`, ephemeral: true });
+    await interaction.reply({ content: `${icon.previous} Playing **${previous.title}** again.` });
   } else if (command === "pause") {
-    await player.setPaused(true); paused.add(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused"); await interaction.reply({ content: `${icon.pause} Playback paused.`, ephemeral: true });
+    await player.setPaused(true); paused.add(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused"); await interaction.reply({ content: `${icon.pause} Playback paused.` });
   } else if (command === "resume") {
-    await player.setPaused(false); paused.delete(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null); await interaction.reply({ content: `${icon.play} Playback resumed.`, ephemeral: true });
+    await player.setPaused(false); paused.delete(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null); await interaction.reply({ content: `${icon.play} Playback resumed.` });
   } else if (command === "volume") {
     const volume = interaction.options.getInteger("percent", true);
     await player.setGlobalVolume(volume); volumes.set(guildId, volume);
-    await interaction.reply({ content: `${icon.volume} Volume set to **${volume}%**.`, ephemeral: true });
+    await interaction.reply({ content: `${icon.volume} Volume set to **${volume}%**.` });
   } else if (command === "seek") {
     const seconds = interaction.options.getInteger("seconds", true);
     await player.seekTo(seconds * 1000);
-    await interaction.reply({ content: `⏩ Seeked to **${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}**.`, ephemeral: true });
+    await interaction.reply({ content: `⏩ Seeked to **${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}**.` });
   }
 }
 export async function handleMusicButton(interaction: ButtonInteraction, shoukaku: Shoukaku | null): Promise<void> {
@@ -371,10 +371,10 @@ export async function handleMusicButton(interaction: ButtonInteraction, shoukaku
   if (!player) { await interaction.reply({ content: `${icon.warning} No active music session.`, ephemeral: true }); return; }
   const id = interaction.customId;
   if (id === "music:toggle") {
-    if (paused.has(guildId)) { await player.setPaused(false); paused.delete(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null); await interaction.reply({ content: `${icon.play} Playback resumed.`, ephemeral: true }); }
-    else { await player.setPaused(true); paused.add(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused"); await interaction.reply({ content: `${icon.pause} Playback paused.`, ephemeral: true }); }
+    if (paused.has(guildId)) { await player.setPaused(false); paused.delete(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null); await interaction.reply({ content: `${icon.play} Playback resumed.` }); }
+    else { await player.setPaused(true); paused.add(guildId); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null, "Paused"); await interaction.reply({ content: `${icon.pause} Playback paused.` }); }
   } else if (id === "music:skip") {
-    await player.stopTrack(); await interaction.reply({ content: `${icon.skip} Skipped.`, ephemeral: true });
+    await player.stopTrack(); await interaction.reply({ content: `${icon.skip} Skipped.` });
   } else if (id === "music:previous") {
     const previous = previousTracks.get(guildId);
     if (!previous) { await interaction.reply({ content: `${icon.warning} No previous track saved.`, ephemeral: true }); return; }
@@ -388,7 +388,7 @@ export async function handleMusicButton(interaction: ButtonInteraction, shoukaku
   } else if (id === "music:vol_down" || id === "music:vol_up") {
     const volume = Math.max(0, Math.min(100, (volumes.get(guildId) ?? 70) + (id.endsWith("up") ? 10 : -10)));
     await player.setGlobalVolume(volume); volumes.set(guildId, volume);
-    await interaction.reply({ content: `${icon.volume} Volume: **${volume}%**.`, ephemeral: true });
+    await interaction.reply({ content: `${icon.volume} Volume: **${volume}%**.` });
   }
 }
 export async function advanceQueue(guildId: string, shoukaku: Shoukaku, ended?: TrackInfo): Promise<void> {
