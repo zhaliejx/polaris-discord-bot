@@ -41,8 +41,8 @@ function buildServerStatusEmbed(java: MinecraftStatus, bedrock: MinecraftStatus)
   const format = (status: MinecraftStatus) => {
     const uptimeLine = `Observed uptime: **${status.uptimePercent.toFixed(2)}%**`;
     return status.online
-      ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}\\n${uptimeLine}\\n${status.motd}`
-      : `Unavailable · ${status.error}\\n${uptimeLine}`;
+      ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}\n${uptimeLine}\n${status.motd}`
+      : `Unavailable · ${status.error}\n${uptimeLine}`;
   };
   return new EmbedBuilder().setColor(java.online || bedrock.online ? 0x2ecc71 : 0xe74c3c).setTitle("Continue — Server Status")
     .addFields(
