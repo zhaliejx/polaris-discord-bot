@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { URL } from "node:url";
-import type { Client } from "discord.js";
+import { ChannelType, type Client } from "discord.js";
 import { prisma, logger } from "./index.js";
 import { config } from "./config.js";
 
@@ -116,6 +116,6 @@ export function startDashboard(client: Client): void {
     } catch(error){logger.warn({error},"Dashboard request failed");send(res,400,JSON.stringify({error:error instanceof Error?error.message:"Request failed"}));}
   });
   const cleanup=setInterval(()=>{const now=Date.now();for(const [id,s] of sessions)if(s.expiresAt<now)sessions.delete(id);for(const [id,exp] of states)if(exp<now)states.delete(id);},60_000);cleanup.unref();
-  server.listen(config.DASHBOARD_PORT,"0.0.0.0",()=>logger.info({port:config.DASHBOARD_PORT},"Polaris dashboard listening"));
+  server.listen(config.DASHBOARD_PORT,"0.0.0.0",()=>logger.info({port:config.DASHBOARD_PORT},"Continue dashboard listening"));
   server.on("error",error=>logger.error({error},"Dashboard server error"));
 }
