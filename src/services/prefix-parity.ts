@@ -231,8 +231,13 @@ export async function handlePrefixParity(message: Message, command: string, args
       if (["setlogs", "setwelcome", "setsuggestions"].includes(command)) {
         const channel = message.mentions.channels.first();
         if (!channel || channel.type !== ChannelType.GuildText) return fail(message, `Usage: \`${config.PREFIX}${command} #channel\``);
-        const field = command === "setlogs" ? "logChannelId" : command === "setwelcome" ? "welcomeChannelId" : "suggestionChannelId";
-        await prisma.guildConfig.update({ where: { id: guild.id }, data: { [field]: channel.id } });
+        if (command === "setlogs") {
+          await prisma.guildConfig.update({ where: { id: guild.id }, data: { logChannelId: channel.id } });
+        } else if (command === "setwelcome") {
+          await prisma.guildConfig.update({ where: { id: guild.id }, data: { welcomeChannelId: channel.id } });
+        } else {
+          await prisma.guildConfig.update({ where: { id: guild.id }, data: { suggestionChannelId: channel.id } });
+        }
         return fail(message, `${command} updated to <#${channel.id}>.`);
       }
       if (command === "setticketcategory") {
