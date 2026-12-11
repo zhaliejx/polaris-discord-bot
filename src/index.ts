@@ -107,7 +107,39 @@ client.on("guildMemberAdd", (member) => {
 client.on("messageCreate", (message) => {
   void handleAutomod(message).catch((error) => logger.error({ error }, "Automod handler failed"));
   void awardMessageXp(message).catch((error) => logger.error({ error }, "Leveling handler failed"));
+  void handleAiMessage(message).catch((error) => logger.error({ error, messageId: message.id }, "AI message handler failed"));
 });
+
+async function handleAiMessage(message: Message): Promise<void> {
+  if (!message.guildId || message.author.bot || message.webhookId || !client.user) return;
+
+  const botMentioned = message.mentions.users.has(client.user.id);
+  const nameMentioned = /\bcontinue\b/i.test(message.content);
+  let replyToBot = false;
+  let repliedContext = "";
+
+  if (message.reference?.messageId) {
+    try {
+      const referenced = await message.fetchReference();
+      if (referenced.author.id === client.user.id) {
+        replyToBot = true;
+        repliedContext = "The user is replying to this earlier message from you: \"" + referenced.content.slice(0, 1500) + "\"\n";
+      }
+    } catch {
+      // Deleted or inaccessible referenced messages do not prevent normal mention handling.
+    }
+  }
+
+  // Only explicit bot mentions, replies to the bot, or the bot name trigger AI.
+  // @everyone and @here are never treated as triggers by themselves.
+  if (!botMentioned && !replyToBot && !nameMentioned) return;
+
+  const prompt = (repliedContext + message.content.replace(new RegExp("<@!?" + client.user.id + ">", "g"), "").trim()).trim();
+  if (!prompt) return;
+
+  const answer = await askPolarisAI(prompt, message.guildId, message.author.id);
+  await message.reply({ content: answer.slice(0, 1900), allowedMentions: { repliedUser: false } });
+}
 client.on("messageReactionAdd", (reaction, user) => void user.fetch().then(fullUser => handleReactionRole(reaction, fullUser, true)).catch(error => logger.error({ error }, "Reaction role add failed")));
 client.on("messageReactionRemove", (reaction, user) => void user.fetch().then(fullUser => handleReactionRole(reaction, fullUser, false)).catch(error => logger.error({ error }, "Reaction role remove failed")));
 client.on("guildAuditLogEntryCreate", (entry, guild) => void guardAuditAction(entry, guild).catch(error => logger.error({ error }, "Anti-nuke handler failed")));
