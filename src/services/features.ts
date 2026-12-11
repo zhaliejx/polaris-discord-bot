@@ -1,7 +1,7 @@
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, PermissionFlagsBits,
   type ChatInputCommandInteraction, type Message, type PartialMessageReaction, type MessageReaction,
-  type User, type GuildMember, type GuildAuditLogsEntry, AuditLogEvent
+  type User, type GuildMember, type GuildAuditLogsEntry, type TextChannel, AuditLogEvent
 } from "discord.js";
 import { prisma } from "../index.js";
 import { logger } from "../index.js";
@@ -90,8 +90,8 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     const emoji = i.options.getString("emoji", true);
     const role = i.options.getRole("role", true);
     const target = await i.guild.channels.fetch(channel.id).catch(()=>null);
-    if (!target?.isTextBased() || !("messages" in target)) { await i.reply({ content: "Invalid text channel.", ephemeral: true }); return true; }
-    const message = await target.messages.fetch(messageId).catch(()=>null);
+    if (!target || target.type !== ChannelType.GuildText) { await i.reply({ content: "Invalid text channel.", ephemeral: true }); return true; }
+    const message = await (target as TextChannel).messages.fetch(messageId).catch(()=>null);
     if (!message) { await i.reply({ content: "Message not found.", ephemeral: true }); return true; }
     await prisma.reactionRole.upsert({ where: { messageId_emoji: { messageId, emoji } }, create: { guildId: i.guildId, channelId: channel.id, messageId, emoji, roleId: role.id }, update: { roleId: role.id } });
     await message.react(emoji);
@@ -123,7 +123,7 @@ export async function awardMessageXp(message: Message): Promise<void> {
     create: { guildId: message.guildId, userId: message.author.id, xp, level: nextLevel, lastMessageAt: new Date() },
     update: { xp: nextLevel>level ? xp-xpFor(level) : xp, level: nextLevel, lastMessageAt: new Date() }
   });
-  if (nextLevel>level) await message.channel.send(`Congratulations <@${message.author.id}> — you reached **level ${nextLevel}**!`).catch(()=>undefined);
+  if (nextLevel>level && message.channel.isTextBased() && "send" in message.channel) await (message.channel as TextChannel).send(`Congratulations <@${message.author.id}> — you reached **level ${nextLevel}**!`).catch(()=>undefined);
 }
 
 export async function handleReactionRole(reaction: MessageReaction | PartialMessageReaction, user: User, add: boolean): Promise<void> {
@@ -182,7 +182,7 @@ export async function finishGiveaways(client: import("discord.js").Client): Prom
       const users = reaction ? await reaction.users.fetch() : null;
       const eligible = [...(users?.values() ?? [])].filter(u=>!u.bot);
       const winners: User[]=[];
-      while (eligible.length && winners.length<g.winners) winners.push(eligible.splice(Math.floor(Math.random()*eligible.length),1)[0]);
+      while (eligible.length && winners.length<g.winners) { const winner = eligible.splice(Math.floor(Math.random()*eligible.length),1)[0]; if (winner) winners.push(winner); }
       await message.reply(winners.length ? `Congratulations ${winners.map(w=>`<@${w.id}>`).join(", ")}! You won **${g.prize}**.` : `Giveaway ended for **${g.prize}**, but there were no valid entries.`);
       await prisma.giveaway.update({ where: { id: g.id }, data: { status: "ENDED", endedAt: new Date() } });
     } catch (error) {
