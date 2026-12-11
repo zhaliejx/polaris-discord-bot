@@ -38,7 +38,7 @@ export async function closeTicket(interaction: ButtonInteraction): Promise<void>
   }
   await prisma.ticket.update({ where: { channelId: interaction.channelId }, data: { status: "CLOSED", closedBy: interaction.user.id, closedAt: new Date() } });
   await interaction.reply({ content: "Ticket closed. This channel will be archived shortly." });
-  if (interaction.channel && "setName" in interaction.channel) {
+  if (interaction.channel?.type === ChannelType.GuildText) {
     await interaction.channel.setName(`closed-${interaction.channel.name}`.slice(0, 100)).catch(() => undefined);
     await interaction.channel.permissionOverwrites.edit(ticket.openerId, { SendMessages: false }).catch(() => undefined);
   }
