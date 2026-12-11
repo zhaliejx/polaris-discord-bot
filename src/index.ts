@@ -1,5 +1,5 @@
 import {
-  Client, EmbedBuilder, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel, type Message
+  ActivityType, Client, EmbedBuilder, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel, type Message
 } from "discord.js";
 import { PrismaClient } from "@prisma/client";
 import { logger } from "./services/logger.js";
@@ -105,7 +105,8 @@ async function refreshServerStatusMessages(): Promise<void> {
 client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag, node: process.version }, "Continue is online");
   void syncApplicationEmojis().catch(error => logger.error({ error }, "Application emoji synchronization failed"));
-  readyClient.user.setActivity("Continue", { type: 3 });
+  readyClient.user.setStatus("online");
+  readyClient.user.setActivity("Polaris SMP", { type: ActivityType.Streaming, url: "https://twitch.tv/discord" });
   startDashboard(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
