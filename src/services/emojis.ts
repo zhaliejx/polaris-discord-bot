@@ -41,7 +41,7 @@ function readZipImages(zip: Buffer): ZipImage[] {
   return [...found.values()];
 }
 export async function syncApplicationEmojis(): Promise<void> {
-  const archive = new URL("../../emojis.zip", import.meta.url);
+  const archive = new URL("../../Black_Emoji_Pack.zip", import.meta.url);
   const zip = await readFile(archive);
   const images = readZipImages(zip);
   const endpoint = "https://discord.com/api/v10/applications/" + config.DISCORD_CLIENT_ID + "/emojis";
