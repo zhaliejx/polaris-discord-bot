@@ -46,7 +46,7 @@ export async function closeTicket(interaction: ButtonInteraction): Promise<void>
     const fetched = await channelForTranscript.messages.fetch({ limit: 100 }).catch(() => null);
     const transcript = fetched ? [...fetched.values()].sort((a,b)=>a.createdTimestamp-b.createdTimestamp).map(m =>
       `[${new Date(m.createdTimestamp).toISOString()}] ${m.author.tag}: ${m.content}${m.attachments.size ? " | Attachments: " + [...m.attachments.values()].map(a=>a.url).join(", ") : ""}`
-    ).join("\\n") : "Transcript unavailable: message history could not be fetched.";
+    ).join("\n") : "Transcript unavailable: message history could not be fetched.";
     await prisma.ticketTranscript.upsert({
       where: { ticketId: ticket.id },
       create: { ticketId: ticket.id, guildId: ticket.guildId, channelId: ticket.channelId, content: transcript },
@@ -56,7 +56,7 @@ export async function closeTicket(interaction: ButtonInteraction): Promise<void>
       const logChannel = await interaction.guild?.channels.fetch(settings.logChannelId).catch(()=>null);
       if (logChannel?.isTextBased() && "send" in logChannel) {
         await logChannel.send({
-          components: [polarisPanel(`## Ticket transcript\\nTicket <#${ticket.channelId}> was closed by <@${interaction.user.id}>.`)], flags: MessageFlags.IsComponentsV2,
+          components: [polarisPanel(`## Ticket transcript\nTicket <#${ticket.channelId}> was closed by <@${interaction.user.id}>.`)], flags: MessageFlags.IsComponentsV2,
           files: [new AttachmentBuilder(Buffer.from(transcript, "utf8"), { name: `ticket-${ticket.id}.txt` })]
         }).catch(()=>undefined);
       }
