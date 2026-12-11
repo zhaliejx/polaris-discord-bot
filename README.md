@@ -6,8 +6,9 @@ A modular Discord bot for Polaris SMP built with TypeScript, discord.js, Postgre
 
 - **Minecraft:** Java and Bedrock Edition status with online player count, version, and MOTD (via mcstatus.io).
 - **Moderation:** warn, warnings, kick, ban, unban, timeout, purge, lock, unlock, and slowmode.
-- **Automod:** Discord invite filtering, mention-spam detection, repeated-character spam detection, configurable enable/disable, and moderation logs.
+- **Automod:** Discord invite filtering, mass-mention and mention-spam detection, repeated-character and repeated-message spam detection, configurable thresholds, and moderation logs.
 - **Tickets:** private support channels, staff-role access, category placement, and close workflow.
+- **Community:** configurable welcome messages and a suggestions board with staff approve/decline buttons.
 - **AI:** NVIDIA NIM chat completion with a per-server system prompt and optional Tavily web search.
 - **Music:** Lavalink playback, SoundCloud search/URLs, queue, skip, pause, resume, stop, and volume.
 - **Operations:** PostgreSQL migrations, Docker Compose, structured logs, and GitHub Actions typecheck/build.
@@ -61,6 +62,8 @@ npm run dev
 ## Server setup commands
 
 - `/setlogs #channel`
+- `/setwelcome #channel`
+- `/setsuggestions #channel`
 - `/setticketcategory category`
 - `/setticketstaffrole @role`
 - `/aisettings enabled system_prompt`
@@ -72,4 +75,4 @@ Never commit `.env`, bot tokens, API keys, or database passwords. Use host secre
 
 ## Current scope
 
-The foundation and first functional modules are implemented. Bedrock status, welcome/leave messages, reaction roles, suggestions, giveaways, economy, scheduled announcements, and richer ticket transcripts are not included yet.
+The foundation and first functional modules are implemented. Giveaways, economy, leveling, reaction roles, scheduled announcements, ticket transcripts, and a persistent web dashboard are not included yet.
