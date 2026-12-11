@@ -1,5 +1,5 @@
 import {
-  Client, EmbedBuilder, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType
+  Client, EmbedBuilder, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel
 } from "discord.js";
 import { PrismaClient } from "@prisma/client";
 import pino from "pino";
@@ -92,21 +92,24 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.reply({ content: rows.length ? rows.map((item, i) => `**${i + 1}.** ${item.reason || "No reason"} — <t:${Math.floor(item.createdAt.getTime() / 1000)}:R>`).join("\n") : `No recorded warnings for <@${user.id}>.`, ephemeral: true }); return;
     }
     if (command === "purge") {
-      if (!interaction.channel || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(interaction.channel.type)) { await interaction.reply({ content: "This command requires a server text channel.", ephemeral: true }); return; }
+      if (!interaction.channel || interaction.channel.type !== ChannelType.GuildText) { await interaction.reply({ content: "This command requires a server text channel.", ephemeral: true }); return; }
+      const channel = interaction.channel as TextChannel;
       const amount = interaction.options.getInteger("amount", true);
       await interaction.deferReply({ ephemeral: true });
-      const deleted = await interaction.channel.bulkDelete(amount, true);
+      const deleted = await channel.bulkDelete(amount, true);
       await interaction.editReply(`Deleted ${deleted.size} recent messages. Messages older than 14 days are skipped by Discord.`); return;
     }
     if (command === "lock" || command === "unlock") {
-      if (!interaction.guild || !interaction.channel || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(interaction.channel.type)) { await interaction.reply({ content: "This command requires a server text channel.", ephemeral: true }); return; }
-      await interaction.channel.permissionOverwrites.edit(interaction.guild.roles.everyone, { SendMessages: command === "unlock" ? null : false });
+      if (!interaction.guild || !interaction.channel || interaction.channel.type !== ChannelType.GuildText) { await interaction.reply({ content: "This command requires a server text channel.", ephemeral: true }); return; }
+      const channel = interaction.channel as TextChannel;
+      await channel.permissionOverwrites.edit(interaction.guild.roles.everyone, { SendMessages: command === "unlock" ? null : false });
       await interaction.reply({ content: `Channel ${command === "lock" ? "locked" : "unlocked"}.` }); return;
     }
     if (command === "slowmode") {
-      if (!interaction.channel || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(interaction.channel.type)) { await interaction.reply({ content: "This command requires a server text channel.", ephemeral: true }); return; }
+      if (!interaction.channel || interaction.channel.type !== ChannelType.GuildText) { await interaction.reply({ content: "This command requires a server text channel.", ephemeral: true }); return; }
+      const channel = interaction.channel as TextChannel;
       const seconds = interaction.options.getInteger("seconds", true);
-      await interaction.channel.setRateLimitPerUser(seconds);
+      await channel.setRateLimitPerUser(seconds);
       await interaction.reply({ content: `Slowmode set to ${seconds} seconds.` }); return;
     }
     if (["setlogs", "setticketcategory", "setticketstaffrole", "aisettings", "automod"].includes(command)) {
