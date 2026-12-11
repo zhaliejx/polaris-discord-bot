@@ -228,6 +228,7 @@ client.on("interactionCreate", async (interaction) => {
           inline: false
         });
       }
+      // The command guide is public so everyone in the server can use it.
       await interaction.reply({ embeds: [help] });
       return;
     }
