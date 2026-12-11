@@ -38,9 +38,9 @@ export function componentsV2Payload(payload: any): any {
 
 /** Install a per-interaction adapter so every reply/follow-up/update uses Components V2. */
 export function enforceComponentsV2(interaction: any): void {
-  for (const method of ["reply", "editReply", "followUp", "update", "deferReply"]) {
+  for (const method of ["reply", "editReply", "followUp", "update"]) {
     if (typeof interaction[method] !== "function") continue;
     const original = interaction[method].bind(interaction);
-    interaction[method] = (payload: any = {}, ...rest: any[]) => original(method === "deferReply" ? { ...payload, flags: (Number(payload.flags ?? 0) | MessageFlags.IsComponentsV2 | (payload.ephemeral ? MessageFlags.Ephemeral : 0)) } : componentsV2Payload(payload), ...rest);
+    interaction[method] = (payload: any = {}, ...rest: any[]) => original(componentsV2Payload(payload), ...rest);
   }
 }
