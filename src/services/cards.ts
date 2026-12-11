@@ -167,3 +167,69 @@ export async function createPolarisCard(input: PolarisCardInput) {
     flags: "IsComponentsV2" as const
   };
 }
+
+
+export type MinecraftEditionStatus =
+  | { online: true; playersOnline: number; playersMax: number; version: string; motd: string; uptimePercent: number; uptimeSamples: number; latencyMs: number }
+  | { online: false; error: string; uptimePercent: number; uptimeSamples: number; latencyMs?: number };
+
+export async function createMinecraftStatusCard(java: MinecraftEditionStatus, bedrock: MinecraftEditionStatus, checkedAt = new Date()) {
+  const width = 1200;
+  const height = 560;
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#100d0e";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#e53945";
+  ctx.fillRect(0, 0, 12, height);
+  ctx.fillStyle = "#f5f5f5";
+  ctx.font = "700 42px sans-serif";
+  ctx.fillText("POLARIS SMP  /  LIVE STATUS", 58, 76);
+  ctx.fillStyle = "#a99b9e";
+  ctx.font = "400 20px sans-serif";
+  ctx.fillText("AUTOMATIC JAVA & BEDROCK MONITOR", 60, 112);
+
+  const drawEdition = (label: string, status: MinecraftEditionStatus, x: number) => {
+    const y = 158;
+    const cardWidth = 520;
+    ctx.fillStyle = "#1b1517";
+    ctx.fillRect(x, y, cardWidth, 300);
+    ctx.fillStyle = status.online ? "#35c878" : "#e34b55";
+    ctx.fillRect(x, y, 7, 300);
+    ctx.fillStyle = "#f4eeee";
+    ctx.font = "700 29px sans-serif";
+    ctx.fillText(label, x + 28, y + 48);
+    ctx.fillStyle = status.online ? "#35c878" : "#e34b55";
+    ctx.font = "700 23px sans-serif";
+    ctx.fillText(status.online ? "ONLINE" : "OFFLINE", x + 28, y + 92);
+    ctx.fillStyle = "#d8ced0";
+    ctx.font = "500 20px sans-serif";
+    if (status.online) {
+      ctx.fillText("Players", x + 28, y + 145);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 31px sans-serif";
+      ctx.fillText(`${status.playersOnline} / ${status.playersMax}`, x + 28, y + 184);
+      ctx.fillStyle = "#d8ced0";
+      ctx.font = "500 18px sans-serif";
+      ctx.fillText(`Version: ${status.version.slice(0, 34)}`, x + 28, y + 230);
+      ctx.fillText(`Ping: ${status.latencyMs} ms`, x + 28, y + 264);
+    } else {
+      ctx.fillText(status.error.slice(0, 46), x + 28, y + 150);
+      ctx.fillText("Ping: unavailable", x + 28, y + 190);
+    }
+    ctx.fillStyle = "#9b898e";
+    ctx.font = "500 17px sans-serif";
+    ctx.fillText(`Observed uptime: ${status.uptimePercent.toFixed(2)}% · ${status.uptimeSamples} checks`, x + 28, y + 284);
+  };
+  drawEdition("JAVA EDITION", java, 58);
+  drawEdition("BEDROCK EDITION", bedrock, 622);
+
+  ctx.fillStyle = "#a99b9e";
+  ctx.font = "500 18px sans-serif";
+  ctx.fillText("Last checked: " + checkedAt.toLocaleString("en-US", { timeZone: "UTC", hour12: false }) + " UTC", 60, 510);
+  ctx.fillStyle = "#806d72";
+  ctx.font = "500 16px sans-serif";
+  ctx.fillText("FOLLOW THE NORTH STAR HOME", 60, 540);
+
+  return new AttachmentBuilder(await canvas.encode("png"), { name: "polaris-server-status.png" });
+}
