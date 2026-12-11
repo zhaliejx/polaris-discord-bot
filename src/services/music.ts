@@ -5,6 +5,7 @@ import {
 import { Connectors, Shoukaku, type Player } from "shoukaku";
 import { createPolarisCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
+import { getApplicationEmojiId } from "./emojis.js";
 import { config } from "../config.js";
 import { logger } from "./logger.js";
 
@@ -50,15 +51,15 @@ function seekClock(guildId: string, ms: number): void {
   if (!trackPausedAt.has(guildId)) trackStartedAt.set(guildId, Date.now());
 }
 
-const icon = { music: "🎵", headphones: "🎧", queue: "📜", play: "▶️", pause: "⏸️", skip: "⏭️", stop: "⏹️", shuffle: "🔀", loop: "🔁", auto: "♾️", volume: "🔊", previous: "⏮️", success: "✅", warning: "⚠️", radio: "📻" };
+const appEmoji = (name: string, fallback: string) => getApplicationEmojiId(name) ? { id: getApplicationEmojiId(name)! } : fallback;\n\nconst icon = { music: "🎵", headphones: "🎧", queue: "📜", play: "▶️", pause: "⏸️", skip: "⏭️", stop: "⏹️", shuffle: "🔀", loop: "🔁", auto: "♾️", volume: "🔊", previous: "⏮️", success: "✅", warning: "⚠️", radio: "📻" };
 
 function controls(): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId("music:previous").setEmoji(icon.previous).setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:toggle").setEmoji(icon.pause).setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:skip").setEmoji(icon.skip).setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:vol_up").setEmoji("🔊").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:stop").setEmoji(icon.stop).setStyle(ButtonStyle.Danger)
+    new ButtonBuilder().setCustomId("music:previous").setEmoji(appEmoji("rapid", icon.previous)).setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("music:toggle").setEmoji(appEmoji("pause", icon.pause)).setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("music:skip").setEmoji(appEmoji("play_buttton", icon.skip)).setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("music:vol_up").setEmoji(appEmoji("volume_up", "🔊")).setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("music:stop").setEmoji(appEmoji("disabled", icon.stop)).setStyle(ButtonStyle.Danger)
   );
 }
 function loopMode(guildId: string): LoopMode { return loopModes.get(guildId) ?? "off"; }
