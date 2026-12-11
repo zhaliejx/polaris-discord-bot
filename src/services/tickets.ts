@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits, type ChatInputCommandInteraction, type ButtonInteraction, type TextChannel } from "discord.js";
+import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits, type ChatInputCommandInteraction, type ButtonInteraction, type TextChannel } from "discord.js";
 import { prisma } from "../index.js";
 
 export async function createTicket(interaction: ChatInputCommandInteraction): Promise<void> {
@@ -38,6 +38,27 @@ export async function closeTicket(interaction: ButtonInteraction): Promise<void>
   const isConfiguredStaff = Boolean(settings?.staffRoleId && member?.roles.cache.has(settings.staffRoleId));
   if (interaction.user.id !== ticket.openerId && !isConfiguredStaff && !interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels)) {
     await interaction.reply({ content: "Only the ticket opener or configured support staff can close this ticket.", ephemeral: true }); return;
+  }
+  const channelForTranscript = interaction.channel?.type === ChannelType.GuildText ? interaction.channel as TextChannel : null;
+  if (channelForTranscript) {
+    const fetched = await channelForTranscript.messages.fetch({ limit: 100 }).catch(() => null);
+    const transcript = fetched ? [...fetched.values()].sort((a,b)=>a.createdTimestamp-b.createdTimestamp).map(m =>
+      `[${new Date(m.createdTimestamp).toISOString()}] ${m.author.tag}: ${m.content}${m.attachments.size ? " | Attachments: " + [...m.attachments.values()].map(a=>a.url).join(", ") : ""}`
+    ).join("\\n") : "Transcript unavailable: message history could not be fetched.";
+    await prisma.ticketTranscript.upsert({
+      where: { ticketId: ticket.id },
+      create: { ticketId: ticket.id, guildId: ticket.guildId, channelId: ticket.channelId, content: transcript },
+      update: { content: transcript }
+    });
+    if (settings?.logChannelId) {
+      const logChannel = await interaction.guild?.channels.fetch(settings.logChannelId).catch(()=>null);
+      if (logChannel?.isTextBased() && "send" in logChannel) {
+        await logChannel.send({
+          content: `Ticket transcript for <#${ticket.channelId}> (closed by <@${interaction.user.id}>).`,
+          files: [new AttachmentBuilder(Buffer.from(transcript, "utf8"), { name: `ticket-${ticket.id}.txt` })]
+        }).catch(()=>undefined);
+      }
+    }
   }
   await prisma.ticket.update({ where: { channelId: interaction.channelId }, data: { status: "CLOSED", closedBy: interaction.user.id, closedAt: new Date() } });
   await interaction.reply({ content: "Ticket closed. This channel will be archived shortly." });
