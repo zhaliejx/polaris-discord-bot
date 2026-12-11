@@ -59,7 +59,7 @@ export async function syncApplicationEmojis(): Promise<void> {
   const payload = await listed.json() as { items?: ApplicationEmoji[] };
   syncedApplicationEmojis = payload.items ?? [];
   const existing = new Set(syncedApplicationEmojis.map(item => item.name.toLowerCase()));
-  let uploaded = 0, skipped = 0, failed = 0, removed = 0;
+  let uploaded = 0, skipped = 0, failed = 0;
   for (const emoji of images) {
     if (existing.has(emoji.name)) { skipped++; continue; }
     const response = await fetch(endpoint, {
