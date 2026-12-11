@@ -17,6 +17,7 @@
     "commands:deploy:built": "node dist/deploy-commands.js"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
     "@prisma/client": "^6.19.0",
     "discord.js": "^14.25.1",
     "dotenv": "^16.6.1",
