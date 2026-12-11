@@ -15,6 +15,14 @@ const commands = [
   new SlashCommandBuilder().setName("help").setDescription("Show available Polaris bot features."),
   new SlashCommandBuilder().setName("ai").setDescription("Ask the Polaris AI assistant.")
     .addStringOption((o) => o.setName("prompt").setDescription("What would you like to ask?").setRequired(true).setMaxLength(1500)),
+  new SlashCommandBuilder().setName("suggest").setDescription("Submit a community suggestion.")
+    .addStringOption((o) => o.setName("content").setDescription("Your suggestion").setRequired(true).setMaxLength(1500)),
+  new SlashCommandBuilder().setName("setwelcome").setDescription("Set the member welcome channel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addChannelOption((o) => o.setName("channel").setDescription("Welcome channel").addChannelTypes(ChannelType.GuildText).setRequired(true)),
+  new SlashCommandBuilder().setName("setsuggestions").setDescription("Set the community suggestions channel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addChannelOption((o) => o.setName("channel").setDescription("Suggestion channel").addChannelTypes(ChannelType.GuildText).setRequired(true)),
   new SlashCommandBuilder().setName("ticket").setDescription("Open a private support ticket.")
     .addStringOption((o) => o.setName("subject").setDescription("Brief ticket subject").setMaxLength(100)),
   moderation("warn", "Record a warning for a member.", PermissionFlagsBits.ModerateMembers),
