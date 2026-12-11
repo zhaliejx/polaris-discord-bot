@@ -31,7 +31,7 @@ A modular Discord bot for Polaris SMP built with TypeScript, discord.js, Postgre
 5. Add NVIDIA and Tavily keys if those features are required.
 6. Add the correct Minecraft Java hostname and port. No server address is assumed.
 
-Enable the **Server Members Intent** and **Message Content Intent** in the Discord Developer Portal. The bot needs the relevant channel and moderation permissions; position its role above the members it should moderate.
+Invite the application with the OAuth2 scopes `bot` and `applications.commands`. Enable the **Server Members Intent** and **Message Content Intent** in the Discord Developer Portal. Grant the bot View Channels, Send Messages, Embed Links, Read Message History, Manage Channels, Manage Messages, Moderate Members, Kick Members, Ban Members, Connect, and Speak as needed. Position its role above the members it should moderate.
 
 ## Docker deployment
 
@@ -67,7 +67,7 @@ npm run dev
 - `/setticketcategory category`
 - `/setticketstaffrole @role`
 - `/aisettings enabled system_prompt`
-- `/automod enabled block_invites mention_limit`
+- `/automod enabled block_invites mention_limit timeout_seconds`
 
 ## Security notes
 
