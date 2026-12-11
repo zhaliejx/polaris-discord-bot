@@ -58,8 +58,10 @@ $("save").addEventListener("click",async()=>{const g=$("guild").value;if(!g)retu
 load();
 </script></body></html>`;
 export function startDashboard(client: Client): void {
-  if (!config.DASHBOARD_CLIENT_SECRET || !config.DASHBOARD_REDIRECT_URI) {
-    logger.warn("Dashboard disabled: configure DASHBOARD_CLIENT_SECRET, DASHBOARD_SESSION_SECRET and DASHBOARD_REDIRECT_URI");
+  const clientSecret = config.DASHBOARD_CLIENT_SECRET;
+  const redirectUri = config.DASHBOARD_REDIRECT_URI;
+  if (!clientSecret || !redirectUri) {
+    logger.warn("Dashboard disabled: configure DASHBOARD_CLIENT_SECRET and DASHBOARD_REDIRECT_URI");
     return;
   }
   const server=createServer(async(req,res)=>{
