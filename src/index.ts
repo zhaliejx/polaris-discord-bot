@@ -9,6 +9,7 @@ import { askPolarisAI } from "./services/ai.js";
 import { handleAutomod, handleModeration } from "./services/moderation.js";
 import { closeTicket, createTicket } from "./services/tickets.js";
 import { createMusic, handleMusic } from "./services/music.js";
+import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 
 export const logger = pino({ level: config.LOG_LEVEL });
 export const prisma = new PrismaClient();
@@ -27,13 +28,19 @@ client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag }, "Polaris SMP bot is online");
   readyClient.user.setActivity("Polaris SMP", { type: 3 });
 });
+client.on("guildMemberAdd", (member) => {
+  void postWelcome(member).catch((error) => logger.error({ error }, "Welcome handler failed"));
+});
 client.on("messageCreate", (message) => {
   void handleAutomod(message).catch((error) => logger.error({ error }, "Automod handler failed"));
 });
 
 client.on("interactionCreate", async (interaction) => {
   try {
-    if (interaction.isButton() && interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
+    if (interaction.isButton()) {
+      if (interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
+      if (await handleSuggestionButton(interaction)) return;
+    }
     if (!interaction.isChatInputCommand()) return;
     const command = interaction.commandName;
 
@@ -62,10 +69,11 @@ client.on("interactionCreate", async (interaction) => {
           "**Polaris SMP Bot**",
           "`/server` — Minecraft Java status.",
           "`/ticket` — Open private support.",
+          "`/suggest` — Submit a community suggestion.",
           "`/ai` — Ask the NVIDIA-powered assistant.",
           "`/play`, `/skip`, `/pause`, `/resume`, `/stop`, `/volume` — Music controls.",
           "`/warn`, `/warnings`, `/kick`, `/ban`, `/unban`, `/timeout`, `/purge`, `/lock`, `/unlock`, `/slowmode` — Moderation tools.",
-          "`/setlogs`, `/setticketcategory`, `/setticketstaffrole`, `/aisettings`, `/automod` — Server configuration."
+          "`/setlogs`, `/setwelcome`, `/setsuggestions`, `/setticketcategory`, `/setticketstaffrole`, `/aisettings`, `/automod` — Server configuration."
         ].join("\n"), ephemeral: true
       }); return;
     }
@@ -76,6 +84,7 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.editReply(answer.slice(0, 1900)); return;
     }
     if (command === "ticket") { await createTicket(interaction); return; }
+    if (command === "suggest") { await createSuggestion(interaction); return; }
     if (["warn", "kick", "ban", "unban", "timeout"].includes(command)) {
       if (!interaction.memberPermissions?.has(
         command === "kick" ? PermissionFlagsBits.KickMembers :
@@ -112,7 +121,7 @@ client.on("interactionCreate", async (interaction) => {
       await channel.setRateLimitPerUser(seconds);
       await interaction.reply({ content: `Slowmode set to ${seconds} seconds.` }); return;
     }
-    if (["setlogs", "setticketcategory", "setticketstaffrole", "aisettings", "automod"].includes(command)) {
+    if (["setlogs", "setwelcome", "setsuggestions", "setticketcategory", "setticketstaffrole", "aisettings", "automod"].includes(command)) {
       if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
         await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
       }
@@ -121,6 +130,11 @@ client.on("interactionCreate", async (interaction) => {
         const channel = interaction.options.getChannel("channel", true);
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { logChannelId: channel.id } });
         await interaction.reply({ content: `Moderation logs will be sent to <#${channel.id}>.`, ephemeral: true });
+      } else if (command === "setwelcome" || command === "setsuggestions") {
+        const channel = interaction.options.getChannel("channel", true);
+        const field = command === "setwelcome" ? "welcomeChannelId" : "suggestionChannelId";
+        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { [field]: channel.id } });
+        await interaction.reply({ content: `${command === "setwelcome" ? "Welcome" : "Suggestion"} channel set to <#${channel.id}>.`, ephemeral: true });
       } else if (command === "setticketcategory") {
         const category = interaction.options.getChannel("category", true);
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { ticketCategoryId: category.id } });
