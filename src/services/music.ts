@@ -1,5 +1,6 @@
 import { Connectors, Shoukaku, type Player } from "shoukaku";
 import { type ChatInputCommandInteraction } from "discord.js";
+import { createPolarisCard } from "./cards.js";
 import { config } from "../config.js";
 
 const queues = new Map<string, Array<{ encoded: string; title: string; author: string }>>();
@@ -55,10 +56,12 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     if (active.track) {
       queue.push({ encoded: track.encoded, title, author });
       queues.set(guildId, queue);
-      await interaction.editReply(`Added to queue: **${title}** — ${author}`);
+      const card = await createPolarisCard({ kind: "NOW_PLAYING", title: "Added to queue", subtitle: title, detail: author });
+      await interaction.editReply({ components: [card.container], files: [card.attachment], flags: card.flags });
     } else {
       await active.playTrack({ track: { encoded: track.encoded } });
-      await interaction.editReply(`Now playing: **${title}** — ${author}`);
+      const card = await createPolarisCard({ kind: "NOW_PLAYING", title: "Now playing", subtitle: title, detail: author });
+      await interaction.editReply({ components: [card.container], files: [card.attachment], flags: card.flags });
     }
     return;
   }
