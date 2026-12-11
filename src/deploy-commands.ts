@@ -74,6 +74,39 @@ const commands = [
   new SlashCommandBuilder().setName("resume").setDescription("Resume playback."),
   new SlashCommandBuilder().setName("volume").setDescription("Set playback volume.")
     .addIntegerOption((o) => o.setName("percent").setDescription("Volume from 1 to 100").setMinValue(1).setMaxValue(100).setRequired(true))
+
+  new SlashCommandBuilder().setName("balance").setDescription("View your Polaris coin balance.")
+    .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
+  new SlashCommandBuilder().setName("daily").setDescription("Claim your daily coin reward."),
+  new SlashCommandBuilder().setName("work").setDescription("Work a shift to earn coins."),
+  new SlashCommandBuilder().setName("pay").setDescription("Transfer coins to another member.")
+    .addUserOption(o=>o.setName("user").setDescription("Recipient").setRequired(true))
+    .addIntegerOption(o=>o.setName("amount").setDescription("Coins to transfer").setMinValue(1).setRequired(true)),
+  new SlashCommandBuilder().setName("deposit").setDescription("Move coins into your bank.")
+    .addIntegerOption(o=>o.setName("amount").setDescription("Coins to deposit").setMinValue(1).setRequired(true)),
+  new SlashCommandBuilder().setName("withdraw").setDescription("Withdraw coins from your bank.")
+    .addIntegerOption(o=>o.setName("amount").setDescription("Coins to withdraw").setMinValue(1).setRequired(true)),
+  new SlashCommandBuilder().setName("leaderboard").setDescription("View the server coin leaderboard."),
+  new SlashCommandBuilder().setName("rank").setDescription("View a member's level and XP.")
+    .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
+  new SlashCommandBuilder().setName("levels").setDescription("View the server level leaderboard."),
+  new SlashCommandBuilder().setName("giveaway").setDescription("Start a giveaway.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption(o=>o.setName("prize").setDescription("Giveaway prize").setRequired(true).setMaxLength(150))
+    .addIntegerOption(o=>o.setName("minutes").setDescription("Duration in minutes").setMinValue(1).setMaxValue(10080).setRequired(true))
+    .addIntegerOption(o=>o.setName("winners").setDescription("Number of winners").setMinValue(1).setMaxValue(10))
+    .addChannelOption(o=>o.setName("channel").setDescription("Announcement channel").addChannelTypes(ChannelType.GuildText)),
+  new SlashCommandBuilder().setName("reactionrole").setDescription("Bind an emoji reaction to a role on an existing message.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
+    .addChannelOption(o=>o.setName("channel").setDescription("Message channel").addChannelTypes(ChannelType.GuildText).setRequired(true))
+    .addStringOption(o=>o.setName("message_id").setDescription("Target message ID").setRequired(true))
+    .addStringOption(o=>o.setName("emoji").setDescription("Unicode or custom emoji").setRequired(true))
+    .addRoleOption(o=>o.setName("role").setDescription("Role to grant").setRequired(true)),
+  new SlashCommandBuilder().setName("safety").setDescription("Configure anti-raid and anti-nuke safeguards.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addBooleanOption(o=>o.setName("enabled").setDescription("Enable both protections").setRequired(true))
+    .addIntegerOption(o=>o.setName("raid_threshold").setDescription("Joins within 15 seconds (3–30)").setMinValue(3).setMaxValue(30))
+    .addIntegerOption(o=>o.setName("nuke_threshold").setDescription("Destructive audit events in 10 seconds (2–10)").setMinValue(2).setMaxValue(10)),
 ].map((command) => command.toJSON());
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
