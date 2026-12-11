@@ -17,6 +17,7 @@ import { startDashboard } from "./dashboard.js";
 import { enforceComponentsV2, enforceMessageComponentsV2 } from "./services/components.js";
 import { createMinecraftStatusCard } from "./services/cards.js";
 import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.js";
+import { handleExtendedSlashCommand, handleAfkMessage } from "./services/extended-commands.js";
 
 export { logger };
 export const prisma = new PrismaClient();
@@ -97,6 +98,7 @@ client.on("guildMemberAdd", (member) => {
 });
 client.on("messageCreate", (message) => {
   enforceMessageComponentsV2(message);
+  void handleAfkMessage(message).catch(error => logger.warn({ error }, "AFK handler failed"));
   void handlePrefixCommand(message, music).catch((error) => logger.error({ error, messageId: message.id }, "Prefix command handler failed"));
   void handleAutomod(message).catch((error) => logger.error({ error }, "Automod handler failed"));
   void awardMessageXp(message).catch((error) => logger.error({ error }, "Leveling handler failed"));
@@ -168,6 +170,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (await handleFeatureCommand(interaction)) return;
+    if (await handleExtendedSlashCommand(interaction)) return;
 
     if (["play", "skip", "stop", "leave", "pause", "resume", "volume", "queue", "nowplaying", "lyrics", "album", "shuffle", "loop", "autoplay", "stay", "join", "previous", "seek", "clearqueue", "remove"].includes(command)) {
       await handleMusic(interaction, music); return;
