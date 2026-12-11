@@ -8,9 +8,10 @@ A modular Discord bot for Polaris SMP built with TypeScript, discord.js, Postgre
 - **Moderation:** warn, warnings, kick, ban, unban, timeout, purge, lock, unlock, and slowmode.
 - **Automod:** Discord invite filtering, mass-mention and mention-spam detection, repeated-character and repeated-message spam detection, configurable thresholds, and moderation logs.
 - **Tickets:** private support channels, staff-role access, category placement, and close workflow.
-- **Community:** configurable welcome messages and a suggestions board with staff approve/decline buttons.
+- **Community:** Canvas-rendered welcome cards, a Components V2 suggestions board with staff approve/decline controls, and server community messaging.
 - **AI:** NVIDIA NIM chat completion with a per-server system prompt and optional Tavily web search.
-- **Music:** Lavalink playback, SoundCloud search/URLs, queue, skip, pause, resume, stop, and volume.
+- **Music:** Lavalink playback, SoundCloud search/URLs, Canvas-rendered now-playing/queue cards using Discord Components V2, skip, pause, resume, stop, and volume.
+- **Visual cards:** Canvas-generated welcome and level-up artwork, with Discord Components V2 layouts for rich message surfaces.
 - **Operations:** PostgreSQL migrations, Docker Compose, structured logs, and GitHub Actions typecheck/build.
 
 ## Requirements
