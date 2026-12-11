@@ -10,7 +10,7 @@ export async function createTicket(interaction: ChatInputCommandInteraction): Pr
   const channel = await guild.channels.create({
     name: `ticket-${interaction.user.username.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 16) || "member"}`,
     type: ChannelType.GuildText,
-    parent: settings?.ticketCategoryId || undefined,
+    ...(settings?.ticketCategoryId ? { parent: settings.ticketCategoryId } : {}),
     permissionOverwrites: [
       { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
       { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles] },
@@ -21,18 +21,17 @@ export async function createTicket(interaction: ChatInputCommandInteraction): Pr
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder().setCustomId("ticket:close").setLabel("Close ticket").setStyle(ButtonStyle.Danger)
   );
-  await channel.send({ content: `Hello <@${interaction.user.id}>. Support will be with you shortly. Please describe your issue.\nStaff can assist here; use the button when the issue is resolved.`, components: [row] });
+  await channel.send({ content: `Hello <@${interaction.user.id}>. Support will be with you shortly. Please describe your issue.\nUse the button when the issue is resolved.`, components: [row] });
   await interaction.reply({ content: `Your ticket has been created: <#${channel.id}>`, ephemeral: true });
 }
 
 export async function closeTicket(interaction: ButtonInteraction): Promise<void> {
-  const channelId = interaction.channelId;
-  const ticket = await prisma.ticket.findUnique({ where: { channelId } });
+  const ticket = await prisma.ticket.findUnique({ where: { channelId: interaction.channelId } });
   if (!ticket || ticket.status !== "OPEN") { await interaction.reply({ content: "This ticket is already closed or is not registered.", ephemeral: true }); return; }
   if (interaction.user.id !== ticket.openerId && !interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels)) {
     await interaction.reply({ content: "Only the ticket opener or staff with Manage Channels can close this ticket.", ephemeral: true }); return;
   }
-  await prisma.ticket.update({ where: { channelId }, data: { status: "CLOSED", closedBy: interaction.user.id, closedAt: new Date() } });
+  await prisma.ticket.update({ where: { channelId: interaction.channelId }, data: { status: "CLOSED", closedBy: interaction.user.id, closedAt: new Date() } });
   await interaction.reply({ content: "Ticket closed. This channel will be archived shortly." });
   if (interaction.channel && "setName" in interaction.channel) {
     await interaction.channel.setName(`closed-${interaction.channel.name}`.slice(0, 100)).catch(() => undefined);
