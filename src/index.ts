@@ -6,8 +6,10 @@ import pino from "pino";
 import { config } from "./config.js";
 import { getJavaStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
-import { handleAutomod, handleModeration } from "./services/moderation.js";
+import { handleAutomod } from "./services/moderation.js";
+import { handleModeration } from "./services/moderation.js";
 import { closeTicket, createTicket } from "./services/tickets.js";
+import { advanceQueue, createMusic, handleMusic } from "./services/music.js";
 
 export const logger = pino({ level: config.LOG_LEVEL });
 export const prisma = new PrismaClient();
@@ -20,25 +22,32 @@ const client = new Client({
   ],
   partials: [Partials.Channel, Partials.Message, Partials.User]
 });
+const music = createMusic(client);
+music?.on("playerUpdate", () => undefined);
+music?.on("error", (name, error) => logger.error({ name, error }, "Lavalink error"));
+music?.on("trackEnd", (player, payload) => {
+  if (payload.reason === "replaced") return;
+  void advanceQueue(player.guildId, music).catch((error) => logger.error({ error }, "Queue advance failed"));
+});
 
 client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag }, "Polaris SMP bot is online");
   readyClient.user.setActivity("Polaris SMP", { type: 3 });
 });
-
 client.on("messageCreate", (message) => {
   void handleAutomod(message).catch((error) => logger.error({ error }, "Automod handler failed"));
 });
 
 client.on("interactionCreate", async (interaction) => {
   try {
-    if (interaction.isButton() && interaction.customId === "ticket:close") {
-      await closeTicket(interaction);
-      return;
-    }
+    if (interaction.isButton() && interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
     if (!interaction.isChatInputCommand()) return;
     const command = interaction.commandName;
 
+    if (["play", "skip", "stop", "pause", "resume", "volume"].includes(command)) {
+      await handleMusic(interaction, music);
+      return;
+    }
     if (command === "ping") {
       await interaction.reply({ content: `Pong. Gateway latency: ${client.ws.ping}ms.`, ephemeral: true });
       return;
@@ -54,8 +63,7 @@ client.on("interactionCreate", async (interaction) => {
           { name: "Version", value: result.version, inline: true },
           { name: "Status", value: "Online", inline: true }
         ).setFooter({ text: "Polaris SMP" }).setTimestamp();
-      await interaction.editReply({ embeds: [embed] });
-      return;
+      await interaction.editReply({ embeds: [embed] }); return;
     }
     if (command === "help") {
       await interaction.reply({
@@ -64,18 +72,17 @@ client.on("interactionCreate", async (interaction) => {
           "`/server` — Minecraft Java status.",
           "`/ticket` — Open private support.",
           "`/ai` — Ask the NVIDIA-powered assistant.",
+          "`/play`, `/skip`, `/pause`, `/resume`, `/stop`, `/volume` — Music controls.",
           "`/warn`, `/kick`, `/ban`, `/unban`, `/timeout` — Moderation tools.",
           "`/setlogs`, `/setticketcategory`, `/aisettings` — Server configuration."
         ].join("\n"), ephemeral: true
-      });
-      return;
+      }); return;
     }
     if (command === "ai") {
       await interaction.deferReply();
       if (!interaction.guildId) { await interaction.editReply("Use this command in a server."); return; }
       const answer = await askPolarisAI(interaction.options.getString("prompt", true), interaction.guildId, interaction.user.id);
-      await interaction.editReply(answer.slice(0, 1900));
-      return;
+      await interaction.editReply(answer.slice(0, 1900)); return;
     }
     if (command === "ticket") { await createTicket(interaction); return; }
     if (["warn", "kick", "ban", "unban", "timeout"].includes(command)) {
@@ -84,14 +91,13 @@ client.on("interactionCreate", async (interaction) => {
         command === "ban" || command === "unban" ? PermissionFlagsBits.BanMembers :
         PermissionFlagsBits.ModerateMembers
       )) { await interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true }); return; }
-      await handleModeration(interaction);
-      return;
+      await handleModeration(interaction); return;
     }
-    if (command === "setlogs" || command === "setticketcategory" || command === "aisettings") {
+    if (["setlogs", "setticketcategory", "aisettings"].includes(command)) {
       if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
         await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
       }
-      const current = await prisma.guildConfig.upsert({ where: { id: interaction.guildId }, create: { id: interaction.guildId }, update: {} });
+      await prisma.guildConfig.upsert({ where: { id: interaction.guildId }, create: { id: interaction.guildId }, update: {} });
       if (command === "setlogs") {
         const channel = interaction.options.getChannel("channel", true);
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { logChannelId: channel.id } });
@@ -103,14 +109,9 @@ client.on("interactionCreate", async (interaction) => {
       } else {
         const enabled = interaction.options.getBoolean("enabled", true);
         const prompt = interaction.options.getString("system_prompt");
-        await prisma.guildConfig.update({
-          where: { id: interaction.guildId },
-          data: { aiEnabled: enabled, ...(prompt ? { aiSystemPrompt: prompt } : {}) }
-        });
+        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { aiEnabled: enabled, ...(prompt ? { aiSystemPrompt: prompt } : {}) } });
         await interaction.reply({ content: `AI assistant ${enabled ? "enabled" : "disabled"}.${prompt ? " Custom system prompt saved." : ""}`, ephemeral: true });
       }
-      void current;
-      return;
     }
   } catch (error) {
     logger.error({ error }, "Interaction handler failed");
@@ -121,12 +122,12 @@ client.on("interactionCreate", async (interaction) => {
     }
   }
 });
-
 client.on("error", (error) => logger.error({ error }, "Discord client error"));
 
 async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, "Shutting down");
   client.destroy();
+  music?.removeAllListeners();
   await prisma.$disconnect();
   process.exit(0);
 }
