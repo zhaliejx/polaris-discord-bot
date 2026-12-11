@@ -228,7 +228,7 @@ client.on("interactionCreate", async (interaction) => {
           inline: false
         });
       }
-      await interaction.reply({ embeds: [help], ephemeral: true });
+      await interaction.reply({ embeds: [help] });
       return;
     }
     if (command === "ai") {
@@ -283,7 +283,7 @@ client.on("interactionCreate", async (interaction) => {
       if (command === "setlogs") {
         const channel = interaction.options.getChannel("channel", true);
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { logChannelId: channel.id } });
-        await interaction.reply({ content: `Moderation logs will be sent to <#${channel.id}>.`, ephemeral: true });
+        await interaction.reply({ content: `Moderation logs will be sent to <#${channel.id}>.` });
       } else if (command === "setwelcome" || command === "setsuggestions") {
         const channel = interaction.options.getChannel("channel", true);
         if (command === "setwelcome") {
@@ -291,15 +291,15 @@ client.on("interactionCreate", async (interaction) => {
         } else {
           await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { suggestionChannelId: channel.id } });
         }
-        await interaction.reply({ content: `${command === "setwelcome" ? "Welcome" : "Suggestion"} channel set to <#${channel.id}>.`, ephemeral: true });
+        await interaction.reply({ content: `${command === "setwelcome" ? "Welcome" : "Suggestion"} channel set to <#${channel.id}>.` });
       } else if (command === "setticketcategory") {
         const category = interaction.options.getChannel("category", true);
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { ticketCategoryId: category.id } });
-        await interaction.reply({ content: `New tickets will be created in **${category.name}**.`, ephemeral: true });
+        await interaction.reply({ content: `New tickets will be created in **${category.name}**.` });
       } else if (command === "setticketstaffrole") {
         const role = interaction.options.getRole("role", true);
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { staffRoleId: role.id } });
-        await interaction.reply({ content: `Ticket staff role set to <@&${role.id}>.`, ephemeral: true });
+        await interaction.reply({ content: `Ticket staff role set to <@&${role.id}>.` });
       } else if (command === "aisettings") {
         const enabled = interaction.options.getBoolean("enabled", true);
         const prompt = interaction.options.getString("system_prompt");
