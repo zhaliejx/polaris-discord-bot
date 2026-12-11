@@ -1,5 +1,5 @@
 import {
-  ChannelType, EmbedBuilder, PermissionFlagsBits, type Message, type TextChannel
+  ChannelType, EmbedBuilder, MessageFlags, PermissionFlagsBits, type Message, type TextChannel
 } from "discord.js";
 import { config } from "../config.js";
 import { buildHelpPanel, HELP_COMPONENT_FLAGS } from "./help.js";
@@ -33,7 +33,7 @@ const prefixStatusMessages = new Map<string, Message>();
 export async function updatePrefixStatusCards(java: MinecraftStatus, bedrock: MinecraftStatus, checkedAt: Date): Promise<void> {
   const attachment = await createMinecraftStatusCard(java, bedrock, checkedAt);
   for (const [guildId, message] of prefixStatusMessages) {
-    try { await message.edit({ files: [attachment], attachments: [], content: "Automatic Minecraft status monitor" }); }
+    try { await message.edit({ components: [card.container], files: [card.attachment], attachments: [], flags: MessageFlags.IsComponentsV2 }); }
     catch { prefixStatusMessages.delete(guildId); }
   }
 }
@@ -283,9 +283,9 @@ export async function handlePrefixCommand(message: Message, music: Shoukaku | nu
         await message.reply(quotes[Math.floor(Math.random() * quotes.length)]!); return true;
       }
       case "server": {
-        const statuses = await refreshMinecraftStatuses();
-        const card = await createMinecraftStatusCard(...statuses, new Date());
-        const statusMessage = await message.reply({ content: "Automatic Minecraft status monitor", files: [card] });
+        const status = await refreshMinecraftStatuses();
+        const card = await createMinecraftStatusCard(status, new Date());
+        const statusMessage = await message.reply({ components: [card.container], files: [card.attachment], flags: MessageFlags.IsComponentsV2 });
         prefixStatusMessages.set(message.guild.id, statusMessage);
         return true;
       }
