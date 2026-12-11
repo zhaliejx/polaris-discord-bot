@@ -1,10 +1,10 @@
 import { ContainerBuilder, MessageFlags, TextDisplayBuilder } from "discord.js";
 
 /** Build a Discord Components V2 text surface for all user-facing bot output. */
-export function polarisPanel(content: string, accent = 0xff3030): ContainerBuilder {
+export function polarisPanel(content: string, _accent = 0xff3030): ContainerBuilder {
   const safe = (content || " ").slice(0, 3900);
   return new ContainerBuilder()
-    .setAccentColor(accent)
+    .setAccentColor(0xff3030)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(safe));
 }
 
