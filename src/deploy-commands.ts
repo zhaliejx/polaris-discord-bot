@@ -36,6 +36,11 @@ const commands = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addBooleanOption((o) => o.setName("enabled").setDescription("Enable or disable AI").setRequired(true))
     .addStringOption((o) => o.setName("system_prompt").setDescription("Custom system prompt").setMaxLength(3000)),
+  new SlashCommandBuilder().setName("automod").setDescription("Configure the server automod filters.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addBooleanOption((o) => o.setName("enabled").setDescription("Enable automod").setRequired(true))
+    .addBooleanOption((o) => o.setName("block_invites").setDescription("Delete Discord invite links"))
+    .addIntegerOption((o) => o.setName("mention_limit").setDescription("Mention spam threshold (2–20)").setMinValue(2).setMaxValue(20)),
   new SlashCommandBuilder().setName("play").setDescription("Play a SoundCloud track or search.")
     .addStringOption((o) => o.setName("query").setDescription("SoundCloud URL or search phrase").setRequired(true).setMaxLength(500)),
   new SlashCommandBuilder().setName("skip").setDescription("Skip the current track."),
