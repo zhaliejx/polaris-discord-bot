@@ -35,7 +35,15 @@ const commands = [
   new SlashCommandBuilder().setName("aisettings").setDescription("Configure the Polaris AI assistant.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addBooleanOption((o) => o.setName("enabled").setDescription("Enable or disable AI").setRequired(true))
-    .addStringOption((o) => o.setName("system_prompt").setDescription("Custom system prompt").setMaxLength(3000))
+    .addStringOption((o) => o.setName("system_prompt").setDescription("Custom system prompt").setMaxLength(3000)),
+  new SlashCommandBuilder().setName("play").setDescription("Play a SoundCloud track or search.")
+    .addStringOption((o) => o.setName("query").setDescription("SoundCloud URL or search phrase").setRequired(true).setMaxLength(500)),
+  new SlashCommandBuilder().setName("skip").setDescription("Skip the current track."),
+  new SlashCommandBuilder().setName("stop").setDescription("Stop playback and leave voice."),
+  new SlashCommandBuilder().setName("pause").setDescription("Pause playback."),
+  new SlashCommandBuilder().setName("resume").setDescription("Resume playback."),
+  new SlashCommandBuilder().setName("volume").setDescription("Set playback volume.")
+    .addIntegerOption((o) => o.setName("percent").setDescription("Volume from 1 to 100").setMinValue(1).setMaxValue(100).setRequired(true))
 ].map((command) => command.toJSON());
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
