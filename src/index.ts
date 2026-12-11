@@ -111,6 +111,7 @@ client.on("guildMemberAdd", (member) => {
   void guardMemberJoin(member).catch((error) => logger.error({ error }, "Anti-raid handler failed"));
 });
 client.on("messageCreate", (message) => {
+  void handlePrefixCommand(message, music).catch((error) => logger.error({ error, messageId: message.id }, "Prefix command handler failed"));
   void handleAutomod(message).catch((error) => logger.error({ error }, "Automod handler failed"));
   void awardMessageXp(message).catch((error) => logger.error({ error }, "Leveling handler failed"));
   void handleAiMessage(message).catch((error) => logger.error({ error, messageId: message.id }, "AI message handler failed"));
