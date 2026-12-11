@@ -78,3 +78,25 @@ Never commit `.env`, bot tokens, API keys, or database passwords. Use host secre
 ## Current scope
 
 The foundation and first functional modules are implemented. Giveaways, economy, leveling, reaction roles, scheduled announcements, ticket transcripts, and a persistent web dashboard are not included yet.
+
+
+## Extended community features
+
+The bot also includes the following modules:
+
+- **Economy:** `/balance`, `/daily`, `/work`, `/pay`, `/deposit`, `/withdraw`, and `/leaderboard`. Balances are stored as PostgreSQL `BIGINT` values.
+- **Levels:** message XP with a per-member cooldown, level-up announcements, `/rank`, and `/levels`.
+- **Giveaways:** `/giveaway` creates a timed reaction-entry giveaway. The scheduler finalizes active giveaways and randomly selects the configured number of winners.
+- **Reaction roles:** `/reactionrole` binds a Unicode/custom emoji on an existing message to a server role. Adding and removing the reaction grants/removes the role.
+- **Safety controls:** `/safety` toggles raid and anti-nuke guards. Raid protection raises the server verification level when the configured join burst is reached. Anti-nuke watches destructive audit-log events and attempts to timeout an actor after the configured threshold.
+- **Ticket transcripts:** closing a ticket stores a text transcript in PostgreSQL and sends a `.txt` copy to the configured moderation log channel when available.
+
+### Setup for the extended modules
+
+1. Pull the latest `main` branch.
+2. Rebuild and start the stack: `docker compose up -d --build`. The migration service applies the new Prisma migration before the bot starts.
+3. Redeploy slash commands: `docker compose run --rm bot npm run commands:deploy:built`.
+4. Configure the moderation log channel with `/setlogs` before closing tickets if you want transcript files delivered there.
+5. Configure anti-raid/anti-nuke thresholds with `/safety`. Review Discord's audit log and bot permissions after any alert.
+
+**Safety note:** automated anti-raid/anti-nuke responses are defense-in-depth, not a guarantee against a determined attacker. The bot needs the relevant Discord permissions and role hierarchy. Test these protections in a private server before relying on them in production. The anti-raid handler raises verification to High; restore your preferred verification level manually after investigating an alert.
