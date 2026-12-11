@@ -122,7 +122,7 @@ export function createMusic(client: Client): Shoukaku | null {
       if (!stay247.has(guildId) || shoukaku.players.has(guildId)) return;
       void shoukaku.joinVoiceChannel({
         guildId, channelId, shardId: newState.guild.shardId, deaf: true
-      }).then(player => {
+      }).then(async player => {
         voiceChannels.set(guildId, channelId);
         if (currentTracks.has(guildId)) await updateVoiceStatus(guildId, `Playing: ${currentTracks.get(guildId)!.title}`);
         else await updateVoiceStatus(guildId, "silently waiting...");
