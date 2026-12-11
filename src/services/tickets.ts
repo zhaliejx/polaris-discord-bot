@@ -1,4 +1,5 @@
 import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, ContainerBuilder, MessageFlags, PermissionFlagsBits, TextDisplayBuilder, type ChatInputCommandInteraction, type ButtonInteraction, type TextChannel } from "discord.js";
+import { polarisPanel } from "./components.js";
 import { prisma } from "../index.js";
 
 export async function createTicket(interaction: ChatInputCommandInteraction): Promise<void> {
@@ -55,7 +56,7 @@ export async function closeTicket(interaction: ButtonInteraction): Promise<void>
       const logChannel = await interaction.guild?.channels.fetch(settings.logChannelId).catch(()=>null);
       if (logChannel?.isTextBased() && "send" in logChannel) {
         await logChannel.send({
-          content: `Ticket transcript for <#${ticket.channelId}> (closed by <@${interaction.user.id}>).`,
+          components: [polarisPanel(`## Ticket transcript\\nTicket <#${ticket.channelId}> was closed by <@${interaction.user.id}>.`)], flags: MessageFlags.IsComponentsV2,
           files: [new AttachmentBuilder(Buffer.from(transcript, "utf8"), { name: `ticket-${ticket.id}.txt` })]
         }).catch(()=>undefined);
       }
