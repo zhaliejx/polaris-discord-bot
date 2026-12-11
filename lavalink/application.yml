@@ -30,7 +30,7 @@ lavalink:
     trackStuckThresholdMs: 10000
     playerUpdateInterval: 5
     youtubePlaylistLoadLimit: 6
-    playerTimeout: ಂತ
 logging:
   level:
-  root: INFO
+    root: INFO
+    lavalink: INFO
