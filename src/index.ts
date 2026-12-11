@@ -28,31 +28,50 @@ const client = new Client({
 });
 const music = createMusic(client);
 const serverStatusMessages = new Map<string, Message>();
+let latestMinecraftStatuses: [MinecraftStatus, MinecraftStatus] | undefined;
+let lastMinecraftCheckAt = 0;
+let minecraftRefreshInFlight: Promise<void> | undefined;
+
+function lastCheckedText(): string {
+  const seconds = lastMinecraftCheckAt ? Math.max(0, Math.floor((Date.now() - lastMinecraftCheckAt) / 1000)) : 0;
+  return `(last checked: ${seconds} second${seconds === 1 ? "" : "s"} ago)`;
+}
 
 function buildServerStatusEmbed(java: MinecraftStatus, bedrock: MinecraftStatus): EmbedBuilder {
   const format = (status: MinecraftStatus) => {
     const uptimeLine = `Observed uptime: **${status.uptimePercent.toFixed(2)}%**`;
     return status.online
-      ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}\n${uptimeLine}\n${status.motd}`
-      : `Unavailable · ${status.error}\n${uptimeLine}`;
+      ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}\\n${uptimeLine}\\n${status.motd}`
+      : `Unavailable · ${status.error}\\n${uptimeLine}`;
   };
   return new EmbedBuilder().setColor(java.online || bedrock.online ? 0x2ecc71 : 0xe74c3c).setTitle("Continue — Server Status")
     .addFields(
       { name: "Java Edition", value: format(java), inline: false },
       { name: "Bedrock Edition", value: format(bedrock), inline: false }
-    ).setFooter({ text: "mcstatus.io · refreshes every 10 seconds · uptime measured since monitor start" }).setTimestamp();
+    );
 }
 
-async function refreshServerStatusMessages(): Promise<void> {
-  const [java, bedrock] = await refreshMinecraftStatuses();
-  const embed = buildServerStatusEmbed(java, bedrock);
+async function updateServerStatusMessages(): Promise<void> {
+  if (!latestMinecraftStatuses) return;
+  const embed = buildServerStatusEmbed(...latestMinecraftStatuses);
   for (const [guildId, message] of serverStatusMessages) {
-    try { await message.edit({ embeds: [embed] }); }
+    try { await message.edit({ content: lastCheckedText(), embeds: [embed] }); }
     catch (error) {
       serverStatusMessages.delete(guildId);
       logger.warn({ guildId, error }, "Minecraft status message could not be refreshed; it may have been deleted");
     }
   }
+}
+
+async function refreshServerStatusMessages(): Promise<void> {
+  if (minecraftRefreshInFlight) return minecraftRefreshInFlight;
+  minecraftRefreshInFlight = (async () => {
+    latestMinecraftStatuses = await refreshMinecraftStatuses();
+    lastMinecraftCheckAt = Date.now();
+    await updateServerStatusMessages();
+  })();
+  try { await minecraftRefreshInFlight; }
+  finally { minecraftRefreshInFlight = undefined; }
 }
 
 client.once("ready", (readyClient) => {
@@ -62,9 +81,14 @@ client.once("ready", (readyClient) => {
   startDashboard(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
-  void refreshServerStatusMessages().catch(error => logger.error({ error }, "Initial Minecraft status poll failed"));
-  const minecraftTimer = setInterval(() => void refreshServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status refresh failed")), 10_000);
+  const minecraftTimer = setInterval(() => {
+    if (serverStatusMessages.size) void refreshServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status refresh failed"));
+  }, 10_000);
   minecraftTimer.unref();
+  const minecraftAgeTimer = setInterval(() => {
+    if (serverStatusMessages.size && latestMinecraftStatuses) void updateServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status age update failed"));
+  }, 1_000);
+  minecraftAgeTimer.unref();
 });
 client.on("guildMemberAdd", (member) => {
   void postWelcome(member).catch((error) => logger.error({ error }, "Welcome handler failed"));
@@ -103,8 +127,9 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (command === "server") {
       await interaction.deferReply();
-      const [java, bedrock] = await refreshMinecraftStatuses();
-      const message = await interaction.editReply({ embeds: [buildServerStatusEmbed(java, bedrock)] });
+      latestMinecraftStatuses = await refreshMinecraftStatuses();
+      lastMinecraftCheckAt = Date.now();
+      const message = await interaction.editReply({ content: lastCheckedText(), embeds: [buildServerStatusEmbed(...latestMinecraftStatuses)] });
       if (interaction.guildId) serverStatusMessages.set(interaction.guildId, message);
       return;
     }
