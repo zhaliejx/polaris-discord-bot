@@ -20,8 +20,6 @@ const schema = z.object({
   TAVILY_API_KEY: z.string().optional(),
   MINECRAFT_JAVA_HOST: z.string().optional(),
   MINECRAFT_JAVA_PORT: z.coerce.number().int().positive().default(25565),
-  MINECRAFT_BEDROCK_HOST: z.string().optional(),
-  MINECRAFT_BEDROCK_PORT: z.coerce.number().int().positive().default(19132),
   STATUS_POLL_INTERVAL_SECONDS: z.coerce.number().int().positive().default(60),
   DASHBOARD_CLIENT_SECRET: z.string().optional(),
   DASHBOARD_REDIRECT_URI: z.string().url().optional(),
