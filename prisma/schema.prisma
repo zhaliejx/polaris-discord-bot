@@ -12,6 +12,7 @@ model GuildConfig {
   prefix                String   @default("!")
   logChannelId          String?
   welcomeChannelId      String?
+  suggestionChannelId   String?
   ticketCategoryId      String?
   staffRoleId           String?
   modRoleIds            String[] @default([])
@@ -72,4 +73,18 @@ model AiConversation {
   updatedAt DateTime @updatedAt
 
   @@unique([guildId, userId])
+}
+
+model Suggestion {
+  id        String   @id @default(cuid())
+  guildId   String
+  channelId String
+  messageId String   @unique
+  authorId  String
+  content   String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([guildId, status, createdAt])
 }
