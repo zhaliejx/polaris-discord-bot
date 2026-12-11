@@ -132,8 +132,11 @@ client.on("interactionCreate", async (interaction) => {
         await interaction.reply({ content: `Moderation logs will be sent to <#${channel.id}>.`, ephemeral: true });
       } else if (command === "setwelcome" || command === "setsuggestions") {
         const channel = interaction.options.getChannel("channel", true);
-        const field = command === "setwelcome" ? "welcomeChannelId" : "suggestionChannelId";
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { [field]: channel.id } });
+        if (command === "setwelcome") {
+          await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { welcomeChannelId: channel.id } });
+        } else {
+          await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { suggestionChannelId: channel.id } });
+        }
         await interaction.reply({ content: `${command === "setwelcome" ? "Welcome" : "Suggestion"} channel set to <#${channel.id}>.`, ephemeral: true });
       } else if (command === "setticketcategory") {
         const category = interaction.options.getChannel("category", true);
