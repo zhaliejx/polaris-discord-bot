@@ -22,15 +22,15 @@ export async function createPolarisCard(input: PolarisCardInput) {
   const ctx = canvas.getContext("2d");
 
   const background = ctx.createLinearGradient(0, 0, 1200, 420);
-  background.addColorStop(0, "#071321");
-  background.addColorStop(0.58, "#10283f");
-  background.addColorStop(1, "#091827");
+  background.addColorStop(0, "#100909");
+  background.addColorStop(0.58, "#2a1012");
+  background.addColorStop(1, "#16090b");
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, 1200, 420);
 
   // Subtle northern-light geometry; deliberately restrained to keep text readable.
   ctx.globalAlpha = 0.18;
-  ctx.strokeStyle = "#8fc9ff";
+  ctx.strokeStyle = "#ff3434";
   ctx.lineWidth = 2;
   for (let i = 0; i < 5; i++) {
     ctx.beginPath();
@@ -39,25 +39,25 @@ export async function createPolarisCard(input: PolarisCardInput) {
   }
   ctx.globalAlpha = 1;
 
-  ctx.fillStyle = "#8fc9ff";
+  ctx.fillStyle = "#ff3434";
   ctx.font = "700 20px sans-serif";
-  ctx.fillText("POLARIS SMP  /  " + input.kind.replace("_", " "), 64, 72);
+  ctx.fillText("CONTINUE  /  " + input.kind.replace("_", " "), 64, 72);
 
   ctx.fillStyle = "#f4f8fc";
   ctx.font = "700 54px sans-serif";
   ctx.fillText(input.title.slice(0, 34), 64, 170, 980);
 
-  ctx.fillStyle = "#c5d7e8";
+  ctx.fillStyle = "#f0d9d9";
   ctx.font = "400 29px sans-serif";
   ctx.fillText(input.subtitle.slice(0, 58), 66, 226, 980);
 
   if (input.detail) {
-    ctx.fillStyle = "#8fc9ff";
+    ctx.fillStyle = "#ff3434";
     ctx.font = "600 23px sans-serif";
     ctx.fillText(input.detail.slice(0, 70), 66, 292, 980);
   }
 
-  ctx.fillStyle = "#6f8da8";
+  ctx.fillStyle = "#a86b6b";
   ctx.font = "500 17px sans-serif";
   ctx.fillText("FOLLOW THE NORTH STAR HOME", 66, 370);
 
@@ -71,7 +71,7 @@ export async function createPolarisCard(input: PolarisCardInput) {
       ctx.clip();
       ctx.drawImage(avatar, 968, 128, 184, 184);
       ctx.restore();
-      ctx.strokeStyle = "#8fc9ff";
+      ctx.strokeStyle = "#ff3434";
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.arc(1060, 220, 96, 0, Math.PI * 2);
@@ -84,7 +84,7 @@ export async function createPolarisCard(input: PolarisCardInput) {
   const filename = `polaris-${input.kind.toLowerCase()}.png`;
   const attachment = new AttachmentBuilder(await canvas.encode("png"), { name: filename });
   const container = new ContainerBuilder()
-    .setAccentColor(0x8fc9ff)
+    .setAccentColor(0xff3030)
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(`**${input.title.replace(/[*_`~|]/g, "")}**\n${input.subtitle.replace(/[*_`~|]/g, "")}`)
     )
