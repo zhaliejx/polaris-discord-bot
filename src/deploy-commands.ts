@@ -29,6 +29,9 @@ const commands = [
   new SlashCommandBuilder().setName("setlogs").setDescription("Set the moderation and automod log channel.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption((o) => o.setName("channel").setDescription("Text channel for logs").addChannelTypes(ChannelType.GuildText).setRequired(true)),
+  new SlashCommandBuilder().setName("setticketstaffrole").setDescription("Set the role that can view support tickets.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addRoleOption((o) => o.setName("role").setDescription("Support staff role").setRequired(true)),
   new SlashCommandBuilder().setName("setticketcategory").setDescription("Set the category used for new tickets.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption((o) => o.setName("category").setDescription("Ticket category").addChannelTypes(ChannelType.GuildCategory).setRequired(true)),
@@ -44,6 +47,19 @@ const commands = [
   new SlashCommandBuilder().setName("play").setDescription("Play a SoundCloud track or search.")
     .addStringOption((o) => o.setName("query").setDescription("SoundCloud URL or search phrase").setRequired(true).setMaxLength(500)),
   new SlashCommandBuilder().setName("skip").setDescription("Skip the current track."),
+  new SlashCommandBuilder().setName("warnings").setDescription("View recorded warnings for a member.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
+    .addUserOption((o) => o.setName("user").setDescription("Member to inspect").setRequired(true)),
+  new SlashCommandBuilder().setName("purge").setDescription("Delete up to 100 recent messages.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+    .addIntegerOption((o) => o.setName("amount").setDescription("Number of messages (2–100)").setMinValue(2).setMaxValue(100).setRequired(true)),
+  new SlashCommandBuilder().setName("lock").setDescription("Lock the current text channel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+  new SlashCommandBuilder().setName("unlock").setDescription("Unlock the current text channel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+  new SlashCommandBuilder().setName("slowmode").setDescription("Set channel slowmode.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+    .addIntegerOption((o) => o.setName("seconds").setDescription("Seconds between messages (0–21600)").setMinValue(0).setMaxValue(21600).setRequired(true)),
   new SlashCommandBuilder().setName("stop").setDescription("Stop playback and leave voice."),
   new SlashCommandBuilder().setName("pause").setDescription("Pause playback."),
   new SlashCommandBuilder().setName("resume").setDescription("Resume playback."),
