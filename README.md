@@ -4,7 +4,7 @@ A modular Discord bot for Polaris SMP built with TypeScript, discord.js, Postgre
 
 ## Included modules
 
-- **Minecraft:** Java Edition status with online player count, version, and MOTD.
+- **Minecraft:** Java and Bedrock Edition status with online player count, version, and MOTD (via mcstatus.io).
 - **Moderation:** warn, warnings, kick, ban, unban, timeout, purge, lock, unlock, and slowmode.
 - **Automod:** Discord invite filtering, mention-spam detection, repeated-character spam detection, configurable enable/disable, and moderation logs.
 - **Tickets:** private support channels, staff-role access, category placement, and close workflow.
