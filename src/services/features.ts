@@ -143,34 +143,137 @@ export async function handleReactionRole(reaction: MessageReaction | PartialMess
   else await member.roles.remove(mapping.roleId, "Polaris reaction role").catch(()=>undefined);
 }
 
-const joinWindows = new Map<string, number[]>();
+const RAID_COOLDOWN_MS = 5 * 60_000;
+const NUKE_COOLDOWN_MS = 10 * 60_000;
+const DESTRUCTIVE_AUDIT_ACTIONS = new Set<AuditLogEvent>([
+  AuditLogEvent.ChannelDelete, AuditLogEvent.RoleDelete,
+  AuditLogEvent.WebhookCreate, AuditLogEvent.WebhookDelete, AuditLogEvent.WebhookUpdate,
+  AuditLogEvent.BotAdd, AuditLogEvent.MemberBanAdd, AuditLogEvent.MemberKick,
+  AuditLogEvent.MemberRoleUpdate, AuditLogEvent.RoleUpdate, AuditLogEvent.ChannelUpdate,
+  AuditLogEvent.GuildUpdate, AuditLogEvent.EmojiDelete, AuditLogEvent.StickerDelete,
+  AuditLogEvent.IntegrationDelete, AuditLogEvent.MessageBulkDelete, AuditLogEvent.MemberPrune
+]);
+const DANGEROUS_PERMISSIONS = [
+  PermissionFlagsBits.Administrator, PermissionFlagsBits.ManageGuild,
+  PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ManageChannels,
+  PermissionFlagsBits.ManageWebhooks, PermissionFlagsBits.BanMembers,
+  PermissionFlagsBits.KickMembers, PermissionFlagsBits.ManageMessages,
+  PermissionFlagsBits.ManageThreads, PermissionFlagsBits.ModerateMembers,
+  PermissionFlagsBits.ManageEvents, PermissionFlagsBits.ManageNicknames
+];
+
+async function sendSecurityAlert(guild: import("discord.js").Guild, channelId: string | null, content: string): Promise<void> {
+  if (!channelId) return;
+  const channel = await guild.channels.fetch(channelId).catch(() => null);
+  if (channel?.isTextBased() && "send" in channel) {
+    await channel.send({ content, allowedMentions: { parse: [] } }).catch(() => undefined);
+  }
+}
+
 export async function guardMemberJoin(member: GuildMember): Promise<void> {
   const cfg = await prisma.guildConfig.findUnique({ where: { id: member.guild.id } });
   if (!cfg?.raidProtectionEnabled) return;
-  const now=Date.now(), arr=(joinWindows.get(member.guild.id)??[]).filter(t=>now-t<cfg.raidWindowSeconds*1000);
-  arr.push(now); joinWindows.set(member.guild.id,arr);
-  if (arr.length < cfg.raidJoinThreshold) return;
+
+  const now = new Date();
+  const windowStart = new Date(now.getTime() - cfg.raidWindowSeconds * 1000);
+  await prisma.auditGuardEvent.create({ data: { guildId: member.guild.id, actorId: member.id, action: "JOIN" } });
+  await prisma.auditGuardEvent.deleteMany({ where: { guildId: member.guild.id, createdAt: { lt: new Date(now.getTime() - 10 * 60_000) } } });
+  const joins = await prisma.auditGuardEvent.count({
+    where: { guildId: member.guild.id, action: "JOIN", createdAt: { gte: windowStart } }
+  });
+  if (joins < cfg.raidJoinThreshold) return;
+
+  // Database-backed cooldown prevents parallel gateway handlers or multiple bot replicas
+  // from repeatedly changing verification settings during the same raid.
+  const claimed = await prisma.guildConfig.updateMany({
+    where: { id: member.guild.id, OR: [{ raidLastTriggeredAt: null }, { raidLastTriggeredAt: { lt: new Date(now.getTime() - RAID_COOLDOWN_MS) } }] },
+    data: { raidLastTriggeredAt: now }
+  });
+  if (claimed.count !== 1) return;
+
+  let locked = false;
   const botMember = member.guild.members.me;
-  if (!botMember?.permissions.has(PermissionFlagsBits.ManageGuild)) return;
-  await member.guild.edit({ verificationLevel: 4, reason: "Polaris anti-raid automatic lockdown" }).catch(()=>undefined);
-  const log = cfg.logChannelId ? await member.guild.channels.fetch(cfg.logChannelId).catch(()=>null) : null;
-  if (log?.isTextBased() && "send" in log) await log.send(`Raid protection activated: ${arr.length} members joined within ${cfg.raidWindowSeconds}s. Server verification raised to High.`).catch(()=>undefined);
-  joinWindows.set(member.guild.id, []);
+  if (botMember?.permissions.has(PermissionFlagsBits.ManageGuild)) {
+    try {
+      await member.guild.edit({ verificationLevel: 4, reason: `Polaris anti-raid: ${joins} joins in ${cfg.raidWindowSeconds}s` });
+      locked = true;
+    } catch (error) {
+      logger.warn({ guildId: member.guild.id, error }, "Anti-raid verification lockdown failed");
+    }
+  }
+  await sendSecurityAlert(
+    member.guild, cfg.logChannelId,
+    `**Anti-raid alert:** ${joins} members joined within ${cfg.raidWindowSeconds} seconds. ${locked ? "Server verification was raised to Very High." : "Automatic verification lockdown failed; check the bot's Manage Server permission."} This protection will not automatically restore the previous verification level.`
+  );
+  logger.warn({ guildId: member.guild.id, joins, locked }, "Raid threshold reached");
 }
 
 export async function guardAuditAction(entry: GuildAuditLogsEntry, guild: import("discord.js").Guild): Promise<void> {
   const cfg = await prisma.guildConfig.findUnique({ where: { id: guild.id } });
   if (!cfg?.antiNukeEnabled || !entry.executorId || entry.executorId === guild.client.user.id) return;
-  const destructive = [AuditLogEvent.ChannelDelete, AuditLogEvent.RoleDelete, AuditLogEvent.WebhookCreate, AuditLogEvent.WebhookDelete, AuditLogEvent.BotAdd];
-  if (!destructive.includes(entry.action)) return;
+  if (!DESTRUCTIVE_AUDIT_ACTIONS.has(entry.action)) return;
+  if (entry.executorId === guild.ownerId) {
+    logger.warn({ guildId: guild.id, auditEntryId: entry.id, action: entry.action }, "Anti-nuke event by server owner; owner cannot be quarantined");
+    return;
+  }
+
+  // Unique auditEntryId makes delivery idempotent if the gateway event is retried.
+  const inserted = await prisma.auditGuardEvent.createMany({
+    data: [{ guildId: guild.id, actorId: entry.executorId, action: String(entry.action), auditEntryId: entry.id }],
+    skipDuplicates: true
+  });
+  if (inserted.count === 0) return;
+
   const now = new Date();
-  await prisma.auditGuardEvent.create({ data: { guildId: guild.id, actorId: entry.executorId, action: String(entry.action) } });
-  const recent = await prisma.auditGuardEvent.count({ where: { guildId: guild.id, actorId: entry.executorId, createdAt: { gte: new Date(now.getTime()-10_000) } } });
+  const windowStart = new Date(now.getTime() - cfg.antiNukeWindowSeconds * 1000);
+  const recent = await prisma.auditGuardEvent.count({
+    where: { guildId: guild.id, actorId: entry.executorId, action: { not: "JOIN" }, createdAt: { gte: windowStart } }
+  });
   if (recent < cfg.antiNukeThreshold) return;
-  const member = await guild.members.fetch(entry.executorId).catch(()=>null);
-  if (member?.moderatable) await member.timeout(60*60*1000, "Polaris anti-nuke: destructive action threshold exceeded").catch(()=>undefined);
-  const log = cfg.logChannelId ? await guild.channels.fetch(cfg.logChannelId).catch(()=>null) : null;
-  if (log?.isTextBased() && "send" in log) await log.send(`Anti-nuke alert: <@${entry.executorId}> triggered ${recent} destructive audit events in 10 seconds. Timeout attempted; review server audit logs immediately.`).catch(()=>undefined);
+
+  const claimed = await prisma.guildConfig.updateMany({
+    where: { id: guild.id, OR: [{ antiNukeLastTriggeredAt: null }, { antiNukeLastTriggeredAt: { lt: new Date(now.getTime() - NUKE_COOLDOWN_MS) } }] },
+    data: { antiNukeLastTriggeredAt: now }
+  });
+  if (claimed.count !== 1) return;
+
+  const actor = await guild.members.fetch(entry.executorId).catch(() => null);
+  let rolesRemoved = 0;
+  let timedOut = false;
+  let quarantineNote = "Actor could not be fetched; manual review required.";
+
+  if (actor) {
+    const botMember = guild.members.me;
+    if (botMember && botMember.roles.highest.comparePositionTo(actor.roles.highest) > 0) {
+      const dangerousRoles = actor.roles.cache.filter(role =>
+        role.id !== guild.id && role.editable && DANGEROUS_PERMISSIONS.some(permission => role.permissions.has(permission))
+      );
+      if (dangerousRoles.size > 0 && botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        try {
+          await actor.roles.remove([...dangerousRoles.keys()], "Polaris anti-nuke: destructive audit action threshold exceeded");
+          rolesRemoved = dangerousRoles.size;
+        } catch (error) {
+          logger.error({ guildId: guild.id, actorId: actor.id, error }, "Anti-nuke role quarantine failed");
+        }
+      }
+      const refreshedActor = await guild.members.fetch(actor.id).catch(() => actor);
+      if (refreshedActor.moderatable && botMember.permissions.has(PermissionFlagsBits.ModerateMembers)) {
+        timedOut = await refreshedActor.timeout(60 * 60 * 1000, "Polaris anti-nuke: destructive action threshold exceeded")
+          .then(() => true).catch(() => false);
+      }
+      quarantineNote = rolesRemoved || timedOut
+        ? `Quarantine attempted: ${rolesRemoved} dangerous role(s) removed; timeout ${timedOut ? "applied" : "not applied"}.`
+        : "No automated quarantine action succeeded. Check bot role hierarchy and permissions immediately.";
+    } else {
+      quarantineNote = "Bot role is not above the actor or the bot member is unavailable; no quarantine action was possible.";
+    }
+  }
+
+  await sendSecurityAlert(
+    guild, cfg.logChannelId,
+    `**ANTI-NUKE ALERT** — <@${entry.executorId}> triggered ${recent} destructive audit-log events in ${cfg.antiNukeWindowSeconds}s (latest: ${String(entry.action)}). ${quarantineNote} Review the audit log and restore any deleted resources manually.`
+  );
+  logger.warn({ guildId: guild.id, actorId: entry.executorId, action: entry.action, recent, rolesRemoved, timedOut }, "Anti-nuke threshold reached");
 }
 
 export async function finishGiveaways(client: import("discord.js").Client): Promise<void> {
