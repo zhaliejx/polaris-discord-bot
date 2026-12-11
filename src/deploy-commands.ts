@@ -122,6 +122,7 @@ const commands = [
       .addIntegerOption(o=>o.setName("amount").setDescription("XP to grant").setMinValue(1).setMaxValue(10000000).setRequired(true)))
     .addSubcommand(s=>s.setName("reset").setDescription("Reset a member's level and XP (owner only).")
       .addUserOption(o=>o.setName("user").setDescription("Member").setRequired(true))),
+  new SlashCommandBuilder().setName("restart").setDescription("Restart Continue (bot owner only)."),
   new SlashCommandBuilder().setName("owner").setDescription("Bot owner controls.")
     .addSubcommand(s=>s.setName("restart").setDescription("Restart Continue (owner only).")),
   new SlashCommandBuilder().setName("giveaway").setDescription("Start a giveaway.")
