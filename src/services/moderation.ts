@@ -17,7 +17,7 @@ export async function handleModeration(interaction: ChatInputCommandInteraction)
 
   if (command === "warn") {
     await prisma.moderationCase.create({ data: { guildId: guild.id, targetId: target.id, moderatorId: interaction.user.id, action: "WARN", reason } });
-    await interaction.reply({ content: `Warning recorded for <@${target.id}>. Reason: ${reason}`, ephemeral: true });
+    await interaction.reply({ content: `Warning recorded for <@${target.id}>. Reason: ${reason}` });
   } else {
     const member = await guild.members.fetch(target.id).catch(() => null);
     if (command === "kick") {
@@ -38,7 +38,7 @@ export async function handleModeration(interaction: ChatInputCommandInteraction)
     await prisma.moderationCase.create({
       data: { guildId: guild.id, targetId: target.id, moderatorId: interaction.user.id, action: command.toUpperCase(), reason }
     });
-    await interaction.reply({ content: `Successfully executed ${command} for <@${target.id}>. Reason: ${reason}`, ephemeral: true });
+    await interaction.reply({ content: `Successfully executed ${command} for <@${target.id}>. Reason: ${reason}` });
   }
 
   const settings = await prisma.guildConfig.findUnique({ where: { id: guild.id } });
