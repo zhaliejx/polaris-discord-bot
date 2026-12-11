@@ -11,6 +11,7 @@ import { closeTicket, createTicket } from "./services/tickets.js";
 import { createMusic, handleMusic } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleFeatureCommand, handleReactionRole } from "./services/features.js";
+import { startDashboard } from "./dashboard.js";
 
 export const logger = pino({ level: config.LOG_LEVEL });
 export const prisma = new PrismaClient();
@@ -28,6 +29,7 @@ const music = createMusic(client);
 client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag }, "Polaris SMP bot is online");
   readyClient.user.setActivity("Polaris SMP", { type: 3 });
+  startDashboard(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
 });
