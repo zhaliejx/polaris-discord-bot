@@ -74,14 +74,14 @@ export function startDashboard(client: Client): void {
       if(req.method==="GET" && url.pathname==="/health"){send(res,200,JSON.stringify({ok:true}),"application/json");return;}
       if(req.method==="GET" && url.pathname==="/auth/login"){
         const state=randomBytes(24).toString("hex");states.set(state,Date.now()+600_000);
-        const auth=new URL("https://discord.com/oauth2/authorize");auth.searchParams.set("client_id",config.DISCORD_CLIENT_ID);auth.searchParams.set("redirect_uri",config.DASHBOARD_REDIRECT_URI);auth.searchParams.set("response_type","code");auth.searchParams.set("scope","identify guilds");auth.searchParams.set("state",state);
+        const auth=new URL("https://discord.com/oauth2/authorize");auth.searchParams.set("client_id",config.DISCORD_CLIENT_ID);auth.searchParams.set("redirect_uri",redirectUri);auth.searchParams.set("response_type","code");auth.searchParams.set("scope","identify guilds");auth.searchParams.set("state",state);
         res.writeHead(302,{"location":auth.toString(),"set-cookie":cookie("polaris_oauth_state",state,600),"cache-control":"no-store"});res.end();return;
       }
       if(req.method==="GET" && url.pathname==="/auth/callback"){
         const state=url.searchParams.get("state")??"",code=url.searchParams.get("code")??"",saved=cookies(req).polaris_oauth_state??"";
         const valid=state.length===saved.length && state.length>0 && timingSafeEqual(Buffer.from(state),Buffer.from(saved)) && (states.get(state)??0)>Date.now();
         states.delete(state);if(!valid||!code){send(res,400,"Invalid OAuth state. Restart sign-in.","text/plain");return;}
-        const form=new URLSearchParams({client_id:config.DISCORD_CLIENT_ID,client_secret:config.DASHBOARD_CLIENT_SECRET,grant_type:"authorization_code",code,redirect_uri:config.DASHBOARD_REDIRECT_URI});
+        const form=new URLSearchParams({client_id:config.DISCORD_CLIENT_ID,client_secret:clientSecret,grant_type:"authorization_code",code,redirect_uri:redirectUri});
         const tokenData=await discord("/oauth2/token",undefined,{method:"POST",body:form});
         const user=await discord("/users/@me",tokenData.access_token);
         const sid=randomBytes(32).toString("hex");sessions.set(sid,{userId:user.id,username:user.username,accessToken:tokenData.access_token,expiresAt:Date.now()+Math.min(tokenData.expires_in??3600,3600)*1000});
