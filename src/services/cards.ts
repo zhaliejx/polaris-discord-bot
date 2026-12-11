@@ -164,7 +164,7 @@ export async function createPolarisCard(input: PolarisCardInput) {
   const container = new ContainerBuilder()
     .setAccentColor(0xff3030)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`**${input.title.replace(/[*_`~|]/g, "")}**\n${input.subtitle.replace(/[*_`~|]/g, "")}`)
+      new TextDisplayBuilder().setContent(`${getApplicationEmojiMention(input.kind === "NOW_PLAYING" ? "music" : input.kind === "LEVEL_UP" ? "levels" : "welcome") || "✦"} **${input.title.replace(/[*_`~|]/g, "")}**\n${input.subtitle.replace(/[*_`~|]/g, "")}`)
     )
     .addMediaGalleryComponents(
       new MediaGalleryBuilder().addItems(
