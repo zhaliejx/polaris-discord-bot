@@ -64,7 +64,7 @@ export async function handleAutomod(message: Message): Promise<void> {
   const invite = (settings?.automodBlockInvites ?? true) && /(?:discord\.gg\/|discord(?:app)?\.com\/invite\/)/i.test(content);
   const mentionLimit = settings?.automodMentionLimit ?? 6;
   const mentionSpam = message.mentions.users.size >= mentionLimit || message.mentions.everyone;
-  const repeated = content.length >= 12 && /(.)\\1{11,}/i.test(content);
+  const repeated = content.length >= 12 && /(.)\1{11,}/i.test(content);
   const key = `${message.guild.id}:${message.author.id}`;
   const previous = recentMessages.get(key);
   const now = Date.now();
