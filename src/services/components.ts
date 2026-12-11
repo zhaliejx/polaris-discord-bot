@@ -1,7 +1,7 @@
 import { ContainerBuilder, MessageFlags, TextDisplayBuilder } from "discord.js";
 
 /** Build a Discord Components V2 text surface for all user-facing bot output. */
-export function polarisPanel(content: string, accent = 0x8fc9ff): ContainerBuilder {
+export function polarisPanel(content: string, accent = 0xff3030): ContainerBuilder {
   const safe = (content || " ").slice(0, 3900);
   return new ContainerBuilder()
     .setAccentColor(accent)
@@ -26,7 +26,7 @@ export function componentsV2Payload(payload: any): any {
     }
   }
   if (!parts.length) return payload;
-  const panel = polarisPanel(parts.join("\n\n"), payload.embeds?.[0]?.color ?? 0x8fc9ff);
+  const panel = polarisPanel(parts.join("\n\n"), 0xff3030);
   return {
     ...payload,
     content: undefined,
