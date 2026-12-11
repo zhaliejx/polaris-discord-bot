@@ -28,6 +28,8 @@ model GuildConfig {
   antiNukeEnabled Boolean @default(true)
   antiNukeThreshold Int @default(3)
   antiNukeWindowSeconds Int @default(10)
+  raidLastTriggeredAt DateTime?
+  antiNukeLastTriggeredAt DateTime?
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 }
@@ -150,8 +152,9 @@ model AuditGuardEvent {
   guildId String
   actorId String
   action String
+  auditEntryId String? @unique
   createdAt DateTime @default(now())
-  @@index([guildId, actorId, action, createdAt])
+  @@index([guildId, actorId, createdAt])
 }
 model TicketTranscript {
   id String @id @default(cuid())
