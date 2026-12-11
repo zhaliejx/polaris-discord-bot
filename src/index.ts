@@ -203,7 +203,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "help") {
-      await interaction.reply({ components: [buildHelpPanel(client.user.displayAvatarURL())], flags: HELP_COMPONENT_FLAGS });
+      await interaction.reply({ components: [buildHelpPanel(client.user!.displayAvatarURL())], flags: HELP_COMPONENT_FLAGS });
       return;
     }
     if (command === "ai") {
