@@ -6,6 +6,7 @@ import { refreshMinecraftStatuses, type MinecraftStatus } from "./minecraft.js";
 import { createMinecraftStatusCard } from "./cards.js";
 import { handlePrefixMusicCommand } from "./music.js";
 import type { Shoukaku } from "shoukaku";
+import { handlePrefixParity } from "./prefix-parity.js";
 
 const commandNames = [
   "help", "ping", "avatar", "userinfo", "serverinfo", "membercount", "botinfo", "invite",
@@ -13,7 +14,11 @@ const commandNames = [
   "purge", "slowmode", "lock", "unlock", "announce", "nick", "kick", "ban", "timeout",
   "untimeout", "channelinfo", "roleinfo", "roles", "emoji", "timestamp", "remind", "afk",
   "topic", "servericon", "banner", "botstats", "randomcolor", "hex", "binary",
-  "decodebinary", "quote", "server", "rolecount"
+  "decodebinary", "quote", "server", "rolecount",
+  "warn", "unban", "warnings", "ticket", "suggest", "ai", "setlogs", "setwelcome", "setsuggestions",
+  "setticketcategory", "setticketstaffrole", "aisettings", "automod", "balance", "daily", "work",
+  "pay", "deposit", "withdraw", "leaderboard", "rank", "levels", "eco", "restart", "owner",
+  "giveaway", "reactionrole", "safety"
 ] as const;
 
 function can(message: Message, permission: bigint): boolean {
@@ -45,6 +50,7 @@ export async function handlePrefixCommand(message: Message, music: Shoukaku | nu
   const [rawCommand, ...args] = body.split(/\s+/);
   const command = rawCommand!.toLowerCase();
   if (await handlePrefixMusicCommand(message, command, args, music)) return true;
+  if (await handlePrefixParity(message, command, args)) return true;
   if (!commandNames.includes(command as typeof commandNames[number])) return false;
   const input = args.join(" ");
   const target = message.mentions.members?.first();
