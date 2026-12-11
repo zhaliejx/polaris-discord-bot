@@ -410,7 +410,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     }
     stay247.delete(guildId);
     await updateVoiceStatus(guildId, null);
-    if (player) await shoukaku.leaveVoiceChannel(guildId);
+    if (player) await activeShoukaku.leaveVoiceChannel(guildId);
     voiceChannels.delete(guildId);
     await interaction.reply({ content: `${icon.stop} Playback stopped. Continue left the voice channel and cleared the session.` }); return;
   }
@@ -496,14 +496,15 @@ export async function advanceQueue(guildId: string, shoukaku: Shoukaku, ended?: 
 }
 
 
-export async function handlePrefixMusicCommand(message: Message, command: string, args: string[]): Promise<boolean> {
+export async function handlePrefixMusicCommand(message: Message, command: string, args: string[], shoukaku: Shoukaku | null): Promise<boolean> {
   const guild = message.guild;
   if (!guild) return false;
   const guildId = guild.id;
   if (!["play","join","stay","skip","stop","leave","pause","resume","volume","queue","nowplaying","shuffle","loop","autoplay","previous","seek","clearqueue","remove","lyrics","album"].includes(command)) return false;
   if (!message.member) return true;
-  const playerForGuild = () => shoukaku?.players.get(guildId) as Player | undefined;
+  const playerForGuild = () => activeShoukaku.players.get(guildId) as Player | undefined;
   if (!shoukaku) { await message.reply("Music is unavailable: Lavalink is not configured."); return true; }
+  const activeShoukaku = shoukaku;
 
   const connectFromMessage = async (): Promise<Player | null> => {
     const member = await guild.members.fetch(message.author.id);
@@ -515,16 +516,17 @@ export async function handlePrefixMusicCommand(message: Message, command: string
       await message.reply("Continue is already active in another voice channel."); return null;
     }
     if (!player) {
-      player = await shoukaku.joinVoiceChannel({ guildId, channelId: voice.id, shardId: guild.shardId, deaf: true });
+      const joined = await activeShoukaku.joinVoiceChannel({ guildId, channelId: voice.id, shardId: guild.shardId, deaf: true });
+      player = joined;
       voiceChannels.set(guildId, voice.id);
-      player.on("end", () => {
+      joined.on("end", () => {
         const ended = currentTracks.get(guildId);
-        void advanceQueue(guildId, shoukaku, ended).catch(error => logger.error({ guildId, error }, "Prefix music queue advance failed"));
+        void advanceQueue(guildId, activeShoukaku, ended).catch(error => logger.error({ guildId, error }, "Prefix music queue advance failed"));
       });
-      player.on("closed", () => { if (!stay247.has(guildId)) voiceChannels.delete(guildId); });
-      await player.setGlobalVolume(volumes.get(guildId) ?? 70);
+      joined.on("closed", () => { if (!stay247.has(guildId)) voiceChannels.delete(guildId); });
+      await joined.setGlobalVolume(volumes.get(guildId) ?? 70);
     }
-    return player;
+    return player ?? null;
   };
 
   if (command === "play" || command === "join" || command === "stay") {
