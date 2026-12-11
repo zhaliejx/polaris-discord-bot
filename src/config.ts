@@ -1,0 +1,27 @@
+import "dotenv/config";
+import { z } from "zod";
+
+const schema = z.object({
+  DISCORD_TOKEN: z.string().min(1),
+  DISCORD_CLIENT_ID: z.string().min(1),
+  DISCORD_GUILD_ID: z.string().optional(),
+  DATABASE_URL: z.string().url(),
+  LAVALINK_NAME: z.string().default("primary"),
+  LAVALINK_HOST: z.string().default("localhost"),
+  LAVALINK_PORT: z.coerce.number().int().positive().default(2333),
+  LAVALINK_PASSWORD: z.string().default("change-me"),
+  LAVALINK_SECURE: z.string().default("false"),
+  NVIDIA_API_KEY: z.string().optional(),
+  NVIDIA_MODEL: z.string().default("meta/llama-3.3-70b-instruct"),
+  AI_SYSTEM_PROMPT: z.string().default("You are the official Polaris SMP Discord assistant."),
+  TAVILY_API_KEY: z.string().optional(),
+  MINECRAFT_JAVA_HOST: z.string().optional(),
+  MINECRAFT_JAVA_PORT: z.coerce.number().int().positive().default(25565),
+  MINECRAFT_BEDROCK_HOST: z.string().optional(),
+  MINECRAFT_BEDROCK_PORT: z.coerce.number().int().positive().default(19132),
+  STATUS_POLL_INTERVAL_SECONDS: z.coerce.number().int().positive().default(60),
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  LOG_LEVEL: z.string().default("info")
+});
+
+export const config = schema.parse(process.env);
