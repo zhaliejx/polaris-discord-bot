@@ -161,6 +161,12 @@ export function createMusic(client: Client): Shoukaku | null {
       }).catch(error => logger.warn({ guildId, error }, "24/7 voice reconnect failed"));
     }, 2500).unref();
   });
+  const progressTimer = setInterval(() => {
+    for (const [guildId, track] of currentTracks) {
+      if (!trackPausedAt.has(guildId)) void updateMusicCard(guildId, track).catch(error => logger.warn({ guildId, error }, "Music progress card refresh failed"));
+    }
+  }, 15_000);
+  progressTimer.unref();
   return shoukaku;
 }
 async function connect(interaction: ChatInputCommandInteraction, shoukaku: Shoukaku): Promise<Player | null> {
@@ -267,6 +273,17 @@ async function findAutoplayTrack(guildId: string, player: Player, previous: Trac
   const candidate = fallback.find(track => !excluded.has(track.encoded));
   return candidate ? { track: candidate, reason: "related search fallback" } : null;
 }
+async function lookupLyrics(track: TrackInfo): Promise<string | null> {
+  const params = new URLSearchParams({ track_name: track.title, artist_name: track.author });
+  const response = await fetch(`https://lrclib.net/api/search?${params.toString()}`, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) return null;
+  const results = await response.json() as Array<{ plainLyrics?: string; syncedLyrics?: string; albumName?: string }>;
+  const match = results.find(item => item.plainLyrics || item.syncedLyrics);
+  if (!match) return null;
+  const lyrics = match.plainLyrics || match.syncedLyrics?.replace(/^\[[^\]]+\]\s*/gm, "");
+  return lyrics?.trim().slice(0, 7000) || null;
+}
+
 export async function handleMusic(interaction: ChatInputCommandInteraction, shoukaku: Shoukaku | null): Promise<void> {
   if (!interaction.guild || !interaction.guildId) {
     await interaction.reply({ content: `${icon.warning} Music commands are only available in a server.`, ephemeral: true }); return;
@@ -333,6 +350,29 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     const message = await interaction.fetchReply();
     activeMusicCards.set(guildId, message); return;
   }
+  if (command === "lyrics") {
+    const track = currentTracks.get(guildId);
+    if (!track) { await interaction.reply({ content: `${icon.warning} Nothing is currently playing.`, ephemeral: true }); return; }
+    await interaction.deferReply();
+    try {
+      const lyrics = await lookupLyrics(track);
+      if (!lyrics) { await interaction.editReply("No lyrics were found for the current track."); return; }
+      const chunks = lyrics.match(/[\\s\\S]{1,1800}/g) ?? [];
+      await interaction.editReply(`**Lyrics — ${track.title}**\\n${chunks[0]}`);
+      for (const chunk of chunks.slice(1)) await interaction.followUp({ content: chunk });
+    } catch (error) {
+      logger.warn({ error, title: track.title }, "Lyrics lookup failed");
+      await interaction.editReply("Lyrics lookup is temporarily unavailable.");
+    }
+    return;
+  }
+  if (command === "album") {
+    const track = currentTracks.get(guildId);
+    if (!track) { await interaction.reply({ content: `${icon.warning} Nothing is currently playing.`, ephemeral: true }); return; }
+    await interaction.reply({ content: `**${track.title}**\\nArtist: **${track.author}**\\nAlbum: **${track.album ?? "Album metadata unavailable from the audio source"}**\\nDuration: **${formatTime(track.duration ?? 0)}**` });
+    return;
+  }
+
   if (command === "shuffle") {
     const queue = queues.get(guildId) ?? [];
     for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j]!, queue[i]!]; }
