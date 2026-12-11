@@ -1,5 +1,5 @@
 import {
-  ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel, type Message
+  ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, MessageFlags, type TextChannel, type Message
 } from "discord.js";
 import { PrismaClient } from "@prisma/client";
 import { logger } from "./services/logger.js";
@@ -31,7 +31,7 @@ const client = new Client({
 });
 const music = createMusic(client);
 const serverStatusMessages = new Map<string, Message>();
-let latestMinecraftStatuses: [MinecraftStatus, MinecraftStatus] | undefined;
+let latestMinecraftStatus: MinecraftStatus | undefined;
 let lastMinecraftCheckAt = 0;
 let minecraftRefreshInFlight: Promise<void> | undefined;
 
@@ -59,10 +59,10 @@ function lastCheckedText(): string {
 }
 
 async function updateServerStatusMessages(): Promise<void> {
-  if (!latestMinecraftStatuses) return;
-  const attachment = await createMinecraftStatusCard(...latestMinecraftStatuses, new Date(lastMinecraftCheckAt));
+  if (!latestMinecraftStatus) return;
+  const card = await createMinecraftStatusCard(latestMinecraftStatus, new Date(lastMinecraftCheckAt));
   for (const [guildId, message] of serverStatusMessages) {
-    try { await message.edit({ content: lastCheckedText(), files: [attachment], attachments: [] }); }
+    try { await message.edit({ content: lastCheckedText(), components: [card.container], files: [card.attachment], attachments: [], flags: MessageFlags.IsComponentsV2 }); }
     catch (error) {
       serverStatusMessages.delete(guildId);
       logger.warn({ guildId, error }, "Minecraft status message could not be refreshed; it may have been deleted");
@@ -83,10 +83,10 @@ async function updateServerStatusAges(): Promise<void> {
 async function refreshServerStatusMessages(): Promise<void> {
   if (minecraftRefreshInFlight) return minecraftRefreshInFlight;
   minecraftRefreshInFlight = (async () => {
-    latestMinecraftStatuses = await refreshMinecraftStatuses();
+    latestMinecraftStatus = await refreshMinecraftStatuses();
     lastMinecraftCheckAt = Date.now();
     await updateServerStatusMessages();
-    await updatePrefixStatusCards(...latestMinecraftStatuses, new Date(lastMinecraftCheckAt));
+    await updatePrefixStatusCards(latestMinecraftStatus, new Date(lastMinecraftCheckAt));
   })();
   try { await minecraftRefreshInFlight; }
   finally { minecraftRefreshInFlight = undefined; }
