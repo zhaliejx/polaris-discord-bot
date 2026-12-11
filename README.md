@@ -1,31 +1,75 @@
 # Polaris SMP Discord Bot
 
-A modular Discord bot for Polaris SMP, built with TypeScript, discord.js, PostgreSQL, and Lavalink.
+A modular Discord bot for Polaris SMP built with TypeScript, discord.js, PostgreSQL, Prisma, and Lavalink.
 
-## Stack
+## Included modules
+
+- **Minecraft:** Java Edition status with online player count, version, and MOTD.
+- **Moderation:** warn, warnings, kick, ban, unban, timeout, purge, lock, unlock, and slowmode.
+- **Automod:** Discord invite filtering, mention-spam detection, repeated-character spam detection, configurable enable/disable, and moderation logs.
+- **Tickets:** private support channels, staff-role access, category placement, and close workflow.
+- **AI:** NVIDIA NIM chat completion with a per-server system prompt and optional Tavily web search.
+- **Music:** Lavalink playback, SoundCloud search/URLs, queue, skip, pause, resume, stop, and volume.
+- **Operations:** PostgreSQL migrations, Docker Compose, structured logs, and GitHub Actions typecheck/build.
+
+## Requirements
 
 - Node.js 22+
-- TypeScript and discord.js
-- PostgreSQL with Prisma
-- Lavalink v4 for audio
-- NVIDIA NIM through its OpenAI-compatible API
-- Optional Tavily web search
-- Docker Compose for deployment
+- Discord application and bot token
+- PostgreSQL 17 (or Docker Compose)
+- Lavalink v4
+- NVIDIA NIM API key for AI
+- Tavily API key (optional web search)
 
-## Quick start
+## Configure
 
-1. Copy `.env.example` to `.env` and fill in the Discord application credentials.
-2. Set `POSTGRES_PASSWORD` and `LAVALINK_PASSWORD` in the environment (use strong unique values).
-3. Set `DATABASE_URL` to match the PostgreSQL credentials.
-4. Run `docker compose up -d --build`.
-5. Deploy slash commands with `npm install && npm run commands:deploy`.
+1. Copy `.env.example` to `.env`.
+2. Fill in `DISCORD_TOKEN` and `DISCORD_CLIENT_ID`. Set `DISCORD_GUILD_ID` during initial testing to deploy commands instantly to one server.
+3. Set strong unique values for `POSTGRES_PASSWORD` and `LAVALINK_PASSWORD`.
+4. Set `DATABASE_URL` to use the Compose service hostname `postgres` when running in Docker.
+5. Add NVIDIA and Tavily keys if those features are required.
+6. Add the correct Minecraft Java hostname and port. No server address is assumed.
 
-For local development, run PostgreSQL and Lavalink, then use `npm run db:dev`, `npm run dev`, and `npm run commands:deploy`.
+Enable the **Server Members Intent** and **Message Content Intent** in the Discord Developer Portal. The bot needs the relevant channel and moderation permissions; position its role above the members it should moderate.
 
-## Security
+## Docker deployment
 
-Never commit `.env`, Discord tokens, API keys, or database passwords. Use GitHub Actions secrets or your hosting provider's secret manager for deployments.
+```bash
+cp .env.example .env
+# Edit .env with real credentials and a strong POSTGRES_PASSWORD.
+docker compose up -d --build
+```
 
-## Status
+The container runs `prisma migrate deploy` before starting the bot. Deploy slash commands from a machine with the same `.env`:
 
-The repository currently contains the runtime foundation, database schema, Docker services, and CI. Feature modules (moderation, automod, tickets, Minecraft status, music controls, and AI) are being implemented incrementally.
+```bash
+npm install
+npx prisma generate
+npm run commands:deploy
+```
+
+## Local development
+
+```bash
+npm install
+npx prisma generate
+npm run db:dev
+npm run commands:deploy
+npm run dev
+```
+
+## Server setup commands
+
+- `/setlogs #channel`
+- `/setticketcategory category`
+- `/setticketstaffrole @role`
+- `/aisettings enabled system_prompt`
+- `/automod enabled block_invites mention_limit`
+
+## Security notes
+
+Never commit `.env`, bot tokens, API keys, or database passwords. Use host secrets or GitHub Actions secrets. The bot only uses the SoundCloud source enabled in the supplied Lavalink configuration; add and review additional Lavalink source plugins separately if you want more providers.
+
+## Current scope
+
+The foundation and first functional modules are implemented. Bedrock status, welcome/leave messages, reaction roles, suggestions, giveaways, economy, scheduled announcements, and richer ticket transcripts are not included yet.
