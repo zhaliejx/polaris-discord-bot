@@ -52,6 +52,7 @@ client.on("interactionCreate", async (interaction) => {
   enforceComponentsV2(interaction);
   try {
     if (interaction.isButton()) {
+      if (interaction.customId.startsWith("music:")) { await handleMusicButton(interaction, music); return; }
       if (interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
       if (await handleSuggestionButton(interaction)) return;
     }
