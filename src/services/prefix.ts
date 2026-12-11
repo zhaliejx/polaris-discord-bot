@@ -5,6 +5,7 @@ import { config } from "../config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./minecraft.js";
 import { createMinecraftStatusCard } from "./cards.js";
 import { handlePrefixMusicCommand } from "./music.js";
+import type { Shoukaku } from "shoukaku";
 
 const commandNames = [
   "help", "ping", "avatar", "userinfo", "serverinfo", "membercount", "botinfo", "invite",
@@ -35,7 +36,7 @@ function safeText(value: string): string {
   return value.replace(/@everyone|@here/g, "@\u200beveryone");
 }
 
-export async function handlePrefixCommand(message: Message): Promise<boolean> {
+export async function handlePrefixCommand(message: Message, music: Shoukaku | null): Promise<boolean> {
   if (!message.guild || message.author.bot || message.webhookId) return false;
   const prefix = config.PREFIX;
   if (!message.content.startsWith(prefix)) return false;
@@ -43,7 +44,7 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
   if (!body) return false;
   const [rawCommand, ...args] = body.split(/\s+/);
   const command = rawCommand!.toLowerCase();
-  if (await handlePrefixMusicCommand(message, command, args)) return true;
+  if (await handlePrefixMusicCommand(message, command, args, music)) return true;
   if (!commandNames.includes(command as typeof commandNames[number])) return false;
   const input = args.join(" ");
   const target = message.mentions.members?.first();
