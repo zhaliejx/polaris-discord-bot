@@ -1,6 +1,6 @@
-# Polaris SMP Discord Bot
+# Continue Discord Bot for Polaris SMP
 
-A modular Discord bot for Polaris SMP built with TypeScript, discord.js, PostgreSQL, Prisma, and Lavalink.
+Continue is a modular Discord bot for Polaris SMP built with TypeScript, discord.js, PostgreSQL, Prisma, and Lavalink.
 
 ## Included modules
 
@@ -34,6 +34,18 @@ A modular Discord bot for Polaris SMP built with TypeScript, discord.js, Postgre
 
 Invite the application with the OAuth2 scopes `bot` and `applications.commands`. Enable the **Server Members Intent** and **Message Content Intent** in the Discord Developer Portal. Grant the bot View Channels, Send Messages, Embed Links, Read Message History, Manage Channels, Manage Messages, Manage Roles, Manage Server, View Audit Log, Moderate Members, Kick Members, Ban Members, Connect, and Speak as needed. Position its role above the members and roles it should moderate. The anti-nuke role quarantine requires Manage Roles and a bot role above the actor; the anti-raid verification lockdown requires Manage Server.
 
+## Pterodactyl deployment
+
+Install command: `npm install`
+
+Startup command (runs Prisma generation and migrations, compiles TypeScript, deploys slash commands, then starts Continue):
+
+```bash
+npm run start:panel
+```
+
+Set the server's Node.js runtime to Node 22 or newer. Configure the variables from `.env.example` in the panel environment. The command expects PostgreSQL and (if music is enabled) a reachable Lavalink v4 node. Slash commands are redeployed on each start; use `npm run commands:deploy` manually if you prefer to deploy them separately.
+
 ## Docker deployment
 
 ```bash
@@ -52,7 +64,7 @@ npx prisma generate
 npm run commands:deploy
 ```
 
-## Web dashboard\n\nThe dashboard is served by the bot on port `3000`. To enable it:\n\n1. In the Discord Developer Portal, open your application > OAuth2 and add the exact redirect URL, for example `https://control.your-domain.example/auth/callback`.\n2. Set `DASHBOARD_CLIENT_SECRET` to the OAuth2 client secret, `DASHBOARD_REDIRECT_URI` to that exact URL, and `DASHBOARD_PORT=3000` in `.env`.\n3. Publish port 3000 behind a TLS reverse proxy (Caddy, Nginx, or Traefik). Do not expose the dashboard directly to the public internet without HTTPS. In production, set `NODE_ENV=production` so the session cookie is marked Secure.\n4. Rebuild: `docker compose up -d --build`. Visit `https://control.your-domain.example`. Sign-in uses Discord OAuth; only servers where the signed-in user currently has Manage Server and the bot is installed are listed.\n\nThe dashboard currently configures anti-raid and anti-nuke thresholds and the security log channel. OAuth sessions are in-memory and expire after one hour; a bot restart signs everyone out.\n\n## Local development
+## Web dashboard\n\nThe dashboard is served by the bot on port `3000`. To enable it:\n\n1. In the Discord Developer Portal, open your application > OAuth2 and add the exact redirect URL, for example `https://control.your-domain.example/auth/callback`.\n2. Set `DASHBOARD_CLIENT_SECRET` to the OAuth2 client secret, `DASHBOARD_REDIRECT_URI` to that exact URL, and `DASHBOARD_PORT=3000` in `.env`.\n3. Publish port 3000 behind a TLS reverse proxy (Caddy, Nginx, or Traefik). Do not expose the dashboard directly to the public internet without HTTPS. In production, set `NODE_ENV=production` so the session cookie is marked Secure.\n4. Rebuild: `docker compose up -d --build`. Visit `https://control.your-domain.example`. Sign-in uses Discord OAuth; only servers where the signed-in user currently has Manage Server and the bot is installed are listed.\n\nThe dashboard provides per-server tabs for general routing, moderation logs, automod thresholds, anti-raid, anti-nuke, community channels, ticket routing, and AI assistant settings. OAuth sessions are in-memory and expire after one hour; a bot restart signs everyone out.\n\n## Local development
 
 ```bash
 npm install
