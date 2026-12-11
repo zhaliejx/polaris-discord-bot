@@ -13,7 +13,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:dev": "prisma migrate dev",
     "commands:deploy": "tsx src/deploy-commands.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "commands:deploy:built": "node dist/deploy-commands.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
