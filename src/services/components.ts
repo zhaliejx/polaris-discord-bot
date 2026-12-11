@@ -22,7 +22,20 @@ function decorateComponentText(content: string): string {
     [/\\b(server|minecraft|java edition|bedrock)\\b/i, "general"],
     [/\\b(settings|configuration|configured|configuration)\\b/i, "settings"],
     [/\\b(owner|administrator|admin)\\b/i, "owner"],
-    [/\\b(info|information|details|status|ping|latency)\\b/i, "infox"]
+    [/\\b(info|information|details|status|ping|latency)\\b/i, "infox"],
+    [/\\b(user|member|profile|avatar|account)\\b/i, "member_card"],
+    [/\\b(role|roles|permission|permissions)\\b/i, "permission"],
+    [/\\b(channel|text channel|voice channel)\\b/i, "hashtag"],
+    [/\\b(file|attachment|document|download)\\b/i, "file"],
+    [/\\b(image|photo|banner|thumbnail|icon)\\b/i, "image"],
+    [/\\b(link|url|invite|website)\\b/i, "linkx"],
+    [/\\b(code|javascript|python|typescript|programming)\\b/i, "code"],
+    [/\\b(webhook|integration)\\b/i, "webhook"],
+    [/\\b(notification|alert|reminder)\\b/i, "notifications"],
+    [/\\b(poll|vote|voting)\\b/i, "suggestions"],
+    [/\\b(admin|administrator|dashboard|panel)\\b/i, "admin_panel"],
+    [/\\b(search|scan|lookup|checking)\\b/i, "scan"],
+    [/\\b(connect|connection|network|wifi|latency)\\b/i, "wifi"]
   ];
   const lines = content.split("\\n");
   return lines.map((line, index) => {
