@@ -98,7 +98,7 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.deferReply({ ephemeral: true });
       const roundTrip = Date.now() - startedAt;
       const gateway = client.ws.ping;
-      await interaction.editReply(`🏓 **Pong!**\\nGateway latency: **${gateway >= 0 ? gateway + "ms" : "Unavailable"}**\\nCommand round-trip: **${roundTrip}ms**`);
+      await interaction.editReply(`🏓 **Pong!**\nGateway latency: **${gateway >= 0 ? gateway + "ms" : "Unavailable"}**\nCommand round-trip: **${roundTrip}ms**`);
       return;
     }
     if (command === "server") {
