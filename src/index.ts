@@ -10,6 +10,7 @@ import { handleAutomod, handleModeration } from "./services/moderation.js";
 import { closeTicket, createTicket } from "./services/tickets.js";
 import { createMusic, handleMusic } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
+import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleFeatureCommand, handleReactionRole } from "./services/features.js";
 
 export const logger = pino({ level: config.LOG_LEVEL });
 export const prisma = new PrismaClient();
@@ -27,13 +28,20 @@ const music = createMusic(client);
 client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag }, "Polaris SMP bot is online");
   readyClient.user.setActivity("Polaris SMP", { type: 3 });
+  const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
+  giveawayTimer.unref();
 });
 client.on("guildMemberAdd", (member) => {
   void postWelcome(member).catch((error) => logger.error({ error }, "Welcome handler failed"));
+  void guardMemberJoin(member).catch((error) => logger.error({ error }, "Anti-raid handler failed"));
 });
 client.on("messageCreate", (message) => {
   void handleAutomod(message).catch((error) => logger.error({ error }, "Automod handler failed"));
+  void awardMessageXp(message).catch((error) => logger.error({ error }, "Leveling handler failed"));
 });
+client.on("messageReactionAdd", (reaction, user) => void handleReactionRole(reaction, user, true).catch(error => logger.error({ error }, "Reaction role add failed")));
+client.on("messageReactionRemove", (reaction, user) => void handleReactionRole(reaction, user, false).catch(error => logger.error({ error }, "Reaction role remove failed")));
+client.on("guildAuditLogEntryCreate", (entry, guild) => void guardAuditAction(entry, guild).catch(error => logger.error({ error }, "Anti-nuke handler failed")));
 
 client.on("interactionCreate", async (interaction) => {
   try {
@@ -43,6 +51,7 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (!interaction.isChatInputCommand()) return;
     const command = interaction.commandName;
+    if (await handleFeatureCommand(interaction)) return;
 
     if (["play", "skip", "stop", "pause", "resume", "volume"].includes(command)) {
       await handleMusic(interaction, music); return;
