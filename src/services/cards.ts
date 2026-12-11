@@ -180,67 +180,79 @@ export async function createPolarisCard(input: PolarisCardInput) {
 }
 
 
-export type MinecraftEditionStatus =
+export type MinecraftStatusCardData =
   | { online: true; playersOnline: number; playersMax: number; version: string; motd: string; uptimePercent: number; uptimeSamples: number; latencyMs: number }
   | { online: false; error: string; uptimePercent: number; uptimeSamples: number; latencyMs?: number };
 
-export async function createMinecraftStatusCard(java: MinecraftEditionStatus, bedrock: MinecraftEditionStatus, checkedAt = new Date()) {
+export async function createMinecraftStatusCard(status: MinecraftStatusCardData, checkedAt = new Date()) {
   const width = 1200;
-  const height = 560;
+  const height = 500;
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
+
   ctx.fillStyle = "#100d0e";
   ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = "#e53945";
   ctx.fillRect(0, 0, 12, height);
+
   ctx.fillStyle = "#f5f5f5";
-  ctx.font = "700 42px sans-serif";
-  ctx.fillText("POLARIS SMP  /  LIVE STATUS", 58, 76);
+  ctx.font = "700 44px sans-serif";
+  ctx.fillText("POLARIS SMP  /  JAVA STATUS", 58, 78);
   ctx.fillStyle = "#a99b9e";
   ctx.font = "400 20px sans-serif";
-  ctx.fillText("AUTOMATIC JAVA & BEDROCK MONITOR", 60, 112);
+  ctx.fillText("LIVE JAVA EDITION MONITOR", 60, 116);
 
-  const drawEdition = (label: string, status: MinecraftEditionStatus, x: number) => {
-    const y = 158;
-    const cardWidth = 520;
-    ctx.fillStyle = "#1b1517";
-    ctx.fillRect(x, y, cardWidth, 300);
-    ctx.fillStyle = status.online ? "#35c878" : "#e34b55";
-    ctx.fillRect(x, y, 7, 300);
-    ctx.fillStyle = "#f4eeee";
-    ctx.font = "700 29px sans-serif";
-    ctx.fillText(label, x + 28, y + 48);
-    ctx.fillStyle = status.online ? "#35c878" : "#e34b55";
-    ctx.font = "700 23px sans-serif";
-    ctx.fillText(status.online ? "ONLINE" : "OFFLINE", x + 28, y + 92);
+  const x = 58, y = 150, cardWidth = 1084, cardHeight = 270;
+  ctx.fillStyle = "#1b1517";
+  ctx.fillRect(x, y, cardWidth, cardHeight);
+  ctx.fillStyle = status.online ? "#35c878" : "#e34b55";
+  ctx.fillRect(x, y, 8, cardHeight);
+
+  ctx.fillStyle = "#f4eeee";
+  ctx.font = "700 30px sans-serif";
+  ctx.fillText("JAVA EDITION", x + 34, y + 54);
+  ctx.fillStyle = status.online ? "#35c878" : "#e34b55";
+  ctx.font = "700 25px sans-serif";
+  ctx.fillText(status.online ? "ONLINE" : "OFFLINE", x + 34, y + 102);
+
+  ctx.fillStyle = "#d8ced0";
+  ctx.font = "500 21px sans-serif";
+  if (status.online) {
+    ctx.fillText("Players online", x + 34, y + 154);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 38px sans-serif";
+    ctx.fillText(`${status.playersOnline} / ${status.playersMax}`, x + 34, y + 202);
     ctx.fillStyle = "#d8ced0";
     ctx.font = "500 20px sans-serif";
-    if (status.online) {
-      ctx.fillText("Players", x + 28, y + 145);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 31px sans-serif";
-      ctx.fillText(`${status.playersOnline} / ${status.playersMax}`, x + 28, y + 184);
-      ctx.fillStyle = "#d8ced0";
-      ctx.font = "500 18px sans-serif";
-      ctx.fillText(`Version: ${status.version.slice(0, 34)}`, x + 28, y + 230);
-      ctx.fillText(`Query time: ${status.latencyMs} ms`, x + 28, y + 264);
-    } else {
-      ctx.fillText(status.error.slice(0, 46), x + 28, y + 150);
-      ctx.fillText("Query time: unavailable", x + 28, y + 190);
-    }
-    ctx.fillStyle = "#9b898e";
-    ctx.font = "500 17px sans-serif";
-    ctx.fillText(`Observed uptime: ${status.uptimePercent.toFixed(2)}% · ${status.uptimeSamples} checks`, x + 28, y + 284);
-  };
-  drawEdition("JAVA EDITION", java, 58);
-  drawEdition("BEDROCK EDITION", bedrock, 622);
+    ctx.fillText(`Version: ${status.version.slice(0, 42)}`, x + 430, y + 94);
+    ctx.fillText(`Query latency: ${status.latencyMs} ms`, x + 430, y + 134);
+    const motd = status.motd.replace(/\s+/g, " ").slice(0, 90);
+    ctx.fillText("MOTD: " + motd, x + 430, y + 174, 610);
+  } else {
+    ctx.fillText(status.error.slice(0, 100), x + 34, y + 158, 990);
+  }
+
+  ctx.fillStyle = "#9b898e";
+  ctx.font = "500 17px sans-serif";
+  ctx.fillText(`Observed uptime: ${status.uptimePercent.toFixed(2)}%  ·  ${status.uptimeSamples} checks`, x + 34, y + 246);
 
   ctx.fillStyle = "#a99b9e";
   ctx.font = "500 18px sans-serif";
-  ctx.fillText("Last checked: " + checkedAt.toLocaleString("en-US", { timeZone: "UTC", hour12: false }) + " UTC", 60, 510);
+  ctx.fillText("Last checked: " + checkedAt.toLocaleString("en-US", { timeZone: "UTC", hour12: false }) + " UTC", 60, 465);
   ctx.fillStyle = "#806d72";
   ctx.font = "500 16px sans-serif";
-  ctx.fillText("FOLLOW THE NORTH STAR HOME", 60, 540);
+  ctx.fillText("FOLLOW THE NORTH STAR HOME", 60, 488);
 
-  return new AttachmentBuilder(await canvas.encode("png"), { name: "polaris-server-status.png" });
+  const filename = "polaris-java-status.png";
+  const attachment = new AttachmentBuilder(await canvas.encode("png"), { name: filename });
+  const container = new ContainerBuilder()
+    .setAccentColor(0xe53945)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      `## Polaris SMP — Java Server\n${status.online ? "Server is online and responding to status checks." : "Server is currently offline or unreachable."}\n-# Last checked: <t:${Math.floor(checkedAt.getTime() / 1000)}:R>`
+    ))
+    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
+      new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Polaris SMP Java Edition live status")
+    ));
+
+  return { attachment, container };
 }
