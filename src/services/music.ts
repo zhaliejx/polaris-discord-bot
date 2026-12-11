@@ -383,7 +383,7 @@ export async function handleMusicButton(interaction: ButtonInteraction, shoukaku
   } else if (id === "music:stop") {
     queues.delete(guildId); currentTracks.delete(guildId); loopModes.delete(guildId); autoPlay.delete(guildId); paused.delete(guildId);
     await updateMusicCard(guildId, null, "Playback stopped"); activeMusicCards.delete(guildId);
-    if (stay247.has(guildId)) { await player.stopTrack(); await updateVoiceStatus(guildId, "silently waiting..."); await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps me connected.`, ephemeral: true }); }
+    if (stay247.has(guildId)) { await player.stopTrack(); await updateVoiceStatus(guildId, "silently waiting..."); await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps me connected.` }); }
     else { stay247.delete(guildId); await updateVoiceStatus(guildId, null); await shoukaku.leaveVoiceChannel(guildId); voiceChannels.delete(guildId); await interaction.reply({ content: `${icon.stop} Playback stopped and I left voice.`, ephemeral: true }); }
   } else if (id === "music:vol_down" || id === "music:vol_up") {
     const volume = Math.max(0, Math.min(100, (volumes.get(guildId) ?? 70) + (id.endsWith("up") ? 10 : -10)));
