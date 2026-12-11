@@ -122,12 +122,12 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (!interaction.isChatInputCommand()) return;
     const command = interaction.commandName;
-    if (command === "owner") {
+    if (command === "restart" || command === "owner") {
       if (!config.OWNER_ID || interaction.user.id !== config.OWNER_ID) {
         await interaction.reply({ content: "This command is restricted to the configured bot owner.", ephemeral: true });
         return;
       }
-      if (interaction.options.getSubcommand() === "restart") {
+      if (command === "restart" || interaction.options.getSubcommand() === "restart") {
         await interaction.reply({ content: "Restart requested. Continue is shutting down and will restart if the host restart policy is enabled.", ephemeral: true });
         logger.warn({ requestedBy: interaction.user.id }, "Owner requested bot restart");
         await prisma.$disconnect();
