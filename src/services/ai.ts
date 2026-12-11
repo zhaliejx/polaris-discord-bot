@@ -43,7 +43,9 @@ export async function askPolarisAI(prompt: string, guildId: string, userId: stri
   });
   const answer = completion.choices[0]?.message.content?.trim() || "I couldn't generate a response. Please try again.";
   // Retain the latest 10 individual messages (user + assistant), not 10 conversation turns.
-  const next: ChatMessage[] = [...history, { role: "user", content: prompt }, { role: "assistant", content: answer }].slice(-10);
+  const userMessage: ChatMessage = { role: "user", content: prompt };
+  const assistantMessage: ChatMessage = { role: "assistant", content: answer };
+  const next: ChatMessage[] = [...history, userMessage, assistantMessage].slice(-10);
   await prisma.aiConversation.upsert({
     where: { guildId_userId: { guildId, userId } },
     create: { guildId, userId, messages: next },
