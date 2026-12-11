@@ -585,7 +585,7 @@ export async function handlePrefixMusicCommand(message: Message, command: string
       if (!lyrics) { await message.reply("No lyrics were found for this track."); return true; }
       const chunks = lyrics.match(/[\\s\\S]{1,1800}/g) ?? [];
       await message.reply(`**Lyrics — ${current.title}**\\n${chunks[0]}`);
-      for (const chunk of chunks.slice(1)) await message.channel.send(chunk);
+      for (const chunk of chunks.slice(1)) await message.reply(chunk);
     } catch (error) {
       logger.warn({ error, title: current.title }, "Prefix lyrics lookup failed");
       await message.reply("Lyrics lookup is temporarily unavailable.");
