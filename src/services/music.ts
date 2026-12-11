@@ -51,7 +51,9 @@ function seekClock(guildId: string, ms: number): void {
   if (!trackPausedAt.has(guildId)) trackStartedAt.set(guildId, Date.now());
 }
 
-const appEmoji = (name: string, fallback: string) => getApplicationEmojiId(name) ? { id: getApplicationEmojiId(name)! } : fallback;\n\nconst icon = { music: "🎵", headphones: "🎧", queue: "📜", play: "▶️", pause: "⏸️", skip: "⏭️", stop: "⏹️", shuffle: "🔀", loop: "🔁", auto: "♾️", volume: "🔊", previous: "⏮️", success: "✅", warning: "⚠️", radio: "📻" };
+const appEmoji = (name: string, fallback: string) => getApplicationEmojiId(name) ? { id: getApplicationEmojiId(name)! } : fallback;
+
+const icon = { music: "🎵", headphones: "🎧", queue: "📜", play: "▶️", pause: "⏸️", skip: "⏭️", stop: "⏹️", shuffle: "🔀", loop: "🔁", auto: "♾️", volume: "🔊", previous: "⏮️", success: "✅", warning: "⚠️", radio: "📻" };
 
 function controls(): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
