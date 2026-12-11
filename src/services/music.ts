@@ -539,7 +539,7 @@ export async function handlePrefixMusicCommand(message: Message, command: string
         return true;
       }
       const channelId = voiceChannels.get(guildId);
-      if (channelId) stay247.set(guildId, channelId);
+    if (/^https?:\/\//i.test(query) && !/^https?:\/\/(?:soundcloud\.com|on\.soundcloud\.com)\//i.test(query)) {
       await message.reply("24/7 voice mode enabled. Use $stay off to disable it.");
       return true;
     }
