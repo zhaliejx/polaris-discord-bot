@@ -6,10 +6,9 @@ import pino from "pino";
 import { config } from "./config.js";
 import { getJavaStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
-import { handleAutomod } from "./services/moderation.js";
-import { handleModeration } from "./services/moderation.js";
+import { handleAutomod, handleModeration } from "./services/moderation.js";
 import { closeTicket, createTicket } from "./services/tickets.js";
-import { advanceQueue, createMusic, handleMusic } from "./services/music.js";
+import { createMusic, handleMusic } from "./services/music.js";
 
 export const logger = pino({ level: config.LOG_LEVEL });
 export const prisma = new PrismaClient();
@@ -23,12 +22,6 @@ const client = new Client({
   partials: [Partials.Channel, Partials.Message, Partials.User]
 });
 const music = createMusic(client);
-music?.on("playerUpdate", () => undefined);
-music?.on("error", (name, error) => logger.error({ name, error }, "Lavalink error"));
-music?.on("trackEnd", (player, payload) => {
-  if (payload.reason === "replaced") return;
-  void advanceQueue(player.guildId, music).catch((error) => logger.error({ error }, "Queue advance failed"));
-});
 
 client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag }, "Polaris SMP bot is online");
@@ -45,12 +38,10 @@ client.on("interactionCreate", async (interaction) => {
     const command = interaction.commandName;
 
     if (["play", "skip", "stop", "pause", "resume", "volume"].includes(command)) {
-      await handleMusic(interaction, music);
-      return;
+      await handleMusic(interaction, music); return;
     }
     if (command === "ping") {
-      await interaction.reply({ content: `Pong. Gateway latency: ${client.ws.ping}ms.`, ephemeral: true });
-      return;
+      await interaction.reply({ content: `Pong. Gateway latency: ${client.ws.ping}ms.`, ephemeral: true }); return;
     }
     if (command === "server") {
       await interaction.deferReply();
@@ -127,7 +118,6 @@ client.on("error", (error) => logger.error({ error }, "Discord client error"));
 async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, "Shutting down");
   client.destroy();
-  music?.removeAllListeners();
   await prisma.$disconnect();
   process.exit(0);
 }
