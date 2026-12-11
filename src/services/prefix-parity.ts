@@ -289,7 +289,7 @@ export async function handlePrefixParity(message: Message, command: string, args
       const channel = message.mentions.channels.first();
       const role = message.mentions.roles.first();
       const messageId = args.find(value => /^\d{17,20}$/.test(value) && value !== channel?.id && value !== role?.id);
-      const emoji = args.find(value => !/^\d{17,20}$/.test(value) && value !== channel?.id && value !== role?.id);
+      const emoji = args.find(value => !/^\d{17,20}$/.test(value) && !/^<[@#&]/.test(value));
       if (!channel || channel.type !== ChannelType.GuildText || !role || !messageId || !emoji) return fail(message, `Usage: \`${config.PREFIX}reactionrole #channel message_id emoji @role\``);
       const target = await channel.messages.fetch(messageId).catch(() => null);
       if (!target) return fail(message, "Target message was not found.");
@@ -301,7 +301,7 @@ export async function handlePrefixParity(message: Message, command: string, args
 
     if (command === "giveaway") {
       if (!await requirePermission(PermissionFlagsBits.ManageGuild, "Manage Server")) return true;
-      const prize = args[0], minutes = Number(args[1]), winners = Number(args[2] ?? 1);
+      const prize = (args[0] ?? "").replace(/^["\u0027]|["\u0027]$/g, ""), minutes = Number(args[1]), winners = Number(args[2] ?? 1);
       const channel = message.mentions.channels.first() ?? message.channel;
       if (!prize || !Number.isInteger(minutes) || minutes < 1 || minutes > 10080 || !Number.isInteger(winners) || winners < 1 || winners > 10 || channel.type !== ChannelType.GuildText) {
         return fail(message, `Usage: \`${config.PREFIX}giveaway "prize" minutes [winners] [#channel]\``);
