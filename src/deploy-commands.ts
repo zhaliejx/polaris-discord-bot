@@ -2,6 +2,7 @@ import {
   REST, Routes, SlashCommandBuilder, PermissionFlagsBits, ChannelType
 } from "discord.js";
 import { config } from "./config.js";
+import { extendedSlashCommands } from "./services/extended-commands.js";
 
 const moderation = (name: string, description: string, permission: bigint) =>
   new SlashCommandBuilder().setName(name).setDescription(description)
@@ -144,6 +145,7 @@ const commands = [
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable both protections").setRequired(true))
     .addIntegerOption(o=>o.setName("raid_threshold").setDescription("Joins within 15 seconds (3–30)").setMinValue(3).setMaxValue(30))
     .addIntegerOption(o=>o.setName("nuke_threshold").setDescription("Destructive audit events in 10 seconds (2–10)").setMinValue(2).setMaxValue(10)),
+  ...extendedSlashCommands,
 ].map((command) => command.toJSON());
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
