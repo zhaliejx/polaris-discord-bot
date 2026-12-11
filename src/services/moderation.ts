@@ -5,14 +5,6 @@ function reasonOf(interaction: ChatInputCommandInteraction): string {
   return interaction.options.getString("reason") || `Action by ${interaction.user.tag}`;
 }
 
-async function writeModLog(guildId: string, embed: EmbedBuilder): Promise<void> {
-  const settings = await prisma.guildConfig.findUnique({ where: { id: guildId } });
-  if (!settings?.logChannelId) return;
-  const guild = await (await import("discord.js")).Guild;
-  void guild;
-  // Resolve through the cached guild from the active client at the call site instead.
-}
-
 export async function handleModeration(interaction: ChatInputCommandInteraction): Promise<void> {
   const guild = interaction.guild;
   if (!guild) { await interaction.reply({ content: "This command can only be used in a server.", ephemeral: true }); return; }
@@ -71,8 +63,7 @@ export async function handleAutomod(message: Message): Promise<void> {
   const mentionLimit = settings?.automodMentionLimit ?? 6;
   const mentionSpam = message.mentions.users.size >= mentionLimit;
   const repeated = content.length >= 12 && /(.)\1{11,}/i.test(content);
-  const blocked = invite || mentionSpam || repeated;
-  if (!blocked) return;
+  if (!invite && !mentionSpam && !repeated) return;
 
   await message.delete().catch(() => undefined);
   const seconds = settings?.automodTimeoutSeconds ?? 60;
