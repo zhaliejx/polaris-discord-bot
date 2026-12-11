@@ -15,7 +15,7 @@ import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, han
 import { startDashboard } from "./dashboard.js";
 import { enforceComponentsV2 } from "./services/components.js";
 import { createMinecraftStatusCard } from "./services/cards.js";
-import { handlePrefixCommand } from "./services/prefix.js";
+import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.js";
 
 export { logger };
 export const prisma = new PrismaClient();
@@ -85,6 +85,7 @@ async function refreshServerStatusMessages(): Promise<void> {
     latestMinecraftStatuses = await refreshMinecraftStatuses();
     lastMinecraftCheckAt = Date.now();
     await updateServerStatusMessages();
+    await updatePrefixStatusCards(...latestMinecraftStatuses, new Date(lastMinecraftCheckAt));
   })();
   try { await minecraftRefreshInFlight; }
   finally { minecraftRefreshInFlight = undefined; }
