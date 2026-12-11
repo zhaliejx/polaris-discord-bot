@@ -53,29 +53,14 @@ function chunkAiResponse(content: string, maxLength = 1200): string[] {
   return chunks;
 }
 
-function lastCheckedText(): string {
-  const seconds = lastMinecraftCheckAt ? Math.max(0, Math.floor((Date.now() - lastMinecraftCheckAt) / 1000)) : 0;
-  return `(last checked: ${seconds} second${seconds === 1 ? "" : "s"} ago)`;
-}
-
 async function updateServerStatusMessages(): Promise<void> {
   if (!latestMinecraftStatus) return;
   const card = await createMinecraftStatusCard(latestMinecraftStatus, new Date(lastMinecraftCheckAt));
   for (const [guildId, message] of serverStatusMessages) {
-    try { await message.edit({ content: lastCheckedText(), components: [card.container], files: [card.attachment], attachments: [], flags: MessageFlags.IsComponentsV2 }); }
+    try { await message.edit({ components: [card.container], files: [card.attachment], attachments: [], flags: MessageFlags.IsComponentsV2 }); }
     catch (error) {
       serverStatusMessages.delete(guildId);
       logger.warn({ guildId, error }, "Minecraft status message could not be refreshed; it may have been deleted");
-    }
-  }
-}
-
-async function updateServerStatusAges(): Promise<void> {
-  for (const [guildId, message] of serverStatusMessages) {
-    try { await message.edit({ content: lastCheckedText() }); }
-    catch (error) {
-      serverStatusMessages.delete(guildId);
-      logger.warn({ guildId, error }, "Minecraft status age could not be refreshed; the message may have been deleted");
     }
   }
 }
@@ -197,10 +182,10 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (command === "server") {
       await interaction.deferReply();
-      latestMinecraftStatuses = await refreshMinecraftStatuses();
+      latestMinecraftStatus = await refreshMinecraftStatuses();
       lastMinecraftCheckAt = Date.now();
-      const attachment = await createMinecraftStatusCard(...latestMinecraftStatuses, new Date(lastMinecraftCheckAt));
-      const message = await interaction.editReply({ content: lastCheckedText(), files: [attachment], attachments: [] });
+      const card = await createMinecraftStatusCard(latestMinecraftStatus, new Date(lastMinecraftCheckAt));
+      const message = await interaction.editReply({ components: [card.container], files: [card.attachment], attachments: [], flags: MessageFlags.IsComponentsV2 });
       if (interaction.guildId) serverStatusMessages.set(interaction.guildId, message);
       return;
     }
