@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     env_file: .env
     ports:
-      - "${DASHBOARD_PORT:-3000}:${DASHBOARD_PORT:-3000}"
+      - "127.0.0.1:${DASHBOARD_PORT:-3000}:${DASHBOARD_PORT:-3000}"
     depends_on:
       migrate:
         condition: service_completed_successfully
