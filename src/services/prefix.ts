@@ -273,8 +273,13 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
         const quotes = ["The best way out is always through. — Robert Frost","Great things are done by a series of small things brought together. — Vincent van Gogh","It always seems impossible until it's done. — Nelson Mandela"];
         await message.reply(quotes[Math.floor(Math.random() * quotes.length)]!); return true;
       }
-      case "memberlist":
-        await message.reply(message.guild.members.cache.filter(member => !member.user.bot).map(member => member.user.tag).slice(0, 40).join("\n").slice(0, 1800) || "No cached members."); return true;
+      case "server": {
+        const statuses = await refreshMinecraftStatuses();
+        const card = await createMinecraftStatusCard(...statuses, new Date());
+        const statusMessage = await message.reply({ content: "Automatic Minecraft status monitor", files: [card] });
+        prefixStatusMessages.set(message.guild.id, statusMessage);
+        return true;
+      }
       case "rolecount":
         await message.reply(`This server has **${message.guild.roles.cache.size}** roles.`); return true;
     }
