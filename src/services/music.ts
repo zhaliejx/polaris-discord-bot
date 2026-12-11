@@ -410,7 +410,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     }
     stay247.delete(guildId);
     await updateVoiceStatus(guildId, null);
-    if (player) await activeShoukaku.leaveVoiceChannel(guildId);
+    if (player) await shoukaku.leaveVoiceChannel(guildId);
     voiceChannels.delete(guildId);
     await interaction.reply({ content: `${icon.stop} Playback stopped. Continue left the voice channel and cleared the session.` }); return;
   }
