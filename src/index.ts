@@ -15,6 +15,7 @@ import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, han
 import { startDashboard } from "./dashboard.js";
 import { enforceComponentsV2 } from "./services/components.js";
 import { createMinecraftStatusCard } from "./services/cards.js";
+import { handlePrefixCommand } from "./services/prefix.js";
 
 export { logger };
 export const prisma = new PrismaClient();
