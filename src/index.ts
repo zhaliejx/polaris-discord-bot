@@ -155,12 +155,14 @@ client.on("interactionCreate", async (interaction) => {
         const enabled = interaction.options.getBoolean("enabled", true);
         const blockInvites = interaction.options.getBoolean("block_invites");
         const mentionLimit = interaction.options.getInteger("mention_limit");
+        const timeoutSeconds = interaction.options.getInteger("timeout_seconds");
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: {
           automodEnabled: enabled,
           ...(blockInvites === null ? {} : { automodBlockInvites: blockInvites }),
-          ...(mentionLimit === null ? {} : { automodMentionLimit: mentionLimit })
+          ...(mentionLimit === null ? {} : { automodMentionLimit: mentionLimit }),
+          ...(timeoutSeconds === null ? {} : { automodTimeoutSeconds: timeoutSeconds })
         } });
-        await interaction.reply({ content: `Automod ${enabled ? "enabled" : "disabled"}.${blockInvites === null ? "" : ` Invite filter ${blockInvites ? "on" : "off"}.`}${mentionLimit === null ? "" : ` Mention threshold: ${mentionLimit}.`}`, ephemeral: true });
+        await interaction.reply({ content: `Automod ${enabled ? "enabled" : "disabled"}.${blockInvites === null ? "" : ` Invite filter ${blockInvites ? "on" : "off"}.`}${mentionLimit === null ? "" : ` Mention threshold: ${mentionLimit}.`}${timeoutSeconds === null ? "" : ` Timeout: ${timeoutSeconds}s.`}`, ephemeral: true });
       }
     }
   } catch (error) {
