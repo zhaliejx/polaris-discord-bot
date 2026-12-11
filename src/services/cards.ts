@@ -80,6 +80,7 @@ export async function createLevelsLeaderboardCard(entries: LevelsLeaderboardEntr
   const attachment = new AttachmentBuilder(await canvas.encode("png"), { name: filename });
   const container = new ContainerBuilder()
     .setAccentColor(0xff3030)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${getApplicationEmojiMention("levels") || "🏆"} **Level Leaderboard**\\nTop members ranked by level and XP.`))
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
       new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Continue level leaderboard")
     ));
