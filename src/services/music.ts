@@ -34,6 +34,22 @@ function controls(): ActionRowBuilder<ButtonBuilder> {
   );
 }
 function loopMode(guildId: string): LoopMode { return loopModes.get(guildId) ?? "off"; }
+
+async function updateVoiceStatus(guildId: string, status: string | null): Promise<void> {
+  const channelId = voiceChannels.get(guildId) ?? stay247.get(guildId);
+  if (!channelId) return;
+  try {
+    await fetch(`https://discord.com/api/v10/channels/${channelId}/voice-status`, {
+      method: "PUT",
+      headers: { Authorization: `Bot ${config.DISCORD_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ status })
+    }).then(async response => {
+      if (!response.ok) throw new Error(`Discord voice status API returned ${response.status}: ${await response.text()}`);
+    });
+  } catch (error) {
+    logger.warn({ guildId, channelId, error }, "Could not update Discord voice channel status; check Set Voice Channel Status permission");
+  }
+}
 function trackLine(track: TrackInfo, index?: number): string {
   const prefix = index === undefined ? "🎶" : `**${index}.**`;
   const duration = track.duration ? ` · ${Math.floor(track.duration / 60000)}:${String(Math.floor(track.duration / 1000) % 60).padStart(2, "0")}` : "";
@@ -108,6 +124,8 @@ export function createMusic(client: Client): Shoukaku | null {
         guildId, channelId, shardId: newState.guild.shardId, deaf: true
       }).then(player => {
         voiceChannels.set(guildId, channelId);
+        if (currentTracks.has(guildId)) await updateVoiceStatus(guildId, `Playing: ${currentTracks.get(guildId)!.title}`);
+        else await updateVoiceStatus(guildId, "silently waiting...");
         const volume = volumes.get(guildId) ?? 70;
         return player.setGlobalVolume(volume);
       }).catch(error => logger.warn({ guildId, error }, "24/7 voice reconnect failed"));
@@ -160,6 +178,7 @@ async function startTrack(guildId: string, player: Player, track: TrackInfo): Pr
   if (current) previousTracks.set(guildId, current);
   currentTracks.set(guildId, track);
   await player.playTrack({ track: { encoded: track.encoded } });
+  await updateVoiceStatus(guildId, `Playing: ${track.title}`);
   await updateMusicCard(guildId, track);
 }
 function normalizeArtist(value: string): string {
@@ -227,6 +246,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
 
   if (command === "stay" && !interaction.options.getBoolean("enabled", true)) {
     stay247.delete(guildId);
+    await updateVoiceStatus(guildId, null);
     await interaction.reply({ content: "✅ **24/7 mode disabled.** Use /leave whenever you want me to disconnect.", ephemeral: true });
     return;
   }
@@ -236,6 +256,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     if (command === "join") { await interaction.reply({ content: `${icon.headphones} Joined your voice channel. Ready when you are!`, ephemeral: true }); return; }
     if (command === "stay") {
       stay247.set(guildId, voiceChannels.get(guildId)!);
+      if (!currentTracks.has(guildId)) await updateVoiceStatus(guildId, "silently waiting...");
       await interaction.reply({ content: `${icon.success} **24/7 mode enabled.** I’ll stay in this voice channel while the bot is online.`, ephemeral: true });
       return;
     }
@@ -307,8 +328,14 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     queues.delete(guildId); currentTracks.delete(guildId); previousTracks.delete(guildId); autoplayHistory.delete(guildId);
     await updateMusicCard(guildId, null, "Playback stopped"); activeMusicCards.delete(guildId);
     loopModes.delete(guildId); autoPlay.delete(guildId); stay247.delete(guildId); paused.delete(guildId);
-    if (player) await shoukaku.leaveVoiceChannel(guildId);
-    voiceChannels.delete(guildId);
+    if (stay247.has(guildId) && player) {
+      await player.stopTrack();
+      await updateVoiceStatus(guildId, "silently waiting...");
+    } else {
+      await updateVoiceStatus(guildId, null);
+      if (player) await shoukaku.leaveVoiceChannel(guildId);
+      voiceChannels.delete(guildId);
+    }
     await interaction.reply({ content: `${icon.stop} Playback stopped. Continue left the voice channel and cleared the session.`, ephemeral: true }); return;
   }
   if (!player) { await interaction.reply({ content: `${icon.warning} Nothing is playing. Use the /play command first.`, ephemeral: true }); return; }
@@ -354,8 +381,8 @@ export async function handleMusicButton(interaction: ButtonInteraction, shoukaku
   } else if (id === "music:stop") {
     queues.delete(guildId); currentTracks.delete(guildId); loopModes.delete(guildId); autoPlay.delete(guildId); paused.delete(guildId);
     await updateMusicCard(guildId, null, "Playback stopped"); activeMusicCards.delete(guildId);
-    if (stay247.has(guildId)) { await player.stopTrack(); await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps me connected.`, ephemeral: true }); }
-    else { stay247.delete(guildId); await shoukaku.leaveVoiceChannel(guildId); voiceChannels.delete(guildId); await interaction.reply({ content: `${icon.stop} Playback stopped and I left voice.`, ephemeral: true }); }
+    if (stay247.has(guildId)) { await player.stopTrack(); await updateVoiceStatus(guildId, "silently waiting..."); await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps me connected.`, ephemeral: true }); }
+    else { stay247.delete(guildId); await updateVoiceStatus(guildId, null); await shoukaku.leaveVoiceChannel(guildId); voiceChannels.delete(guildId); await interaction.reply({ content: `${icon.stop} Playback stopped and I left voice.`, ephemeral: true }); }
   } else if (id === "music:vol_down" || id === "music:vol_up") {
     const volume = Math.max(0, Math.min(100, (volumes.get(guildId) ?? 70) + (id.endsWith("up") ? 10 : -10)));
     await player.setGlobalVolume(volume); volumes.set(guildId, volume);
@@ -383,6 +410,8 @@ export async function advanceQueue(guildId: string, shoukaku: Shoukaku, ended?: 
   }
   currentTracks.delete(guildId);
   await updateMusicCard(guildId, null, "Queue finished");
+  if (stay247.has(guildId)) await updateVoiceStatus(guildId, "silently waiting...");
+  else await updateVoiceStatus(guildId, null);
   if (!stay247.has(guildId)) {
     // Keep 24/7 sessions connected; otherwise idle sessions are left connected for a short grace period.
     logger.info({ guildId }, "Music queue finished");
