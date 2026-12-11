@@ -8,7 +8,7 @@ export type MinecraftStatus =
 type McStatusResponse = {
   online?: boolean;
   players?: { online?: number; max?: number };
-  version?: { name?: string | { clean?: string } };
+  version?: { name?: string | { clean?: string }; name_clean?: string; name_raw?: string; name_html?: string };
   motd?: { clean?: string };
 };
 
@@ -44,9 +44,9 @@ export async function refreshMinecraftStatuses(): Promise<MinecraftStatus> {
       return recordSample({ online: false, error: "The Java server is offline or unreachable.", latencyMs: Date.now() - startedAt });
     }
 
-    const version = typeof data.version?.name === "string"
+    const version = data.version?.name_clean || data.version?.name_raw || (typeof data.version?.name === "string"
       ? data.version.name
-      : data.version?.name?.clean || "Unknown";
+      : data.version?.name?.clean) || "Unknown";
     return recordSample({
       online: true,
       playersOnline: data.players?.online ?? 0,
