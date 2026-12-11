@@ -47,7 +47,8 @@ export async function handlePrefixCommand(message: Message, music: Shoukaku | nu
   if (!message.content.startsWith(prefix)) return false;
   const body = message.content.slice(prefix.length).trim();
   if (!body) return false;
-  const [rawCommand, ...args] = body.split(/\s+/);
+  const tokens = body.match(/"[^"]*"|\u0027[^\u0027]*\u0027|\S+/g) ?? [];
+  const [rawCommand, ...args] = tokens.map(token => token.replace(/^(["\u0027])|(["\u0027])$/g, ""));
   const command = rawCommand!.toLowerCase();
   if (await handlePrefixMusicCommand(message, command, args, music)) return true;
   if (await handlePrefixParity(message, command, args)) return true;
