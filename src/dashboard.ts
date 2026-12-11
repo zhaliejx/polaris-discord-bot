@@ -58,12 +58,16 @@ $("save").addEventListener("click",async()=>{const g=$("guild").value;if(!g)retu
 load();
 </script></body></html>`;
 export function startDashboard(client: Client): void {
-  if (!config.DASHBOARD_CLIENT_SECRET || !config.DASHBOARD_SESSION_SECRET || !config.DASHBOARD_REDIRECT_URI) {
+  if (!config.DASHBOARD_CLIENT_SECRET || !config.DASHBOARD_REDIRECT_URI) {
     logger.warn("Dashboard disabled: configure DASHBOARD_CLIENT_SECRET, DASHBOARD_SESSION_SECRET and DASHBOARD_REDIRECT_URI");
     return;
   }
   const server=createServer(async(req,res)=>{
     try {
+      if (["POST","PUT","PATCH","DELETE"].includes(req.method??"")) {
+        const origin=req.headers.origin;
+        if (origin && new URL(origin).host !== req.headers.host) { send(res,403,JSON.stringify({error:"Cross-origin request rejected"})); return; }
+      }
       const url=new URL(req.url??"/","http://localhost");
       if(req.method==="GET" && url.pathname==="/health"){send(res,200,JSON.stringify({ok:true}),"application/json");return;}
       if(req.method==="GET" && url.pathname==="/auth/login"){
