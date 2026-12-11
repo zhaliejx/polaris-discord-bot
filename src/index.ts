@@ -2,19 +2,20 @@ import {
   Client, EmbedBuilder, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel
 } from "discord.js";
 import { PrismaClient } from "@prisma/client";
-import pino from "pino";
+import { logger } from "./services/logger.js";
+import { syncApplicationEmojis } from "./services/emojis.js";
 import { config } from "./config.js";
 import { getBedrockStatus, getJavaStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
 import { handleAutomod, handleModeration } from "./services/moderation.js";
 import { closeTicket, createTicket } from "./services/tickets.js";
-import { createMusic, handleMusic } from "./services/music.js";
+import { createMusic, handleMusic, handleMusicButton } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleFeatureCommand, handleReactionRole } from "./services/features.js";
 import { startDashboard } from "./dashboard.js";
 import { enforceComponentsV2 } from "./services/components.js";
 
-export const logger = pino({ level: config.LOG_LEVEL });
+export { logger };
 export const prisma = new PrismaClient();
 
 const client = new Client({
@@ -28,8 +29,9 @@ const client = new Client({
 const music = createMusic(client);
 
 client.once("ready", (readyClient) => {
-  logger.info({ tag: readyClient.user.tag }, "Polaris SMP bot is online");
-  readyClient.user.setActivity("Polaris SMP", { type: 3 });
+  logger.info({ tag: readyClient.user.tag, node: process.version }, "Continue is online");
+  void syncApplicationEmojis().catch(error => logger.error({ error }, "Application emoji synchronization failed"));
+  readyClient.user.setActivity("Continue", { type: 3 });
   startDashboard(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
@@ -57,7 +59,7 @@ client.on("interactionCreate", async (interaction) => {
     const command = interaction.commandName;
     if (await handleFeatureCommand(interaction)) return;
 
-    if (["play", "skip", "stop", "pause", "resume", "volume"].includes(command)) {
+    if (["play", "skip", "stop", "pause", "resume", "volume", "queue", "nowplaying", "shuffle", "loop", "clearqueue", "remove"].includes(command)) {
       await handleMusic(interaction, music); return;
     }
     if (command === "ping") {
@@ -69,7 +71,7 @@ client.on("interactionCreate", async (interaction) => {
       const format = (status: Awaited<ReturnType<typeof getJavaStatus>>) => status.online
         ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}`
         : `Unavailable · ${status.error}`;
-      const embed = new EmbedBuilder().setColor(0x8fc9ff).setTitle("Polaris SMP — Server Status")
+      const embed = new EmbedBuilder().setColor(0x8fc9ff).setTitle("Continue — Server Status")
         .addFields(
           { name: "Java Edition", value: java.online ? `${format(java)}\n${java.motd}` : format(java), inline: false },
           { name: "Bedrock Edition", value: bedrock.online ? `${format(bedrock)}\n${bedrock.motd}` : format(bedrock), inline: false }
@@ -79,7 +81,7 @@ client.on("interactionCreate", async (interaction) => {
     if (command === "help") {
       await interaction.reply({
         content: [
-          "**Polaris SMP Bot**",
+          "**Continue**",
           "`/server` — Minecraft Java and Bedrock status.",
           "`/balance`, `/daily`, `/work`, `/pay`, `/deposit`, `/withdraw`, `/leaderboard` — Economy.",
           "`/rank`, `/levels` — XP and leveling.",
@@ -87,7 +89,7 @@ client.on("interactionCreate", async (interaction) => {
           "`/safety` — Anti-raid and anti-nuke configuration (administrators).",
           "`/ticket` — Open private support.",
           "`/suggest` — Submit a community suggestion.",
-          "`/ai` — Ask the NVIDIA-powered assistant.",
+          "`/ai` — Ask the AI assistant.",
           "`/play`, `/skip`, `/pause`, `/resume`, `/stop`, `/volume` — Music controls.",
           "`/warn`, `/warnings`, `/kick`, `/ban`, `/unban`, `/timeout`, `/purge`, `/lock`, `/unlock`, `/slowmode` — Moderation tools.",
           "`/setlogs`, `/setwelcome`, `/setsuggestions`, `/setticketcategory`, `/setticketstaffrole`, `/aisettings`, `/automod` — Server configuration."
