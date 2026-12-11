@@ -357,8 +357,8 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     try {
       const lyrics = await lookupLyrics(track);
       if (!lyrics) { await interaction.editReply("No lyrics were found for the current track."); return; }
-      const chunks = lyrics.match(/[\\s\\S]{1,1800}/g) ?? [];
-      await interaction.editReply(`**Lyrics — ${track.title}**\\n${chunks[0]}`);
+      const chunks = lyrics.match(/[\s\S]{1,1800}/g) ?? [];
+      await interaction.editReply(`**Lyrics — ${track.title}**\n${chunks[0]}`);
       for (const chunk of chunks.slice(1)) await interaction.followUp({ content: chunk });
     } catch (error) {
       logger.warn({ error, title: track.title }, "Lyrics lookup failed");
@@ -369,7 +369,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "album") {
     const track = currentTracks.get(guildId);
     if (!track) { await interaction.reply({ content: `${icon.warning} Nothing is currently playing.`, ephemeral: true }); return; }
-    await interaction.reply({ content: `**${track.title}**\\nArtist: **${track.author}**\\nAlbum: **${track.album ?? "Album metadata unavailable from the audio source"}**\\nDuration: **${formatTime(track.duration ?? 0)}**` });
+    await interaction.reply({ content: `**${track.title}**\nArtist: **${track.author}**\nAlbum: **${track.album ?? "Album metadata unavailable from the audio source"}**\nDuration: **${formatTime(track.duration ?? 0)}**` });
     return;
   }
 
