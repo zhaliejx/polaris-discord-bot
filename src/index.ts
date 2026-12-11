@@ -60,7 +60,7 @@ client.on("interactionCreate", async (interaction) => {
     const command = interaction.commandName;
     if (await handleFeatureCommand(interaction)) return;
 
-    if (["play", "skip", "stop", "pause", "resume", "volume", "queue", "nowplaying", "shuffle", "loop", "clearqueue", "remove"].includes(command)) {
+    if (["play", "skip", "stop", "leave", "pause", "resume", "volume", "queue", "nowplaying", "shuffle", "loop", "autoplay", "stay", "join", "previous", "seek", "clearqueue", "remove"].includes(command)) {
       await handleMusic(interaction, music); return;
     }
     if (command === "ping") {
