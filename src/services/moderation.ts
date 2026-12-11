@@ -63,9 +63,19 @@ export async function handleAutomod(message: Message): Promise<void> {
   const content = message.content;
   const invite = (settings?.automodBlockInvites ?? true) && /(?:discord\.gg\/|discord(?:app)?\.com\/invite\/)/i.test(content);
   const mentionLimit = settings?.automodMentionLimit ?? 6;
-  const mentionSpam = message.mentions.users.size >= mentionLimit;
-  const repeated = content.length >= 12 && /(.)\1{11,}/i.test(content);
-  if (!invite && !mentionSpam && !repeated) return;
+  const mentionSpam = message.mentions.users.size >= mentionLimit || message.mentions.everyone;
+  const repeated = content.length >= 12 && /(.)\\1{11,}/i.test(content);
+  const key = `${message.guild.id}:${message.author.id}`;
+  const previous = recentMessages.get(key);
+  const now = Date.now();
+  const sameMessageSpam = Boolean(previous && previous.content === content && now - previous.timestamp <= 8000 && previous.count >= 3);
+  if (previous && previous.content === content && now - previous.timestamp <= 8000) {
+    recentMessages.set(key, { content, count: previous.count + 1, timestamp: now });
+  } else {
+    recentMessages.set(key, { content, count: 1, timestamp: now });
+  }
+  if (recentMessages.size > 10000) recentMessages.delete(recentMessages.keys().next().value as string);
+  if (!invite && !mentionSpam && !repeated && !sameMessageSpam) return;
 
   await message.delete().catch(() => undefined);
   const seconds = settings?.automodTimeoutSeconds ?? 60;
