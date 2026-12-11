@@ -1,11 +1,11 @@
 import {
-  Client, EmbedBuilder, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel
+  Client, EmbedBuilder, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, type TextChannel, type Message
 } from "discord.js";
 import { PrismaClient } from "@prisma/client";
 import { logger } from "./services/logger.js";
 import { syncApplicationEmojis } from "./services/emojis.js";
 import { config } from "./config.js";
-import { getBedrockStatus, getJavaStatus } from "./services/minecraft.js";
+import { refreshMinecraftStatuses, type MinecraftStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
 import { handleAutomod, handleModeration } from "./services/moderation.js";
 import { closeTicket, createTicket } from "./services/tickets.js";
@@ -27,6 +27,33 @@ const client = new Client({
   partials: [Partials.Channel, Partials.Message, Partials.User]
 });
 const music = createMusic(client);
+const serverStatusMessages = new Map<string, Message>();
+
+function buildServerStatusEmbed(java: MinecraftStatus, bedrock: MinecraftStatus): EmbedBuilder {
+  const format = (status: MinecraftStatus) => {
+    const uptimeLine = `Observed uptime: **${status.uptimePercent.toFixed(2)}%**`;
+    return status.online
+      ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}\\n${uptimeLine}\\n${status.motd}`
+      : `Unavailable · ${status.error}\\n${uptimeLine}`;
+  };
+  return new EmbedBuilder().setColor(java.online || bedrock.online ? 0x2ecc71 : 0xe74c3c).setTitle("Continue — Server Status")
+    .addFields(
+      { name: "Java Edition", value: format(java), inline: false },
+      { name: "Bedrock Edition", value: format(bedrock), inline: false }
+    ).setFooter({ text: "mcstatus.io · refreshes every 10 seconds · uptime measured since monitor start" }).setTimestamp();
+}
+
+async function refreshServerStatusMessages(): Promise<void> {
+  const [java, bedrock] = await refreshMinecraftStatuses();
+  const embed = buildServerStatusEmbed(java, bedrock);
+  for (const [guildId, message] of serverStatusMessages) {
+    try { await message.edit({ embeds: [embed] }); }
+    catch (error) {
+      serverStatusMessages.delete(guildId);
+      logger.warn({ guildId, error }, "Minecraft status message could not be refreshed; it may have been deleted");
+    }
+  }
+}
 
 client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag, node: process.version }, "Continue is online");
@@ -68,16 +95,10 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (command === "server") {
       await interaction.deferReply();
-      const [java, bedrock] = await Promise.all([getJavaStatus(), getBedrockStatus()]);
-      const format = (status: Awaited<ReturnType<typeof getJavaStatus>>) => status.online
-        ? `Online · ${status.playersOnline}/${status.playersMax} players · ${status.version}`
-        : `Unavailable · ${status.error}`;
-      const embed = new EmbedBuilder().setColor(0x8fc9ff).setTitle("Continue — Server Status")
-        .addFields(
-          { name: "Java Edition", value: java.online ? `${format(java)}\n${java.motd}` : format(java), inline: false },
-          { name: "Bedrock Edition", value: bedrock.online ? `${format(bedrock)}\n${bedrock.motd}` : format(bedrock), inline: false }
-        ).setFooter({ text: "Status supplied by mcstatus.io" }).setTimestamp();
-      await interaction.editReply({ embeds: [embed] }); return;
+      const [java, bedrock] = await refreshMinecraftStatuses();
+      const message = await interaction.editReply({ embeds: [buildServerStatusEmbed(java, bedrock)] });
+      if (interaction.guildId) serverStatusMessages.set(interaction.guildId, message);
+      return;
     }
     if (command === "help") {
       await interaction.reply({
