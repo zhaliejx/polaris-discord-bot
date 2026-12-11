@@ -62,6 +62,9 @@ client.once("ready", (readyClient) => {
   startDashboard(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
+  void refreshServerStatusMessages().catch(error => logger.error({ error }, "Initial Minecraft status poll failed"));
+  const minecraftTimer = setInterval(() => void refreshServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status refresh failed")), 10_000);
+  minecraftTimer.unref();
 });
 client.on("guildMemberAdd", (member) => {
   void postWelcome(member).catch((error) => logger.error({ error }, "Welcome handler failed"));
