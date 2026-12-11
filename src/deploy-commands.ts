@@ -148,6 +148,10 @@ const commands = [
   ...extendedSlashCommands,
 ].map((command) => command.toJSON());
 
+const registeredNames = commands.map(command => command.name);
+if (commands.length !== 100) throw new Error("Expected exactly 100 slash commands; found " + commands.length + ".");
+if (new Set(registeredNames).size !== registeredNames.length) throw new Error("Duplicate slash command names detected.");
+
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
 if (config.DISCORD_GUILD_ID) {
   await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, config.DISCORD_GUILD_ID), { body: commands });
