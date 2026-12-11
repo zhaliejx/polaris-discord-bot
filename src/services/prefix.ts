@@ -2,6 +2,7 @@ import {
   ChannelType, EmbedBuilder, PermissionFlagsBits, type Message, type TextChannel
 } from "discord.js";
 import { config } from "../config.js";
+import { buildHelpPanel, HELP_COMPONENT_FLAGS } from "./help.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./minecraft.js";
 import { createMinecraftStatusCard } from "./cards.js";
 import { handlePrefixMusicCommand } from "./music.js";
@@ -59,10 +60,10 @@ export async function handlePrefixCommand(message: Message, music: Shoukaku | nu
   try {
     switch (command) {
       case "help": {
-        const helpEmbed = new EmbedBuilder().setColor(0xe53945).setTitle("Continue — Prefix Commands")
-          .setDescription(`Prefix: \`${prefix}\`\n\n**Utility:** ping, avatar, userinfo, serverinfo, membercount, botinfo, invite, channelinfo, roleinfo, roles, emoji, timestamp, servericon, banner, botstats\n**Fun:** poll, choose, coinflip, roll, calc, reverse, upper, lower, randomcolor, hex, binary, decodebinary, quote\n**Moderation:** purge, slowmode, lock, unlock, announce, nick, kick, ban, timeout, untimeout, topic\n**Other:** say, remind, afk, server, rolecount`)
-          .setFooter({ text: `Use ${prefix}help for this list` });
-        await message.reply({ embeds: [helpEmbed] });
+        await message.reply({
+          components: [buildHelpPanel(message.client.user?.displayAvatarURL() ?? "")],
+          flags: HELP_COMPONENT_FLAGS
+        });
         return true;
       }
       case "ping":
