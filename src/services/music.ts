@@ -121,7 +121,7 @@ async function connect(interaction: ChatInputCommandInteraction, shoukaku: Shouk
           await player!.playTrack({ track: { encoded: ended.encoded } });
           return;
         }
-        if (mode === "queue") (queues.get(interaction.guildId!) ?? []).push(ended);
+        if (mode === "queue") { const repeatQueue = queues.get(interaction.guildId!) ?? []; repeatQueue.push(ended); queues.set(interaction.guildId!, repeatQueue); }
         await advanceQueue(interaction.guildId!, shoukaku, ended);
       })().catch(error => logger.error({ error, guildId: interaction.guildId }, "Music queue advance failed"));
     });
@@ -160,7 +160,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   const guildId = interaction.guildId;
   const command = interaction.commandName;
 
-  if (command === "play" || command === "join" || command === "247") {
+  if (command === "stay" && !interaction.options.getBoolean("enabled", true)) {\n    stay247.delete(guildId);\n    await interaction.reply({ content: `✅ **24/7 mode disabled.** Use ` + "`/leave`" + ` whenever you want me to disconnect.`, ephemeral: true });\n    return;\n  }\n  if (command === "play" || command === "join" || command === "stay") {
     const active = await connect(interaction, shoukaku);
     if (!active) return;
     if (command === "join") { await interaction.reply({ content: `${icon.headphones} Joined your voice channel. Ready when you are!`, ephemeral: true }); return; }
