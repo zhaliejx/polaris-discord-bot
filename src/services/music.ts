@@ -613,7 +613,7 @@ export async function handlePrefixMusicCommand(message: Message, command: string
       await message.reply("Playback stopped; 24/7 mode remains connected.");
     } else {
       stay247.delete(guildId); await updateVoiceStatus(guildId, null);
-      if (player) await shoukaku.leaveVoiceChannel(guildId);
+      if (player) await activeShoukaku.leaveVoiceChannel(guildId);
       voiceChannels.delete(guildId);
       await message.reply("Playback stopped and voice session cleared.");
     }
