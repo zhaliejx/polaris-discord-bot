@@ -84,7 +84,7 @@ client.on("interactionCreate", async (interaction) => {
       )) { await interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true }); return; }
       await handleModeration(interaction); return;
     }
-    if (["setlogs", "setticketcategory", "aisettings"].includes(command)) {
+    if (["setlogs", "setticketcategory", "aisettings", "automod"].includes(command)) {
       if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
         await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
       }
@@ -97,11 +97,21 @@ client.on("interactionCreate", async (interaction) => {
         const category = interaction.options.getChannel("category", true);
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { ticketCategoryId: category.id } });
         await interaction.reply({ content: `New tickets will be created in **${category.name}**.`, ephemeral: true });
-      } else {
+      } else if (command === "aisettings") {
         const enabled = interaction.options.getBoolean("enabled", true);
         const prompt = interaction.options.getString("system_prompt");
         await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { aiEnabled: enabled, ...(prompt ? { aiSystemPrompt: prompt } : {}) } });
         await interaction.reply({ content: `AI assistant ${enabled ? "enabled" : "disabled"}.${prompt ? " Custom system prompt saved." : ""}`, ephemeral: true });
+      } else {
+        const enabled = interaction.options.getBoolean("enabled", true);
+        const blockInvites = interaction.options.getBoolean("block_invites");
+        const mentionLimit = interaction.options.getInteger("mention_limit");
+        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: {
+          automodEnabled: enabled,
+          ...(blockInvites === null ? {} : { automodBlockInvites: blockInvites }),
+          ...(mentionLimit === null ? {} : { automodMentionLimit: mentionLimit })
+        } });
+        await interaction.reply({ content: `Automod ${enabled ? "enabled" : "disabled"}.${blockInvites === null ? "" : ` Invite filter ${blockInvites ? "on" : "off"}.`}${mentionLimit === null ? "" : ` Mention threshold: ${mentionLimit}.`}`, ephemeral: true });
       }
     }
   } catch (error) {
