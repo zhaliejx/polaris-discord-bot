@@ -544,7 +544,7 @@ export async function handlePrefixMusicCommand(message: Message, command: string
       return true;
     }
     const query = args.join(" ").trim();
-    if (!query) { await message.reply(\`Usage: \${config.PREFIX}play <SoundCloud URL or search>\`); return true; }
+    if (!query) { await message.reply(`Usage: ${config.PREFIX}play <SoundCloud URL or search>`); return true; }
     if (/^https?:\/\//i.test(query) && !/^https?:\/\/(?:soundcloud\.com|on\.soundcloud\.com)\//i.test(query)) {
       await message.reply("Use a SoundCloud URL or search phrase with this Lavalink source.");
       return true;
