@@ -2,6 +2,8 @@ import {
   ChannelType, EmbedBuilder, PermissionFlagsBits, type Message, type TextChannel
 } from "discord.js";
 import { config } from "../config.js";
+import { refreshMinecraftStatuses, type MinecraftStatus } from "./minecraft.js";
+import { createMinecraftStatusCard } from "./cards.js";
 
 const commandNames = [
   "help", "ping", "avatar", "userinfo", "serverinfo", "membercount", "botinfo", "invite",
@@ -9,7 +11,7 @@ const commandNames = [
   "purge", "slowmode", "lock", "unlock", "announce", "nick", "kick", "ban", "timeout",
   "untimeout", "channelinfo", "roleinfo", "roles", "emoji", "timestamp", "remind", "afk",
   "topic", "servericon", "banner", "botstats", "randomcolor", "hex", "binary",
-  "decodebinary", "quote", "memberlist", "rolecount"
+  "decodebinary", "quote", "server", "rolecount"
 ] as const;
 
 function can(message: Message, permission: bigint): boolean {
@@ -18,6 +20,16 @@ function can(message: Message, permission: bigint): boolean {
 function usage(message: Message, text: string): Promise<Message> {
   return message.reply(`Usage: \`${config.PREFIX}${text}\``);
 }
+const prefixStatusMessages = new Map<string, Message>();
+
+export async function updatePrefixStatusCards(java: MinecraftStatus, bedrock: MinecraftStatus, checkedAt: Date): Promise<void> {
+  const attachment = await createMinecraftStatusCard(java, bedrock, checkedAt);
+  for (const [guildId, message] of prefixStatusMessages) {
+    try { await message.edit({ files: [attachment], attachments: [], content: "Automatic Minecraft status monitor" }); }
+    catch { prefixStatusMessages.delete(guildId); }
+  }
+}
+
 function safeText(value: string): string {
   return value.replace(/@everyone|@here/g, "@\u200beveryone");
 }
@@ -38,7 +50,7 @@ export async function handlePrefixCommand(message: Message): Promise<boolean> {
     switch (command) {
       case "help": {
         const helpEmbed = new EmbedBuilder().setColor(0xe53945).setTitle("Continue — Prefix Commands")
-          .setDescription(`Prefix: \`${prefix}\`\n\n**Utility:** ping, avatar, userinfo, serverinfo, membercount, botinfo, invite, channelinfo, roleinfo, roles, emoji, timestamp, servericon, banner, botstats\n**Fun:** poll, choose, coinflip, roll, calc, reverse, upper, lower, randomcolor, hex, binary, decodebinary, quote\n**Moderation:** purge, slowmode, lock, unlock, announce, nick, kick, ban, timeout, untimeout, topic\n**Other:** say, remind, afk, memberlist, rolecount`)
+          .setDescription(`Prefix: \`${prefix}\`\n\n**Utility:** ping, avatar, userinfo, serverinfo, membercount, botinfo, invite, channelinfo, roleinfo, roles, emoji, timestamp, servericon, banner, botstats\n**Fun:** poll, choose, coinflip, roll, calc, reverse, upper, lower, randomcolor, hex, binary, decodebinary, quote\n**Moderation:** purge, slowmode, lock, unlock, announce, nick, kick, ban, timeout, untimeout, topic\n**Other:** say, remind, afk, server, rolecount`)
           .setFooter({ text: `Use ${prefix}help for this list` });
         await message.reply({ embeds: [helpEmbed] });
         return true;
