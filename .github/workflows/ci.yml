@@ -46,3 +46,7 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
+      - name: Validate Docker Compose
+        run: cp .env.example .env && docker compose config --quiet
+      - name: Build production container
+        run: docker build --target runtime -t polaris-discord-bot:ci .
