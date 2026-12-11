@@ -7,6 +7,8 @@ import { prisma } from "../index.js";
 import { logger } from "../index.js";
 import { createPolarisCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
+import { createLevelsLeaderboardCard } from "./cards.js";
+import { config } from "../config.js";
 
 const money = (n: bigint) => n.toLocaleString("en-US");
 async function account(guildId: string, userId: string) {
@@ -61,13 +63,70 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     }
     return true;
   }
-  if (cmd === "rank" || cmd === "levels") {
+  if (cmd === "eco") {
+    if (i.user.id !== config.OWNER_ID) { await i.reply({ content: "This command is restricted to the bot owner.", ephemeral: true }); return true; }
+    const target = i.options.getUser("user", true);
+    const amount = BigInt(i.options.getInteger("amount", true));
+    const destination = i.options.getString("destination") ?? "wallet";
+    const a = await account(i.guildId, target.id);
+    await prisma.economyAccount.update({ where: { id: a.id }, data: destination === "bank" ? { bank: { increment: amount } } : { wallet: { increment: amount } } });
+    await i.reply({ content: `Added **${money(amount)} coins** to <@${target.id}>'s ${destination}.`, ephemeral: true });
+    return true;
+  }
+  if (cmd === "rank") {
     const target = i.options.getUser("user") ?? i.user;
     const p = await prisma.levelProfile.findUnique({ where: { guildId_userId: { guildId: i.guildId, userId: target.id } } });
-    if (cmd === "rank") await i.reply({ content: p ? `**${target.username}** · Level **${p.level}** · ${p.xp}/${xpFor(p.level)} XP` : `${target.username} has not earned XP yet.`, ephemeral: true });
-    else {
+    await i.reply({ content: p ? `**${target.username}** · Level **${p.level}** · ${p.xp}/${xpFor(p.level)} XP` : `${target.username} has not earned XP yet.`, ephemeral: true });
+    return true;
+  }
+  if (cmd === "levels") {
+    const action = i.options.getSubcommand();
+    if (action === "leaderboard") {
+      await i.deferReply();
       const rows = await prisma.levelProfile.findMany({ where: { guildId: i.guildId }, orderBy: [{ level: "desc" }, { xp: "desc" }], take: 10 });
-      await i.reply({ content: rows.length ? rows.map((r,n)=>`**${n+1}.** <@${r.userId}> — level ${r.level} (${r.xp} XP)`).join("\n") : "No level data yet.", ephemeral: true });
+      const card = await createLevelsLeaderboardCard(await Promise.all(rows.map(async (row) => {
+        const user = await i.client.users.fetch(row.userId).catch(() => null);
+        return { userId: row.userId, username: user?.globalName ?? user?.username ?? "Unknown member", level: row.level, xp: row.xp };
+      })));
+      await i.editReply({ components: [card.container], files: [card.attachment], flags: card.flags });
+      return true;
+    }
+    if (i.user.id !== config.OWNER_ID) { await i.reply({ content: "This levels management command is restricted to the bot owner.", ephemeral: true }); return true; }
+    const target = i.options.getUser("user", true);
+    if (action === "reset") {
+      await prisma.levelProfile.upsert({
+        where: { guildId_userId: { guildId: i.guildId, userId: target.id } },
+        create: { guildId: i.guildId, userId: target.id, level: 0, xp: 0 },
+        update: { level: 0, xp: 0, lastMessageAt: null }
+      });
+      await i.reply({ content: `Reset <@${target.id}>'s level and XP to zero.`, ephemeral: true });
+      return true;
+    }
+    if (action === "set") {
+      const level = i.options.getInteger("level", true);
+      const xp = i.options.getInteger("xp") ?? 0;
+      await prisma.levelProfile.upsert({
+        where: { guildId_userId: { guildId: i.guildId, userId: target.id } },
+        create: { guildId: i.guildId, userId: target.id, level, xp },
+        update: { level, xp }
+      });
+      await i.reply({ content: `Set <@${target.id}>'s level to **${level}** with **${xp} XP**.`, ephemeral: true });
+      return true;
+    }
+    if (action === "give") {
+      const amount = i.options.getInteger("amount", true);
+      const current = await prisma.levelProfile.findUnique({ where: { guildId_userId: { guildId: i.guildId, userId: target.id } } });
+      let level = current?.level ?? 0;
+      let xp = (current?.xp ?? 0) + amount;
+      let gainedLevels = 0;
+      while (xp >= xpFor(level) && gainedLevels < 1000) { xp -= xpFor(level); level++; gainedLevels++; }
+      await prisma.levelProfile.upsert({
+        where: { guildId_userId: { guildId: i.guildId, userId: target.id } },
+        create: { guildId: i.guildId, userId: target.id, level, xp },
+        update: { level, xp }
+      });
+      await i.reply({ content: `Granted **${amount} XP** to <@${target.id}>. Current level: **${level}** (${xp} XP)${gainedLevels ? ` · ${gainedLevels} level(s) gained` : ""}.`, ephemeral: true });
+      return true;
     }
     return true;
   }
