@@ -18,12 +18,12 @@ const uptime = new Map<Edition, UptimeStats>([
   ["bedrock", { samples: 0, onlineSamples: 0 }]
 ]);
 
-function recordSample(edition: Edition, status: { online: true } | { online: false; error: string }): MinecraftStatus {
+function recordSample<T extends { online: boolean }>(edition: Edition, status: T): T & { uptimePercent: number; uptimeSamples: number } {
   const stats = uptime.get(edition)!;
   stats.samples++;
   if (status.online) stats.onlineSamples++;
   const uptimePercent = Number(((stats.onlineSamples / stats.samples) * 100).toFixed(2));
-  return { ...status, uptimePercent, uptimeSamples: stats.samples } as MinecraftStatus;
+  return { ...status, uptimePercent, uptimeSamples: stats.samples };
 }
 
 async function queryStatus(edition: Edition, host: string | undefined, port: number): Promise<MinecraftStatus> {
