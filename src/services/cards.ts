@@ -6,6 +6,7 @@ import {
   TextDisplayBuilder
 } from "discord.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { getApplicationEmojiMention } from "./emojis.js";
 
 export type PolarisCardKind = "WELCOME" | "LEVEL_UP" | "NOW_PLAYING";
 
