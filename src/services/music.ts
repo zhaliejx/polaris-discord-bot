@@ -502,9 +502,9 @@ export async function handlePrefixMusicCommand(message: Message, command: string
   const guildId = guild.id;
   if (!["play","join","stay","skip","stop","leave","pause","resume","volume","queue","nowplaying","shuffle","loop","autoplay","previous","seek","clearqueue","remove","lyrics","album"].includes(command)) return false;
   if (!message.member) return true;
-  const playerForGuild = () => activeShoukaku.players.get(guildId) as Player | undefined;
   if (!shoukaku) { await message.reply("Music is unavailable: Lavalink is not configured."); return true; }
   const activeShoukaku = shoukaku;
+  const playerForGuild = () => activeShoukaku.players.get(guildId) as Player | undefined;
 
   const connectFromMessage = async (): Promise<Player | null> => {
     const member = await guild.members.fetch(message.author.id);
