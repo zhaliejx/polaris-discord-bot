@@ -12,8 +12,8 @@ const moderation = (name: string, description: string, permission: bigint) =>
 const commands = [
   new SlashCommandBuilder().setName("ping").setDescription("Check bot latency."),
   new SlashCommandBuilder().setName("server").setDescription("Show Polaris SMP Java server status."),
-  new SlashCommandBuilder().setName("help").setDescription("Show available Polaris bot features."),
-  new SlashCommandBuilder().setName("ai").setDescription("Ask the Polaris AI assistant.")
+  new SlashCommandBuilder().setName("help").setDescription("Show available Continue bot features."),
+  new SlashCommandBuilder().setName("ai").setDescription("Ask the Continue AI assistant.")
     .addStringOption((o) => o.setName("prompt").setDescription("What would you like to ask?").setRequired(true).setMaxLength(1500)),
   new SlashCommandBuilder().setName("suggest").setDescription("Submit a community suggestion.")
     .addStringOption((o) => o.setName("content").setDescription("Your suggestion").setRequired(true).setMaxLength(1500)),
@@ -43,7 +43,7 @@ const commands = [
   new SlashCommandBuilder().setName("setticketcategory").setDescription("Set the category used for new tickets.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption((o) => o.setName("category").setDescription("Ticket category").addChannelTypes(ChannelType.GuildCategory).setRequired(true)),
-  new SlashCommandBuilder().setName("aisettings").setDescription("Configure the Polaris AI assistant.")
+  new SlashCommandBuilder().setName("aisettings").setDescription("Configure the Continue AI assistant.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addBooleanOption((o) => o.setName("enabled").setDescription("Enable or disable AI").setRequired(true))
     .addStringOption((o) => o.setName("system_prompt").setDescription("Custom system prompt").setMaxLength(3000)),
