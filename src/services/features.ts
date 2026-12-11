@@ -1,5 +1,5 @@
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, PermissionFlagsBits,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits,
   type ChatInputCommandInteraction, type Message, type PartialMessageReaction, type MessageReaction,
   type User, type GuildMember, type GuildAuditLogsEntry, type TextChannel, AuditLogEvent
 } from "discord.js";
@@ -81,7 +81,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     if (!channel || channel.type !== ChannelType.GuildText) { await i.reply({ content: "Choose a server text channel.", ephemeral: true }); return true; }
     const textChannel = channel as TextChannel;
     const g = await prisma.giveaway.create({ data: { guildId: i.guildId, channelId: textChannel.id, prize, winners, endsAt: new Date(Date.now()+minutes*60_000), createdBy: i.user.id } });
-    const msg = await textChannel.send({ embeds: [new EmbedBuilder().setColor(0x8fc9ff).setTitle("Polaris Giveaway").setDescription(`**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with 🎉 to enter.`).setFooter({text:`Giveaway ID: ${g.id}`})] });
+    const msg = await textChannel.send({ components: [polarisPanel(`## Polaris Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with 🎉 to enter.\n-# Giveaway ID: ${g.id}`)], flags: 1 << 15 });
     await msg.react("🎉");
     await prisma.giveaway.update({ where: { id: g.id }, data: { messageId: msg.id } });
     await i.reply({ content: `Giveaway posted in <#${textChannel.id}>.`, ephemeral: true });
@@ -304,7 +304,7 @@ export async function finishGiveaways(client: import("discord.js").Client): Prom
       const eligible = [...(users?.values() ?? [])].filter(u=>!u.bot);
       const winners: User[]=[];
       while (eligible.length && winners.length<g.winners) { const winner = eligible.splice(Math.floor(Math.random()*eligible.length),1)[0]; if (winner) winners.push(winner); }
-      await message.reply({ components: [polarisPanel(winners.length ? `## Giveaway results\\nCongratulations ${winners.map(w=>`<@${w.id}>`).join(", ")}! You won **${g.prize}**.` : `## Giveaway ended\\nNo valid entries for **${g.prize}**.`)], flags: 1 << 15, allowedMentions: { users: winners.map(w=>w.id) } });
+      await message.reply({ components: [polarisPanel(winners.length ? `## Giveaway results\nCongratulations ${winners.map(w=>`<@${w.id}>`).join(", ")}! You won **${g.prize}**.` : `## Giveaway ended\nNo valid entries for **${g.prize}**.`)], flags: 1 << 15, allowedMentions: { users: winners.map(w=>w.id) } });
       await prisma.giveaway.update({ where: { id: g.id }, data: { status: "ENDED", endedAt: new Date() } });
     } catch (error) {
       logger.warn({ giveawayId: g.id, error }, "Giveaway finalization failed");
