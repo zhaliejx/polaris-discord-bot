@@ -8,7 +8,7 @@ import { polarisPanel } from "./components.js";
 import { config } from "../config.js";
 import { logger } from "./logger.js";
 
-type TrackInfo = { encoded: string; title: string; author: string; uri?: string; duration?: number };
+type TrackInfo = { encoded: string; title: string; author: string; uri?: string; duration?: number; genre?: string; tags?: string[] };
 type LoopMode = "off" | "track" | "queue";
 const queues = new Map<string, TrackInfo[]>();
 const currentTracks = new Map<string, TrackInfo>();
@@ -19,6 +19,7 @@ const stay247 = new Map<string, string>();
 const voiceChannels = new Map<string, string>();
 const paused = new Set<string>();
 const volumes = new Map<string, number>();
+const autoplayHistory = new Map<string, string[]>();
 
 const icon = { music: "🎵", headphones: "🎧", queue: "📜", play: "▶️", pause: "⏸️", skip: "⏭️", stop: "⏹️", shuffle: "🔀", loop: "🔁", auto: "♾️", volume: "🔊", previous: "⏮️", success: "✅", warning: "⚠️", radio: "📻" };
 
@@ -55,7 +56,10 @@ function toTrack(raw: any): TrackInfo | null {
     title: String(info.title ?? "Unknown title"),
     author: String(info.author ?? "Unknown artist"),
     ...(typeof info.uri === "string" ? { uri: info.uri } : {}),
-    ...(typeof info.length === "number" ? { duration: info.length } : {})
+    ...(typeof info.length === "number" ? { duration: info.length } : {}),
+    ...(typeof info.genre === "string" && info.genre.trim() ? { genre: info.genre.trim() } : {}),
+    ...(Array.isArray(info.tags) ? { tags: info.tags.filter((tag: unknown): tag is string => typeof tag === "string").slice(0, 5) } : {}),
+    ...(typeof raw.pluginInfo?.genre === "string" && !info.genre ? { genre: raw.pluginInfo.genre } : {})
   };
 }
 async function resolveTrack(player: Player, query: string): Promise<TrackInfo | null> {
@@ -139,16 +143,58 @@ async function startTrack(guildId: string, player: Player, track: TrackInfo): Pr
   currentTracks.set(guildId, track);
   await player.playTrack({ track: { encoded: track.encoded } });
 }
-async function findAutoplayTrack(player: Player, previous: TrackInfo): Promise<TrackInfo | null> {
-  const searches = [`${previous.author} similar music`, `${previous.author} ${previous.title}`];
-  for (const query of searches) {
+function normalizeArtist(value: string): string {
+  return value.toLocaleLowerCase().replace(/\\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
+}
+async function searchAutoplay(player: Player, query: string): Promise<TrackInfo[]> {
+  try {
     const resolved = await player.node.rest.resolve("scsearch:" + query) as any;
     const data = resolved?.data;
-    const tracks = (Array.isArray(data) ? data : data?.tracks) ?? [];
-    const candidate = tracks.map(toTrack).find((track: TrackInfo | null) => track && track.encoded !== previous.encoded);
-    if (candidate) return candidate;
+    const rawTracks = (Array.isArray(data) ? data : data?.tracks) ?? [];
+    return rawTracks.map(toTrack).filter((track: TrackInfo | null): track is TrackInfo => !!track);
+  } catch (error) {
+    logger.warn({ query, error }, "Autoplay recommendation search failed");
+    return [];
   }
-  return null;
+}
+async function findAutoplayTrack(guildId: string, player: Player, previous: TrackInfo): Promise<{ track: TrackInfo; reason: string } | null> {
+  const history = autoplayHistory.get(guildId) ?? [];
+  const excluded = new Set([previous.encoded, ...history]);
+  const artistKey = normalizeArtist(previous.author);
+
+  // Priority 1: only accept search results whose artist matches the finished track.
+  const artistQueries = [previous.author, `${previous.author} songs`];
+  for (const query of artistQueries) {
+    const results = await searchAutoplay(player, query);
+    const sameArtist = results.find(track =>
+      !excluded.has(track.encoded) && normalizeArtist(track.author) === artistKey
+    );
+    if (sameArtist) return { track: sameArtist, reason: "same artist" };
+  }
+
+  // Priority 2: use explicit genre metadata when the Lavalink source provides it.
+  const genre = previous.genre ?? previous.tags?.[0];
+  if (genre) {
+    const genreQueries = [genre, `${genre} music`];
+    for (const query of genreQueries) {
+      const results = await searchAutoplay(player, query);
+      const sameGenre = results.find(track =>
+        !excluded.has(track.encoded) &&
+        (track.genre ? normalizeArtist(track.genre) === normalizeArtist(genre) :
+          track.tags?.some(tag => normalizeArtist(tag) === normalizeArtist(genre)) === true)
+      );
+      if (sameGenre) return { track: sameGenre, reason: `same genre: ${genre}` };
+      // If search metadata does not expose genre labels, use the genre-scoped search result.
+      const genreSearchFallback = results.find(track => !excluded.has(track.encoded));
+      if (genreSearchFallback) return { track: genreSearchFallback, reason: `genre search: ${genre}` };
+    }
+  }
+
+  // Last-resort fallback: ask SoundCloud for tracks around the same artist/title context.
+  // This keeps autoplay running when the source does not expose genre metadata.
+  const fallback = await searchAutoplay(player, `${previous.author} ${previous.title} similar tracks`);
+  const candidate = fallback.find(track => !excluded.has(track.encoded));
+  return candidate ? { track: candidate, reason: "related search fallback" } : null;
 }
 export async function handleMusic(interaction: ChatInputCommandInteraction, shoukaku: Shoukaku | null): Promise<void> {
   if (!interaction.guild || !interaction.guildId) {
@@ -237,7 +283,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
 
   const player = shoukaku.players.get(guildId) as Player | undefined;
   if (command === "leave" || command === "stop") {
-    queues.delete(guildId); currentTracks.delete(guildId); previousTracks.delete(guildId);
+    queues.delete(guildId); currentTracks.delete(guildId); previousTracks.delete(guildId); autoplayHistory.delete(guildId);
     loopModes.delete(guildId); autoPlay.delete(guildId); stay247.delete(guildId); paused.delete(guildId);
     if (player) await shoukaku.leaveVoiceChannel(guildId);
     voiceChannels.delete(guildId);
@@ -301,8 +347,15 @@ export async function advanceQueue(guildId: string, shoukaku: Shoukaku, ended?: 
   if (queue?.length) queues.set(guildId, queue); else queues.delete(guildId);
   if (next) { await startTrack(guildId, player, next); return; }
   if (autoPlay.has(guildId) && ended) {
-    const recommended = await findAutoplayTrack(player, ended);
-    if (recommended) { await startTrack(guildId, player, recommended); logger.info({ guildId, title: recommended.title }, "Autoplay selected next track"); return; }
+    const recommendation = await findAutoplayTrack(guildId, player, ended);
+    if (recommendation) {
+      const history = autoplayHistory.get(guildId) ?? [];
+      history.push(ended.encoded);
+      autoplayHistory.set(guildId, history.slice(-20));
+      await startTrack(guildId, player, recommendation.track);
+      logger.info({ guildId, title: recommendation.track.title, author: recommendation.track.author, reason: recommendation.reason }, "Autoplay selected next track");
+      return;
+    }
     logger.warn({ guildId }, "Autoplay could not find a related track");
   }
   currentTracks.delete(guildId);
