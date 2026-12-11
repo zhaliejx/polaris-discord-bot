@@ -1,8 +1,10 @@
 import { config } from "../config.js";
 
+type Edition = "java" | "bedrock";
+type UptimeStats = { samples: number; onlineSamples: number };
 export type MinecraftStatus =
-  | { online: true; playersOnline: number; playersMax: number; version: string; motd: string }
-  | { online: false; error: string };
+  | { online: true; playersOnline: number; playersMax: number; version: string; motd: string; uptimePercent: number; uptimeSamples: number }
+  | { online: false; error: string; uptimePercent: number; uptimeSamples: number };
 
 type McStatusResponse = {
   online?: boolean;
@@ -11,30 +13,50 @@ type McStatusResponse = {
   motd?: { clean?: string };
 };
 
-async function queryStatus(edition: "java" | "bedrock", host: string | undefined, port: number): Promise<MinecraftStatus> {
-  if (!host) return { online: false, error: `${edition} server host is not configured.` };
+const uptime = new Map<Edition, UptimeStats>([
+  ["java", { samples: 0, onlineSamples: 0 }],
+  ["bedrock", { samples: 0, onlineSamples: 0 }]
+]);
+
+function recordSample(edition: Edition, status: { online: true } | { online: false; error: string }): MinecraftStatus {
+  const stats = uptime.get(edition)!;
+  stats.samples++;
+  if (status.online) stats.onlineSamples++;
+  const uptimePercent = Number(((stats.onlineSamples / stats.samples) * 100).toFixed(2));
+  return { ...status, uptimePercent, uptimeSamples: stats.samples } as MinecraftStatus;
+}
+
+async function queryStatus(edition: Edition, host: string | undefined, port: number): Promise<MinecraftStatus> {
+  if (!host) return recordSample(edition, { online: false, error: `${edition} server host is not configured.` });
   try {
     const address = encodeURIComponent(`${host}:${port}`);
     const response = await fetch(`https://api.mcstatus.io/v2/status/${edition}/${address}?timeout=5`, {
       signal: AbortSignal.timeout(7000),
       headers: { accept: "application/json" }
     });
-    if (!response.ok) return { online: false, error: "The status provider could not reach the server." };
+    if (!response.ok) return recordSample(edition, { online: false, error: "The status provider could not reach the server." });
     const data = await response.json() as McStatusResponse;
-    if (!data.online) return { online: false, error: "The server is offline or unreachable." };
+    if (!data.online) return recordSample(edition, { online: false, error: "The server is offline or unreachable." });
     const version = typeof data.version?.name === "string"
       ? data.version.name
       : data.version?.name?.clean || "Unknown";
-    return {
+    return recordSample(edition, {
       online: true,
       playersOnline: data.players?.online ?? 0,
       playersMax: data.players?.max ?? 0,
       version,
       motd: data.motd?.clean || "Welcome to Polaris SMP."
-    };
+    });
   } catch {
-    return { online: false, error: "The status request timed out or the status provider is unavailable." };
+    return recordSample(edition, { online: false, error: "The status request timed out or the status provider is unavailable." });
   }
+}
+
+export function refreshMinecraftStatuses(): Promise<[MinecraftStatus, MinecraftStatus]> {
+  return Promise.all([
+    queryStatus("java", config.MINECRAFT_JAVA_HOST, config.MINECRAFT_JAVA_PORT),
+    queryStatus("bedrock", config.MINECRAFT_BEDROCK_HOST, config.MINECRAFT_BEDROCK_PORT)
+  ]);
 }
 
 export function getJavaStatus(): Promise<MinecraftStatus> {
