@@ -91,7 +91,7 @@ client.on("interactionCreate", async (interaction) => {
           "`/ticket` — Open private support.",
           "`/suggest` — Submit a community suggestion.",
           "`/ai` — Ask the AI assistant.",
-          "`/play`, `/skip`, `/pause`, `/resume`, `/stop`, `/volume` — Music controls.",
+          "`/play`, `/skip`, `/pause`, `/resume`, `/stop`, `/volume`, `/queue`, `/nowplaying`, `/shuffle`, `/loop`, `/clearqueue`, `/remove` — Music controls.",
           "`/warn`, `/warnings`, `/kick`, `/ban`, `/unban`, `/timeout`, `/purge`, `/lock`, `/unlock`, `/slowmode` — Moderation tools.",
           "`/setlogs`, `/setwelcome`, `/setsuggestions`, `/setticketcategory`, `/setticketstaffrole`, `/aisettings`, `/automod` — Server configuration."
         ].join("\n"), ephemeral: true
@@ -206,4 +206,5 @@ process.once("SIGINT", () => void shutdown("SIGINT"));
 process.once("SIGTERM", () => void shutdown("SIGTERM"));
 
 await prisma.$connect();
+logger.info({ database: "connected", node: process.version, runtime: process.platform }, "Health check passed");
 await client.login(config.DISCORD_TOKEN);
