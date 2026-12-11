@@ -32,6 +32,24 @@ let latestMinecraftStatuses: [MinecraftStatus, MinecraftStatus] | undefined;
 let lastMinecraftCheckAt = 0;
 let minecraftRefreshInFlight: Promise<void> | undefined;
 
+function chunkAiResponse(content: string, maxLength = 1200): string[] {
+  const chunks: string[] = [];
+  let remaining = content.trim();
+
+  while (remaining.length > maxLength) {
+    let splitAt = remaining.lastIndexOf("\\n\\n", maxLength);
+    if (splitAt < Math.floor(maxLength * 0.4)) splitAt = remaining.lastIndexOf("\\n", maxLength);
+    if (splitAt < Math.floor(maxLength * 0.4)) splitAt = remaining.lastIndexOf(" ", maxLength);
+    if (splitAt <= 0) splitAt = maxLength;
+
+    chunks.push(remaining.slice(0, splitAt).trimEnd());
+    remaining = remaining.slice(splitAt).trimStart();
+  }
+
+  if (remaining.length) chunks.push(remaining);
+  return chunks;
+}
+
 function lastCheckedText(): string {
   const seconds = lastMinecraftCheckAt ? Math.max(0, Math.floor((Date.now() - lastMinecraftCheckAt) / 1000)) : 0;
   return `(last checked: ${seconds} second${seconds === 1 ? "" : "s"} ago)`;
@@ -138,7 +156,10 @@ async function handleAiMessage(message: Message): Promise<void> {
   if (!prompt) return;
 
   const answer = await askPolarisAI(prompt, message.guildId, message.author.id);
-  await message.reply({ content: answer.slice(0, 1900), allowedMentions: { repliedUser: false } });
+  const chunks = chunkAiResponse(answer);
+  for (const chunk of chunks) {
+    await message.reply({ content: chunk, allowedMentions: { repliedUser: false } });
+  }
 }
 client.on("messageReactionAdd", (reaction, user) => void user.fetch().then(fullUser => handleReactionRole(reaction, fullUser, true)).catch(error => logger.error({ error }, "Reaction role add failed")));
 client.on("messageReactionRemove", (reaction, user) => void user.fetch().then(fullUser => handleReactionRole(reaction, fullUser, false)).catch(error => logger.error({ error }, "Reaction role remove failed")));
@@ -268,7 +289,10 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.deferReply();
       if (!interaction.guildId) { await interaction.editReply("Use this command in a server."); return; }
       const answer = await askPolarisAI(interaction.options.getString("prompt", true), interaction.guildId, interaction.user.id);
-      await interaction.editReply(answer.slice(0, 1900)); return;
+      const chunks = chunkAiResponse(answer);
+      await interaction.editReply(chunks[0] || "I couldn't generate a response. Please try again.");
+      for (const chunk of chunks.slice(1)) await interaction.followUp({ content: chunk });
+      return;
     }
     if (command === "ticket") { await createTicket(interaction); return; }
     if (command === "suggest") { await createSuggestion(interaction); return; }
