@@ -12,9 +12,7 @@ export async function getJavaStatus(): Promise<MinecraftStatus> {
 
   try {
     const result = await status(config.MINECRAFT_JAVA_HOST, config.MINECRAFT_JAVA_PORT, { timeout: 5000 });
-    const motd = typeof result.motd.clean === "string"
-      ? result.motd.clean
-      : result.motd.clean.join(" ");
+    const motd = result.motd.clean;
     return {
       online: true,
       playersOnline: result.players.online,
