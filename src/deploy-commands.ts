@@ -77,7 +77,18 @@ const commands = [
   new SlashCommandBuilder().setName("queue").setDescription("View the current music queue."),
   new SlashCommandBuilder().setName("nowplaying").setDescription("Show the current track and playback controls."),
   new SlashCommandBuilder().setName("shuffle").setDescription("Shuffle the queued tracks."),
-  new SlashCommandBuilder().setName("loop").setDescription("Toggle looping for the current track."),
+  new SlashCommandBuilder().setName("loop").setDescription("Choose how tracks repeat.")
+    .addStringOption(o=>o.setName("mode").setDescription("Loop mode").setRequired(true)
+      .addChoices({name:"Off",value:"off"},{name:"Current track",value:"track"},{name:"Entire queue",value:"queue"})),
+  new SlashCommandBuilder().setName("autoplay").setDescription("Automatically find another track when the queue ends.")
+    .addBooleanOption(o=>o.setName("enabled").setDescription("Enable or disable autoplay").setRequired(true)),
+  new SlashCommandBuilder().setName("stay").setDescription("Keep Continue connected to your current voice channel 24/7.")
+    .addBooleanOption(o=>o.setName("enabled").setDescription("Enable or disable 24/7 mode").setRequired(true)),
+  new SlashCommandBuilder().setName("join").setDescription("Join your current voice channel."),
+  new SlashCommandBuilder().setName("leave").setDescription("Stop music and leave your voice channel."),
+  new SlashCommandBuilder().setName("previous").setDescription("Play the previous track again."),
+  new SlashCommandBuilder().setName("seek").setDescription("Seek to a position in the current track.")
+    .addIntegerOption(o=>o.setName("seconds").setDescription("Position in seconds").setMinValue(0).setRequired(true)),
   new SlashCommandBuilder().setName("clearqueue").setDescription("Clear all upcoming tracks."),
   new SlashCommandBuilder().setName("remove").setDescription("Remove a track from the queue.")
     .addIntegerOption(o=>o.setName("position").setDescription("Queue position to remove").setMinValue(1).setRequired(true)),
