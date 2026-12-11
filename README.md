@@ -39,6 +39,8 @@ Invite the application with the OAuth2 scopes `bot` and `applications.commands`.
 cp .env.example .env
 # Edit .env with real credentials and a strong POSTGRES_PASSWORD.
 docker compose up -d --build
+# Register the Discord slash commands using the built runtime image:
+docker compose run --rm bot npm run commands:deploy:built
 ```
 
 Compose runs a one-shot `migrate` service before starting the bot. The bot runtime image does not include the Prisma CLI. Deploy slash commands from a machine with the same `.env`:
