@@ -31,7 +31,7 @@ A modular Discord bot for Polaris SMP built with TypeScript, discord.js, Postgre
 5. Add NVIDIA and Tavily keys if those features are required.
 6. Add the correct Minecraft Java hostname and port. No server address is assumed.
 
-Invite the application with the OAuth2 scopes `bot` and `applications.commands`. Enable the **Server Members Intent** and **Message Content Intent** in the Discord Developer Portal. Grant the bot View Channels, Send Messages, Embed Links, Read Message History, Manage Channels, Manage Messages, Moderate Members, Kick Members, Ban Members, Connect, and Speak as needed. Position its role above the members it should moderate.
+Invite the application with the OAuth2 scopes `bot` and `applications.commands`. Enable the **Server Members Intent** and **Message Content Intent** in the Discord Developer Portal. Grant the bot View Channels, Send Messages, Embed Links, Read Message History, Manage Channels, Manage Messages, Manage Roles, Manage Server, View Audit Log, Moderate Members, Kick Members, Ban Members, Connect, and Speak as needed. Position its role above the members and roles it should moderate. The anti-nuke role quarantine requires Manage Roles and a bot role above the actor; the anti-raid verification lockdown requires Manage Server.
 
 ## Docker deployment
 
@@ -51,7 +51,7 @@ npx prisma generate
 npm run commands:deploy
 ```
 
-## Local development
+## Web dashboard\n\nThe dashboard is served by the bot on port `3000`. To enable it:\n\n1. In the Discord Developer Portal, open your application > OAuth2 and add the exact redirect URL, for example `https://control.your-domain.example/auth/callback`.\n2. Set `DASHBOARD_CLIENT_SECRET` to the OAuth2 client secret, `DASHBOARD_REDIRECT_URI` to that exact URL, and `DASHBOARD_PORT=3000` in `.env`.\n3. Publish port 3000 behind a TLS reverse proxy (Caddy, Nginx, or Traefik). Do not expose the dashboard directly to the public internet without HTTPS. In production, set `NODE_ENV=production` so the session cookie is marked Secure.\n4. Rebuild: `docker compose up -d --build`. Visit `https://control.your-domain.example`. Sign-in uses Discord OAuth; only servers where the signed-in user currently has Manage Server and the bot is installed are listed.\n\nThe dashboard currently configures anti-raid and anti-nuke thresholds and the security log channel. OAuth sessions are in-memory and expire after one hour; a bot restart signs everyone out.\n\n## Local development
 
 ```bash
 npm install
@@ -100,3 +100,11 @@ The bot also includes the following modules:
 5. Configure anti-raid/anti-nuke thresholds with `/safety`. Review Discord's audit log and bot permissions after any alert.
 
 **Safety note:** automated anti-raid/anti-nuke responses are defense-in-depth, not a guarantee against a determined attacker. The bot needs the relevant Discord permissions and role hierarchy. Test these protections in a private server before relying on them in production. The anti-raid handler raises verification to High; restore your preferred verification level manually after investigating an alert.
+
+
+## Hardened security protections
+
+- **Anti-raid:** counts joins in a rolling database-backed window, stores join events, and uses a database cooldown so concurrent handlers or multiple bot instances do not repeatedly trigger lockdown. At threshold, it raises verification to Very High and alerts the configured log channel. It does not automatically restore the prior verification level; administrators must review and restore it after the incident.
+- **Anti-nuke:** deduplicates audit-log events by Discord audit entry ID, tracks destructive actions per actor in a configurable rolling window, and applies a persistent trigger cooldown. Actions monitored include channel/role deletion and modification, webhook changes, bot additions, bans/kicks, member role changes, guild changes, and bulk message deletion. At threshold, it attempts to remove the actor's assignable roles containing dangerous permissions and apply a one-hour timeout. The server owner is exempt because Discord does not allow the bot to moderate the owner.
+- The bot needs **View Audit Log**, **Manage Roles**, **Moderate Members**, and a role higher than the suspected actor's roles for full anti-nuke response. Missing permissions or a higher actor role prevent automatic quarantine; the incident is still logged when possible.
+- These safeguards are defense-in-depth. They cannot reverse deleted channels/roles, prevent actions by the server owner, or guarantee protection when the bot is offline or lacks permissions. Keep Discord's own security controls and backups enabled.
