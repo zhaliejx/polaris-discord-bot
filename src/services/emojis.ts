@@ -56,8 +56,9 @@ export async function syncApplicationEmojis(): Promise<void> {
   const headers = { Authorization: "Bot " + config.DISCORD_TOKEN, "Content-Type": "application/json" };
   const listed = await fetch(endpoint, { headers });
   if (!listed.ok) throw new Error("Could not list application emojis: HTTP " + listed.status);
-  const payload = await listed.json() as { items?: Array<{ name: string }> };
-  const existing = new Set((payload.items ?? []).map(item => item.name.toLowerCase()));
+  const payload = await listed.json() as { items?: ApplicationEmoji[] };
+  syncedApplicationEmojis = payload.items ?? [];
+  const existing = new Set(syncedApplicationEmojis.map(item => item.name.toLowerCase()));
   let uploaded = 0, skipped = 0, failed = 0;
   for (const emoji of images) {
     if (existing.has(emoji.name)) { skipped++; continue; }
@@ -72,5 +73,6 @@ export async function syncApplicationEmojis(): Promise<void> {
     }
     await new Promise(resolve => setTimeout(resolve, 450));
   }
-  const refreshed = await fetch(endpoint, { headers });\n  if (refreshed.ok) {\n    const latest = await refreshed.json() as { items?: ApplicationEmoji[] };\n    syncedApplicationEmojis = latest.items ?? syncedApplicationEmojis;\n  }\n  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, available: syncedApplicationEmojis.length }, "Continue red application emoji synchronization complete");
+  const refreshed = await fetch(endpoint, { headers });
+  if (refreshed.ok) {\n    const latest = await refreshed.json() as { items?: ApplicationEmoji[] };\n    syncedApplicationEmojis = latest.items ?? syncedApplicationEmojis;\n  }\n  logger.info({ archiveEntries: images.length, uploaded, skipped, failed, available: syncedApplicationEmojis.length }, "Continue red application emoji synchronization complete");
 }
