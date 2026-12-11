@@ -3,7 +3,6 @@ import {
   ContainerBuilder,
   MediaGalleryBuilder,
   MediaGalleryItemBuilder,
-  MessageFlags,
   TextDisplayBuilder
 } from "discord.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
@@ -98,6 +97,6 @@ export async function createPolarisCard(input: PolarisCardInput) {
   return {
     attachment,
     container,
-    flags: MessageFlags.IsComponentsV2
+    flags: "IsComponentsV2" as const
   };
 }
