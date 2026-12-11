@@ -1,4 +1,5 @@
-import { EmbedBuilder, PermissionFlagsBits, type ChatInputCommandInteraction, type Message } from "discord.js";
+import { PermissionFlagsBits, type ChatInputCommandInteraction, type Message } from "discord.js";
+import { polarisPanel } from "./components.js";
 import { prisma } from "../index.js";
 
 const recentMessages = new Map<string, { content: string; count: number; timestamp: number }>();
@@ -44,13 +45,7 @@ export async function handleModeration(interaction: ChatInputCommandInteraction)
   if (settings?.logChannelId) {
     const channel = await guild.channels.fetch(settings.logChannelId).catch(() => null);
     if (channel?.isTextBased() && "send" in channel) {
-      const embed = new EmbedBuilder().setColor(0x8fc9ff).setTitle(`Moderation: ${command.toUpperCase()}`)
-        .addFields(
-          { name: "Target", value: `<@${target.id}> (${target.id})`, inline: true },
-          { name: "Moderator", value: `<@${interaction.user.id}>`, inline: true },
-          { name: "Reason", value: reason.slice(0, 1024) }
-        ).setTimestamp();
-      await channel.send({ embeds: [embed] }).catch(() => undefined);
+      await channel.send({ components: [polarisPanel(`## Moderation: ${command.toUpperCase()}\\n**Target:** <@${target.id}> (${target.id})\\n**Moderator:** <@${interaction.user.id}>\\n**Reason:** ${reason.slice(0, 900)}`)], flags: 1 << 15 }).catch(() => undefined);
     }
   }
 }
@@ -84,10 +79,7 @@ export async function handleAutomod(message: Message): Promise<void> {
     const channel = await message.guild.channels.fetch(settings.logChannelId).catch(() => null);
     if (channel?.isTextBased() && "send" in channel) {
       await channel.send({
-        embeds: [new EmbedBuilder().setColor(0xe0a14b).setTitle("Automod action")
-          .setDescription(`Removed a message from <@${message.author.id}> in <#${message.channelId}>.`)
-          .addFields({ name: "Action", value: `Message deleted; timeout ${seconds}s` })
-          .setTimestamp()]
+        components: [polarisPanel(`## Automod action\\nRemoved a message from <@${message.author.id}> in <#${message.channelId}>.\\n**Action:** Message deleted; timeout ${seconds}s`, 0xe0a14b)], flags: 1 << 15
       }).catch(() => undefined);
     }
   }
