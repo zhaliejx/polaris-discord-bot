@@ -12,6 +12,7 @@ import { createMusic, handleMusic } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleFeatureCommand, handleReactionRole } from "./services/features.js";
 import { startDashboard } from "./dashboard.js";
+import { enforceComponentsV2 } from "./services/components.js";
 
 export const logger = pino({ level: config.LOG_LEVEL });
 export const prisma = new PrismaClient();
@@ -46,6 +47,7 @@ client.on("messageReactionRemove", (reaction, user) => void user.fetch().then(fu
 client.on("guildAuditLogEntryCreate", (entry, guild) => void guardAuditAction(entry, guild).catch(error => logger.error({ error }, "Anti-nuke handler failed")));
 
 client.on("interactionCreate", async (interaction) => {
+  enforceComponentsV2(interaction);
   try {
     if (interaction.isButton()) {
       if (interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
