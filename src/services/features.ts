@@ -74,13 +74,15 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     const prize = i.options.getString("prize", true);
     const minutes = i.options.getInteger("minutes", true);
     const winners = i.options.getInteger("winners") ?? 1;
-    const channel = i.options.getChannel("channel") ?? i.channel;
-    if (!channel || !channel.isTextBased() || !("send" in channel)) { await i.reply({ content: "Choose a text channel.", ephemeral: true }); return true; }
-    const g = await prisma.giveaway.create({ data: { guildId: i.guildId, channelId: channel.id, prize, winners, endsAt: new Date(Date.now()+minutes*60_000), createdBy: i.user.id } });
-    const msg = await channel.send({ embeds: [new EmbedBuilder().setColor(0x8fc9ff).setTitle("Polaris Giveaway").setDescription(`**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with 🎉 to enter.`).setFooter({text:`Giveaway ID: ${g.id}`})] });
+    const channelOption = i.options.getChannel("channel");
+    const channel = await i.guild.channels.fetch(channelOption?.id ?? i.channelId).catch(()=>null);
+    if (!channel || channel.type !== ChannelType.GuildText) { await i.reply({ content: "Choose a server text channel.", ephemeral: true }); return true; }
+    const textChannel = channel as TextChannel;
+    const g = await prisma.giveaway.create({ data: { guildId: i.guildId, channelId: textChannel.id, prize, winners, endsAt: new Date(Date.now()+minutes*60_000), createdBy: i.user.id } });
+    const msg = await textChannel.send({ embeds: [new EmbedBuilder().setColor(0x8fc9ff).setTitle("Polaris Giveaway").setDescription(`**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with 🎉 to enter.`).setFooter({text:`Giveaway ID: ${g.id}`})] });
     await msg.react("🎉");
     await prisma.giveaway.update({ where: { id: g.id }, data: { messageId: msg.id } });
-    await i.reply({ content: `Giveaway posted in <#${channel.id}>.`, ephemeral: true });
+    await i.reply({ content: `Giveaway posted in <#${textChannel.id}>.`, ephemeral: true });
     return true;
   }
   if (cmd === "reactionrole") {
