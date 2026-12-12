@@ -160,12 +160,16 @@ const polarisGuildCommands = [
 ].map(command => command.toJSON());
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
+const POLARIS_GUILD_ID = "1412296761355014156";
 if (config.DISCORD_GUILD_ID) {
-  await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, config.DISCORD_GUILD_ID), { body: commands });
+  const body = config.DISCORD_GUILD_ID === POLARIS_GUILD_ID ? [...commands, ...polarisGuildCommands] : commands;
+  await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, config.DISCORD_GUILD_ID), { body });
   console.log("Guild commands deployed.");
 } else {
   await rest.put(Routes.applicationCommands(config.DISCORD_CLIENT_ID), { body: commands });
   console.log("Global commands deployed. Global command updates can take time to appear.");
 }
-await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, "1412296761355014156"), { body: polarisGuildCommands });
+if (config.DISCORD_GUILD_ID !== POLARIS_GUILD_ID) {
+  await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, POLARIS_GUILD_ID), { body: polarisGuildCommands });
+}
 console.log("Polaris-only commands deployed to the Polaris SMP guild.");
