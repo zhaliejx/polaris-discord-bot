@@ -8,6 +8,23 @@ import { polarisPanel } from "./components.js";
 import { config } from "../config.js";
 import { logger } from "./logger.js";
 
+// Small built-in fallbacks for music status text; the uploaded Lucide pack remains separate.
+const icon = {
+  warning: "⚠️",
+  headphones: "🎧",
+  success: "✅",
+  queue: "📜",
+  auto: "♾️",
+  loop: "🔁",
+  volume: "🔊",
+  shuffle: "🔀",
+  stop: "⏹️",
+  skip: "⏭️",
+  previous: "⏮️",
+  pause: "⏸️",
+  play: "▶️"
+} as const;
+
 type TrackInfo = { encoded: string; title: string; author: string; uri?: string; duration?: number; album?: string; genre?: string; tags?: string[] };
 type LoopMode = "off" | "track" | "queue";
 const queues = new Map<string, TrackInfo[]>();
