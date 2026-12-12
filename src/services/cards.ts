@@ -90,6 +90,80 @@ export async function createLevelsLeaderboardCard(entries: LevelsLeaderboardEntr
   return { attachment, container, flags: "IsComponentsV2" as const };
 }
 
+export interface RankCardInput {
+  username: string;
+  avatarUrl: string;
+  level: number;
+  xp: number;
+  nextLevelXp: number;
+  rank: number;
+}
+
+export async function createRankCard(input: RankCardInput) {
+  const width = 1200, height = 440;
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#100d0e";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#ff3434";
+  ctx.fillRect(0, 0, 12, height);
+  ctx.fillStyle = "#1a1416";
+  ctx.fillRect(42, 42, width - 84, height - 84);
+
+  try {
+    const avatar = await loadImage(input.avatarUrl);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(160, 175, 82, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(avatar, 78, 93, 164, 164);
+    ctx.restore();
+  } catch { /* Keep the rank card usable if the avatar cannot load. */ }
+
+  ctx.strokeStyle = "#ff3434";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(160, 175, 86, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = "#ff7777";
+  ctx.font = "700 20px sans-serif";
+  ctx.fillText("MEMBER RANK", 300, 105);
+  ctx.fillStyle = "#f5eeee";
+  ctx.font = "700 46px sans-serif";
+  ctx.fillText(input.username.slice(0, 28), 300, 164, 760);
+  ctx.fillStyle = "#c4b7ba";
+  ctx.font = "500 25px sans-serif";
+  ctx.fillText("LEVEL " + input.level + "   /   SERVER RANK #" + input.rank, 302, 214);
+  ctx.fillStyle = "#f5eeee";
+  ctx.font = "600 22px sans-serif";
+  ctx.fillText(input.xp.toLocaleString("en-US") + " / " + input.nextLevelXp.toLocaleString("en-US") + " XP", 302, 280);
+
+  const x = 302, y = 308, w = 790, h = 20;
+  ctx.fillStyle = "#3b292c";
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 10); ctx.fill();
+  const progress = Math.max(0, Math.min(1, input.xp / Math.max(1, input.nextLevelXp)));
+  ctx.fillStyle = "#ff3434";
+  ctx.beginPath(); ctx.roundRect(x, y, Math.max(0, w * progress), h, 10); ctx.fill();
+
+  ctx.fillStyle = "#a98f94";
+  ctx.font = "500 17px sans-serif";
+  ctx.fillText(Math.round(progress * 100) + "% to next level", x, 356);
+  ctx.textAlign = "right";
+  ctx.fillText("CONTINUE  /  LEVELING", width - 76, height - 68);
+  ctx.textAlign = "left";
+
+  const filename = "continue-rank.png";
+  const attachment = new AttachmentBuilder(await canvas.encode("png"), { name: filename });
+  const container = new ContainerBuilder()
+    .setAccentColor(0xff3030)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent("## " + getAppEmoji("trophy") + " Rank Card\nLevel progress and server placement."))
+    .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
+      new MediaGalleryItemBuilder().setURL("attachment://" + filename).setDescription("Member rank card")
+    ));
+  return { attachment, container, flags: "IsComponentsV2" as const };
+}
+
 export async function createPolarisCard(input: PolarisCardInput) {
   const canvas = createCanvas(1200, 420);
   const ctx = canvas.getContext("2d");
