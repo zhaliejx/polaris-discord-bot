@@ -11,8 +11,11 @@ const moderation = (name: string, description: string, permission: bigint) =>
     .addStringOption((option) => option.setName("reason").setDescription("Reason for this action").setMaxLength(500));
 
 const commands = [
-  new SlashCommandBuilder().setName("ping").setDescription("Check bot latency."),\n  ...["hug", "slap", "kiss", "kill"].map((name) => new SlashCommandBuilder().setName(name).setDescription("Send a playful anime GIF.").addUserOption(o => o.setName("user").setDescription("Who is it for?").setRequired(true))),\n  new SlashCommandBuilder().setName("rate").setDescription("Give someone a totally scientific rating.")\n    .addUserOption(o => o.setName("user").setDescription("Who should be rated?").setRequired(true))\n    .addStringOption(o => o.setName("category").setDescription("What are we rating?").setRequired(true).addChoices({name:"IQ",value:"iq"},{name:"Cuteness",value:"cuteness"},{name:"Handsome",value:"handsome"},{name:"Femboy",value:"femboy"},{name:"Rizz",value:"rizz"},{name:"Friendship",value:"friendship"},{name:"Chaos",value:"chaos"})),
-  new SlashCommandBuilder().setName("server").setDescription("Show Polaris SMP Java server status."),
+  new SlashCommandBuilder().setName("ping").setDescription("Check bot latency."),
+  ...["hug", "slap", "kiss", "kill"].map((name) => new SlashCommandBuilder().setName(name).setDescription("Send a playful anime GIF.").addUserOption(o => o.setName("user").setDescription("Who is it for?").setRequired(true))),
+  new SlashCommandBuilder().setName("rate").setDescription("Give someone a totally scientific rating.")
+    .addUserOption(o => o.setName("user").setDescription("Who should be rated?").setRequired(true))
+    .addStringOption(o => o.setName("category").setDescription("What are we rating?").setRequired(true).addChoices({name:"IQ",value:"iq"},{name:"Cuteness",value:"cuteness"},{name:"Handsome",value:"handsome"},{name:"Femboy",value:"femboy"},{name:"Rizz",value:"rizz"},{name:"Friendship",value:"friendship"},{name:"Chaos",value:"chaos"})),
   new SlashCommandBuilder().setName("help").setDescription("Show available Continue bot features."),
   new SlashCommandBuilder().setName("suggest").setDescription("Submit a community suggestion.")
     .addStringOption((o) => o.setName("content").setDescription("Your suggestion").setRequired(true).setMaxLength(1500)),
@@ -151,7 +154,6 @@ if (commands.length > 100) throw new Error("Discord allows at most 100 global sl
 if (new Set(registeredNames).size !== registeredNames.length) throw new Error("Duplicate slash command names detected.");
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
-const polarisGuildCommands = [new SlashCommandBuilder().setName("server").setDescription("Show Polaris SMP Java server status."), new SlashCommandBuilder().setName("ai").setDescription("Ask the Polaris AI assistant.").addStringOption(o => o.setName("prompt").setDescription("What would you like to ask?").setRequired(true).setMaxLength(1500))].map(command => command.toJSON());
 if (config.DISCORD_GUILD_ID) {
   await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, config.DISCORD_GUILD_ID), { body: commands });
   console.log("Guild commands deployed.");
