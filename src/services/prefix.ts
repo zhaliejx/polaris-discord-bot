@@ -286,6 +286,7 @@ export async function handlePrefixCommand(message: Message, music: Shoukaku | nu
         await message.reply(quotes[Math.floor(Math.random() * quotes.length)]!); return true;
       }
       case "server": {
+        if (message.guild.id !== "1412296761355014156") { await message.reply("This command is only available in the Polaris SMP community."); return true; }
         const status = await refreshMinecraftStatuses();
         const card = await createMinecraftStatusCard(status, new Date());
         const statusMessage = await message.reply({ components: [card.container], files: [card.attachment], flags: MessageFlags.IsComponentsV2 });
