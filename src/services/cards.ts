@@ -76,7 +76,7 @@ export async function createLevelsLeaderboardCard(entries: LevelsLeaderboardEntr
   }
   ctx.fillStyle = "#806d72";
   ctx.font = "500 16px sans-serif";
-  ctx.fillText("FOLLOW THE NORTH STAR HOME", 56, height - 28);
+  ctx.fillText("COMMUNITY LEVEL RANKINGS", 56, height - 28);
   const trophyIcon = await loadImage(Buffer.from(getLucideSvg("trophy", 38)));
   ctx.drawImage(trophyIcon, width - 105, 38, 38, 38);
   const filename = "continue-levels.png";
@@ -214,7 +214,7 @@ export async function createPolarisCard(input: PolarisCardInput) {
 
   ctx.fillStyle = "#a86b6b";
   ctx.font = "500 17px sans-serif";
-  ctx.fillText("FOLLOW THE NORTH STAR HOME", 66, 370);
+  ctx.fillText("POWERED BY CONTINUE", 66, 370);
 
   if (input.avatarUrl) {
     try {
