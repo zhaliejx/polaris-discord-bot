@@ -96,7 +96,7 @@ const commands = [
   new SlashCommandBuilder().setName("clearqueue").setDescription("Clear all upcoming tracks."),
   new SlashCommandBuilder().setName("remove").setDescription("Remove a track from the queue.")
     .addIntegerOption(o=>o.setName("position").setDescription("Queue position to remove").setMinValue(1).setRequired(true)),
-  new SlashCommandBuilder().setName("balance").setDescription("View your Polaris coin balance.")
+  new SlashCommandBuilder().setName("balance").setDescription("View your server coin balance.")
     .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
   new SlashCommandBuilder().setName("daily").setDescription("Claim your daily coin reward."),
   new SlashCommandBuilder().setName("work").setDescription("Work a shift to earn coins."),
