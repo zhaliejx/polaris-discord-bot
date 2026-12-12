@@ -29,9 +29,16 @@ function panelEmoji(content: string): string {
   return getAppEmoji("sparkles");
 }
 
+/** Normalize accidental application-emoji prefixes so Markdown headings remain parseable. */
+function normalizeMarkdownHeadings(content: string): string {
+  return content.split("\n").map(line => {
+    const match = line.match(/^(\\s{0,3})(<a?:[A-Za-z0-9_]+:\\d+>|[\\p{Extended_Pictographic}\\uFE0F]+)\\s+(#{1,6}\\s+.*)$/u);
+    return match ? match[1] + match[3] + " " + match[2] : line;
+  }).join("\n");
+}
 /** Build a Discord Components V2 text surface with a feature-matched application emoji. */
 export function polarisPanel(content: string, _accent = 0xff3030): ContainerBuilder {
-  const safe = (content || " ").slice(0, 3900);
+  const safe = normalizeMarkdownHeadings((content || " ").slice(0, 3900));
   const icon = panelEmoji(safe);
   // Discord only parses ATX headings when the marker is at the start of a line.
   // Keep the heading marker first and place the feature emoji inside the heading.
