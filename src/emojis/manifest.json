@@ -1,0 +1,6008 @@
+{
+  "version": 1,
+  "source": "Reference Folder/lucide-all-icons-png.zip",
+  "selectionLimit": 1500,
+  "selectedCount": 1500,
+  "emojis": [
+    {
+      "name": "activity",
+      "file": "activity.png"
+    },
+    {
+      "name": "alert_circle",
+      "file": "alert_circle.png"
+    },
+    {
+      "name": "alert_triangle",
+      "file": "alert_triangle.png"
+    },
+    {
+      "name": "arrow_left",
+      "file": "arrow_left.png"
+    },
+    {
+      "name": "arrow_right",
+      "file": "arrow_right.png"
+    },
+    {
+      "name": "audio_lines",
+      "file": "audio_lines.png"
+    },
+    {
+      "name": "badge_check",
+      "file": "badge_check.png"
+    },
+    {
+      "name": "ban",
+      "file": "ban.png"
+    },
+    {
+      "name": "bell",
+      "file": "bell.png"
+    },
+    {
+      "name": "check",
+      "file": "check.png"
+    },
+    {
+      "name": "check_circle",
+      "file": "check_circle.png"
+    },
+    {
+      "name": "chevron_down",
+      "file": "chevron_down.png"
+    },
+    {
+      "name": "circle_help",
+      "file": "circle_help.png"
+    },
+    {
+      "name": "clock",
+      "file": "clock.png"
+    },
+    {
+      "name": "command",
+      "file": "command.png"
+    },
+    {
+      "name": "compass",
+      "file": "compass.png"
+    },
+    {
+      "name": "database",
+      "file": "database.png"
+    },
+    {
+      "name": "download",
+      "file": "download.png"
+    },
+    {
+      "name": "edit",
+      "file": "edit.png"
+    },
+    {
+      "name": "external_link",
+      "file": "external_link.png"
+    },
+    {
+      "name": "file_text",
+      "file": "file_text.png"
+    },
+    {
+      "name": "flag",
+      "file": "flag.png"
+    },
+    {
+      "name": "gauge",
+      "file": "gauge.png"
+    },
+    {
+      "name": "gift",
+      "file": "gift.png"
+    },
+    {
+      "name": "globe",
+      "file": "globe.png"
+    },
+    {
+      "name": "hash",
+      "file": "hash.png"
+    },
+    {
+      "name": "headphones",
+      "file": "headphones.png"
+    },
+    {
+      "name": "heart",
+      "file": "heart.png"
+    },
+    {
+      "name": "info",
+      "file": "info.png"
+    },
+    {
+      "name": "list_music",
+      "file": "list_music.png"
+    },
+    {
+      "name": "loader_circle",
+      "file": "loader_circle.png"
+    },
+    {
+      "name": "lock",
+      "file": "lock.png"
+    },
+    {
+      "name": "log_in",
+      "file": "log_in.png"
+    },
+    {
+      "name": "log_out",
+      "file": "log_out.png"
+    },
+    {
+      "name": "message_circle",
+      "file": "message_circle.png"
+    },
+    {
+      "name": "mic",
+      "file": "mic.png"
+    },
+    {
+      "name": "minus",
+      "file": "minus.png"
+    },
+    {
+      "name": "music",
+      "file": "music.png"
+    },
+    {
+      "name": "pause",
+      "file": "pause.png"
+    },
+    {
+      "name": "play",
+      "file": "play.png"
+    },
+    {
+      "name": "plus",
+      "file": "plus.png"
+    },
+    {
+      "name": "refresh_cw",
+      "file": "refresh_cw.png"
+    },
+    {
+      "name": "search",
+      "file": "search.png"
+    },
+    {
+      "name": "server",
+      "file": "server.png"
+    },
+    {
+      "name": "settings",
+      "file": "settings.png"
+    },
+    {
+      "name": "shield",
+      "file": "shield.png"
+    },
+    {
+      "name": "shield_alert",
+      "file": "shield_alert.png"
+    },
+    {
+      "name": "shield_check",
+      "file": "shield_check.png"
+    },
+    {
+      "name": "skip_back",
+      "file": "skip_back.png"
+    },
+    {
+      "name": "skip_forward",
+      "file": "skip_forward.png"
+    },
+    {
+      "name": "sparkles",
+      "file": "sparkles.png"
+    },
+    {
+      "name": "star",
+      "file": "star.png"
+    },
+    {
+      "name": "stop_circle",
+      "file": "stop_circle.png"
+    },
+    {
+      "name": "terminal",
+      "file": "terminal.png"
+    },
+    {
+      "name": "ticket",
+      "file": "ticket.png"
+    },
+    {
+      "name": "trash2",
+      "file": "trash2.png"
+    },
+    {
+      "name": "trophy",
+      "file": "trophy.png"
+    },
+    {
+      "name": "user",
+      "file": "user.png"
+    },
+    {
+      "name": "user_check",
+      "file": "user_check.png"
+    },
+    {
+      "name": "user_minus",
+      "file": "user_minus.png"
+    },
+    {
+      "name": "user_plus",
+      "file": "user_plus.png"
+    },
+    {
+      "name": "users",
+      "file": "users.png"
+    },
+    {
+      "name": "volume1",
+      "file": "volume1.png"
+    },
+    {
+      "name": "volume2",
+      "file": "volume2.png"
+    },
+    {
+      "name": "volume_x",
+      "file": "volume_x.png"
+    },
+    {
+      "name": "x_circle",
+      "file": "x_circle.png"
+    },
+    {
+      "name": "a_arrow_down",
+      "file": "a_arrow_down.png"
+    },
+    {
+      "name": "a_arrow_up",
+      "file": "a_arrow_up.png"
+    },
+    {
+      "name": "a_large_small",
+      "file": "a_large_small.png"
+    },
+    {
+      "name": "accessibility",
+      "file": "accessibility.png"
+    },
+    {
+      "name": "activity_square",
+      "file": "activity_square.png"
+    },
+    {
+      "name": "ad",
+      "file": "ad.png"
+    },
+    {
+      "name": "air_vent",
+      "file": "air_vent.png"
+    },
+    {
+      "name": "airplay",
+      "file": "airplay.png"
+    },
+    {
+      "name": "alarm_check",
+      "file": "alarm_check.png"
+    },
+    {
+      "name": "alarm_clock",
+      "file": "alarm_clock.png"
+    },
+    {
+      "name": "alarm_clock_check",
+      "file": "alarm_clock_check.png"
+    },
+    {
+      "name": "alarm_clock_minus",
+      "file": "alarm_clock_minus.png"
+    },
+    {
+      "name": "alarm_clock_off",
+      "file": "alarm_clock_off.png"
+    },
+    {
+      "name": "alarm_clock_plus",
+      "file": "alarm_clock_plus.png"
+    },
+    {
+      "name": "alarm_minus",
+      "file": "alarm_minus.png"
+    },
+    {
+      "name": "alarm_plus",
+      "file": "alarm_plus.png"
+    },
+    {
+      "name": "alarm_smoke",
+      "file": "alarm_smoke.png"
+    },
+    {
+      "name": "album",
+      "file": "album.png"
+    },
+    {
+      "name": "alert_octagon",
+      "file": "alert_octagon.png"
+    },
+    {
+      "name": "align_center",
+      "file": "align_center.png"
+    },
+    {
+      "name": "align_center_horizontal",
+      "file": "align_center_horizontal.png"
+    },
+    {
+      "name": "align_center_vertical",
+      "file": "align_center_vertical.png"
+    },
+    {
+      "name": "align_end_horizontal",
+      "file": "align_end_horizontal.png"
+    },
+    {
+      "name": "align_end_vertical",
+      "file": "align_end_vertical.png"
+    },
+    {
+      "name": "align_horizontal_distribute_cent",
+      "file": "align_horizontal_distribute_cent.png"
+    },
+    {
+      "name": "align_horizontal_distribute_end",
+      "file": "align_horizontal_distribute_end.png"
+    },
+    {
+      "name": "align_horizontal_distribute_star",
+      "file": "align_horizontal_distribute_star.png"
+    },
+    {
+      "name": "align_horizontal_justify_center",
+      "file": "align_horizontal_justify_center.png"
+    },
+    {
+      "name": "align_horizontal_justify_end",
+      "file": "align_horizontal_justify_end.png"
+    },
+    {
+      "name": "align_horizontal_justify_start",
+      "file": "align_horizontal_justify_start.png"
+    },
+    {
+      "name": "align_horizontal_space_around",
+      "file": "align_horizontal_space_around.png"
+    },
+    {
+      "name": "align_horizontal_space_between",
+      "file": "align_horizontal_space_between.png"
+    },
+    {
+      "name": "align_justify",
+      "file": "align_justify.png"
+    },
+    {
+      "name": "align_left",
+      "file": "align_left.png"
+    },
+    {
+      "name": "align_right",
+      "file": "align_right.png"
+    },
+    {
+      "name": "align_start_horizontal",
+      "file": "align_start_horizontal.png"
+    },
+    {
+      "name": "align_start_vertical",
+      "file": "align_start_vertical.png"
+    },
+    {
+      "name": "align_vertical_distribute_center",
+      "file": "align_vertical_distribute_center.png"
+    },
+    {
+      "name": "align_vertical_distribute_end",
+      "file": "align_vertical_distribute_end.png"
+    },
+    {
+      "name": "align_vertical_distribute_start",
+      "file": "align_vertical_distribute_start.png"
+    },
+    {
+      "name": "align_vertical_justify_center",
+      "file": "align_vertical_justify_center.png"
+    },
+    {
+      "name": "align_vertical_justify_end",
+      "file": "align_vertical_justify_end.png"
+    },
+    {
+      "name": "align_vertical_justify_start",
+      "file": "align_vertical_justify_start.png"
+    },
+    {
+      "name": "align_vertical_space_around",
+      "file": "align_vertical_space_around.png"
+    },
+    {
+      "name": "align_vertical_space_between",
+      "file": "align_vertical_space_between.png"
+    },
+    {
+      "name": "ambulance",
+      "file": "ambulance.png"
+    },
+    {
+      "name": "ampersand",
+      "file": "ampersand.png"
+    },
+    {
+      "name": "ampersands",
+      "file": "ampersands.png"
+    },
+    {
+      "name": "amphora",
+      "file": "amphora.png"
+    },
+    {
+      "name": "anchor",
+      "file": "anchor.png"
+    },
+    {
+      "name": "angle",
+      "file": "angle.png"
+    },
+    {
+      "name": "angry",
+      "file": "angry.png"
+    },
+    {
+      "name": "annoyed",
+      "file": "annoyed.png"
+    },
+    {
+      "name": "antenna",
+      "file": "antenna.png"
+    },
+    {
+      "name": "anvil",
+      "file": "anvil.png"
+    },
+    {
+      "name": "aperture",
+      "file": "aperture.png"
+    },
+    {
+      "name": "app_window",
+      "file": "app_window.png"
+    },
+    {
+      "name": "app_window_mac",
+      "file": "app_window_mac.png"
+    },
+    {
+      "name": "app_window_mac_minus",
+      "file": "app_window_mac_minus.png"
+    },
+    {
+      "name": "app_window_mac_plus",
+      "file": "app_window_mac_plus.png"
+    },
+    {
+      "name": "app_window_mac_x",
+      "file": "app_window_mac_x.png"
+    },
+    {
+      "name": "app_window_minus",
+      "file": "app_window_minus.png"
+    },
+    {
+      "name": "app_window_plus",
+      "file": "app_window_plus.png"
+    },
+    {
+      "name": "app_window_x",
+      "file": "app_window_x.png"
+    },
+    {
+      "name": "apple",
+      "file": "apple.png"
+    },
+    {
+      "name": "archive",
+      "file": "archive.png"
+    },
+    {
+      "name": "archive_arrow_down",
+      "file": "archive_arrow_down.png"
+    },
+    {
+      "name": "archive_arrow_up",
+      "file": "archive_arrow_up.png"
+    },
+    {
+      "name": "archive_restore",
+      "file": "archive_restore.png"
+    },
+    {
+      "name": "archive_x",
+      "file": "archive_x.png"
+    },
+    {
+      "name": "area_chart",
+      "file": "area_chart.png"
+    },
+    {
+      "name": "armchair",
+      "file": "armchair.png"
+    },
+    {
+      "name": "armenian_dram",
+      "file": "armenian_dram.png"
+    },
+    {
+      "name": "arrow_big_down",
+      "file": "arrow_big_down.png"
+    },
+    {
+      "name": "arrow_big_down_dash",
+      "file": "arrow_big_down_dash.png"
+    },
+    {
+      "name": "arrow_big_left",
+      "file": "arrow_big_left.png"
+    },
+    {
+      "name": "arrow_big_left_dash",
+      "file": "arrow_big_left_dash.png"
+    },
+    {
+      "name": "arrow_big_right",
+      "file": "arrow_big_right.png"
+    },
+    {
+      "name": "arrow_big_right_dash",
+      "file": "arrow_big_right_dash.png"
+    },
+    {
+      "name": "arrow_big_up",
+      "file": "arrow_big_up.png"
+    },
+    {
+      "name": "arrow_big_up_dash",
+      "file": "arrow_big_up_dash.png"
+    },
+    {
+      "name": "arrow_down",
+      "file": "arrow_down.png"
+    },
+    {
+      "name": "arrow_down_az",
+      "file": "arrow_down_az.png"
+    },
+    {
+      "name": "arrow_down_az_2",
+      "file": "arrow_down_az_2.png"
+    },
+    {
+      "name": "arrow_down_circle",
+      "file": "arrow_down_circle.png"
+    },
+    {
+      "name": "arrow_down_from_line",
+      "file": "arrow_down_from_line.png"
+    },
+    {
+      "name": "arrow_down_left",
+      "file": "arrow_down_left.png"
+    },
+    {
+      "name": "arrow_down_left_from_circle",
+      "file": "arrow_down_left_from_circle.png"
+    },
+    {
+      "name": "arrow_down_left_from_square",
+      "file": "arrow_down_left_from_square.png"
+    },
+    {
+      "name": "arrow_down_left_square",
+      "file": "arrow_down_left_square.png"
+    },
+    {
+      "name": "arrow_down_narrow_wide",
+      "file": "arrow_down_narrow_wide.png"
+    },
+    {
+      "name": "arrow_down_right",
+      "file": "arrow_down_right.png"
+    },
+    {
+      "name": "arrow_down_right_from_circle",
+      "file": "arrow_down_right_from_circle.png"
+    },
+    {
+      "name": "arrow_down_right_from_square",
+      "file": "arrow_down_right_from_square.png"
+    },
+    {
+      "name": "arrow_down_right_square",
+      "file": "arrow_down_right_square.png"
+    },
+    {
+      "name": "arrow_down_square",
+      "file": "arrow_down_square.png"
+    },
+    {
+      "name": "arrow_down_to_dot",
+      "file": "arrow_down_to_dot.png"
+    },
+    {
+      "name": "arrow_down_to_line",
+      "file": "arrow_down_to_line.png"
+    },
+    {
+      "name": "arrow_down_up",
+      "file": "arrow_down_up.png"
+    },
+    {
+      "name": "arrow_down_wide_narrow",
+      "file": "arrow_down_wide_narrow.png"
+    },
+    {
+      "name": "arrow_down_za",
+      "file": "arrow_down_za.png"
+    },
+    {
+      "name": "arrow_down_za_2",
+      "file": "arrow_down_za_2.png"
+    },
+    {
+      "name": "arrow_down01",
+      "file": "arrow_down01.png"
+    },
+    {
+      "name": "arrow_down10",
+      "file": "arrow_down10.png"
+    },
+    {
+      "name": "arrow_left_circle",
+      "file": "arrow_left_circle.png"
+    },
+    {
+      "name": "arrow_left_from_line",
+      "file": "arrow_left_from_line.png"
+    },
+    {
+      "name": "arrow_left_right",
+      "file": "arrow_left_right.png"
+    },
+    {
+      "name": "arrow_left_square",
+      "file": "arrow_left_square.png"
+    },
+    {
+      "name": "arrow_left_to_line",
+      "file": "arrow_left_to_line.png"
+    },
+    {
+      "name": "arrow_right_circle",
+      "file": "arrow_right_circle.png"
+    },
+    {
+      "name": "arrow_right_from_line",
+      "file": "arrow_right_from_line.png"
+    },
+    {
+      "name": "arrow_right_left",
+      "file": "arrow_right_left.png"
+    },
+    {
+      "name": "arrow_right_square",
+      "file": "arrow_right_square.png"
+    },
+    {
+      "name": "arrow_right_to_line",
+      "file": "arrow_right_to_line.png"
+    },
+    {
+      "name": "arrow_up",
+      "file": "arrow_up.png"
+    },
+    {
+      "name": "arrow_up_az",
+      "file": "arrow_up_az.png"
+    },
+    {
+      "name": "arrow_up_az_2",
+      "file": "arrow_up_az_2.png"
+    },
+    {
+      "name": "arrow_up_circle",
+      "file": "arrow_up_circle.png"
+    },
+    {
+      "name": "arrow_up_down",
+      "file": "arrow_up_down.png"
+    },
+    {
+      "name": "arrow_up_from_dot",
+      "file": "arrow_up_from_dot.png"
+    },
+    {
+      "name": "arrow_up_from_line",
+      "file": "arrow_up_from_line.png"
+    },
+    {
+      "name": "arrow_up_left",
+      "file": "arrow_up_left.png"
+    },
+    {
+      "name": "arrow_up_left_from_circle",
+      "file": "arrow_up_left_from_circle.png"
+    },
+    {
+      "name": "arrow_up_left_from_square",
+      "file": "arrow_up_left_from_square.png"
+    },
+    {
+      "name": "arrow_up_left_square",
+      "file": "arrow_up_left_square.png"
+    },
+    {
+      "name": "arrow_up_narrow_wide",
+      "file": "arrow_up_narrow_wide.png"
+    },
+    {
+      "name": "arrow_up_right",
+      "file": "arrow_up_right.png"
+    },
+    {
+      "name": "arrow_up_right_from_circle",
+      "file": "arrow_up_right_from_circle.png"
+    },
+    {
+      "name": "arrow_up_right_from_square",
+      "file": "arrow_up_right_from_square.png"
+    },
+    {
+      "name": "arrow_up_right_square",
+      "file": "arrow_up_right_square.png"
+    },
+    {
+      "name": "arrow_up_square",
+      "file": "arrow_up_square.png"
+    },
+    {
+      "name": "arrow_up_to_line",
+      "file": "arrow_up_to_line.png"
+    },
+    {
+      "name": "arrow_up_wide_narrow",
+      "file": "arrow_up_wide_narrow.png"
+    },
+    {
+      "name": "arrow_up_za",
+      "file": "arrow_up_za.png"
+    },
+    {
+      "name": "arrow_up_za_2",
+      "file": "arrow_up_za_2.png"
+    },
+    {
+      "name": "arrow_up01",
+      "file": "arrow_up01.png"
+    },
+    {
+      "name": "arrow_up10",
+      "file": "arrow_up10.png"
+    },
+    {
+      "name": "arrows_from_axis_dashed_horizont",
+      "file": "arrows_from_axis_dashed_horizont.png"
+    },
+    {
+      "name": "arrows_from_axis_dashed_vertical",
+      "file": "arrows_from_axis_dashed_vertical.png"
+    },
+    {
+      "name": "arrows_from_axis_horizontal",
+      "file": "arrows_from_axis_horizontal.png"
+    },
+    {
+      "name": "arrows_from_axis_vertical",
+      "file": "arrows_from_axis_vertical.png"
+    },
+    {
+      "name": "arrows_to_axis_dashed_horizontal",
+      "file": "arrows_to_axis_dashed_horizontal.png"
+    },
+    {
+      "name": "arrows_to_axis_dashed_vertical",
+      "file": "arrows_to_axis_dashed_vertical.png"
+    },
+    {
+      "name": "arrows_to_axis_horizontal",
+      "file": "arrows_to_axis_horizontal.png"
+    },
+    {
+      "name": "arrows_to_axis_vertical",
+      "file": "arrows_to_axis_vertical.png"
+    },
+    {
+      "name": "arrows_up_from_line",
+      "file": "arrows_up_from_line.png"
+    },
+    {
+      "name": "asterisk",
+      "file": "asterisk.png"
+    },
+    {
+      "name": "asterisk_square",
+      "file": "asterisk_square.png"
+    },
+    {
+      "name": "asterism",
+      "file": "asterism.png"
+    },
+    {
+      "name": "astroid",
+      "file": "astroid.png"
+    },
+    {
+      "name": "at_sign",
+      "file": "at_sign.png"
+    },
+    {
+      "name": "atom",
+      "file": "atom.png"
+    },
+    {
+      "name": "audio_lines_off",
+      "file": "audio_lines_off.png"
+    },
+    {
+      "name": "audio_lines_x",
+      "file": "audio_lines_x.png"
+    },
+    {
+      "name": "audio_waveform",
+      "file": "audio_waveform.png"
+    },
+    {
+      "name": "avocado",
+      "file": "avocado.png"
+    },
+    {
+      "name": "award",
+      "file": "award.png"
+    },
+    {
+      "name": "axe",
+      "file": "axe.png"
+    },
+    {
+      "name": "axis3_d",
+      "file": "axis3_d.png"
+    },
+    {
+      "name": "axis3d",
+      "file": "axis3d.png"
+    },
+    {
+      "name": "azerbaijani_manat",
+      "file": "azerbaijani_manat.png"
+    },
+    {
+      "name": "baby",
+      "file": "baby.png"
+    },
+    {
+      "name": "backpack",
+      "file": "backpack.png"
+    },
+    {
+      "name": "bacon",
+      "file": "bacon.png"
+    },
+    {
+      "name": "badge",
+      "file": "badge.png"
+    },
+    {
+      "name": "badge_alert",
+      "file": "badge_alert.png"
+    },
+    {
+      "name": "badge_cent",
+      "file": "badge_cent.png"
+    },
+    {
+      "name": "badge_dollar_sign",
+      "file": "badge_dollar_sign.png"
+    },
+    {
+      "name": "badge_euro",
+      "file": "badge_euro.png"
+    },
+    {
+      "name": "badge_exclamation_point",
+      "file": "badge_exclamation_point.png"
+    },
+    {
+      "name": "badge_help",
+      "file": "badge_help.png"
+    },
+    {
+      "name": "badge_indian_rupee",
+      "file": "badge_indian_rupee.png"
+    },
+    {
+      "name": "badge_info",
+      "file": "badge_info.png"
+    },
+    {
+      "name": "badge_japanese_yen",
+      "file": "badge_japanese_yen.png"
+    },
+    {
+      "name": "badge_minus",
+      "file": "badge_minus.png"
+    },
+    {
+      "name": "badge_percent",
+      "file": "badge_percent.png"
+    },
+    {
+      "name": "badge_plus",
+      "file": "badge_plus.png"
+    },
+    {
+      "name": "badge_pound_sterling",
+      "file": "badge_pound_sterling.png"
+    },
+    {
+      "name": "badge_question_mark",
+      "file": "badge_question_mark.png"
+    },
+    {
+      "name": "badge_russian_ruble",
+      "file": "badge_russian_ruble.png"
+    },
+    {
+      "name": "badge_swiss_franc",
+      "file": "badge_swiss_franc.png"
+    },
+    {
+      "name": "badge_turkish_lira",
+      "file": "badge_turkish_lira.png"
+    },
+    {
+      "name": "badge_x",
+      "file": "badge_x.png"
+    },
+    {
+      "name": "baggage_claim",
+      "file": "baggage_claim.png"
+    },
+    {
+      "name": "balcony",
+      "file": "balcony.png"
+    },
+    {
+      "name": "ball_wave",
+      "file": "ball_wave.png"
+    },
+    {
+      "name": "balloon",
+      "file": "balloon.png"
+    },
+    {
+      "name": "banana",
+      "file": "banana.png"
+    },
+    {
+      "name": "bandage",
+      "file": "bandage.png"
+    },
+    {
+      "name": "bangladeshi_taka",
+      "file": "bangladeshi_taka.png"
+    },
+    {
+      "name": "banknote",
+      "file": "banknote.png"
+    },
+    {
+      "name": "banknote_arrow_down",
+      "file": "banknote_arrow_down.png"
+    },
+    {
+      "name": "banknote_arrow_up",
+      "file": "banknote_arrow_up.png"
+    },
+    {
+      "name": "banknote_check",
+      "file": "banknote_check.png"
+    },
+    {
+      "name": "banknote_x",
+      "file": "banknote_x.png"
+    },
+    {
+      "name": "bar_chart",
+      "file": "bar_chart.png"
+    },
+    {
+      "name": "bar_chart_big",
+      "file": "bar_chart_big.png"
+    },
+    {
+      "name": "bar_chart_horizontal",
+      "file": "bar_chart_horizontal.png"
+    },
+    {
+      "name": "bar_chart_horizontal_big",
+      "file": "bar_chart_horizontal_big.png"
+    },
+    {
+      "name": "bar_chart2",
+      "file": "bar_chart2.png"
+    },
+    {
+      "name": "bar_chart3",
+      "file": "bar_chart3.png"
+    },
+    {
+      "name": "bar_chart4",
+      "file": "bar_chart4.png"
+    },
+    {
+      "name": "barcode",
+      "file": "barcode.png"
+    },
+    {
+      "name": "barrel",
+      "file": "barrel.png"
+    },
+    {
+      "name": "baseball",
+      "file": "baseball.png"
+    },
+    {
+      "name": "baseline",
+      "file": "baseline.png"
+    },
+    {
+      "name": "basketball",
+      "file": "basketball.png"
+    },
+    {
+      "name": "bath",
+      "file": "bath.png"
+    },
+    {
+      "name": "battery",
+      "file": "battery.png"
+    },
+    {
+      "name": "battery_charging",
+      "file": "battery_charging.png"
+    },
+    {
+      "name": "battery_exclamation_point",
+      "file": "battery_exclamation_point.png"
+    },
+    {
+      "name": "battery_full",
+      "file": "battery_full.png"
+    },
+    {
+      "name": "battery_low",
+      "file": "battery_low.png"
+    },
+    {
+      "name": "battery_medium",
+      "file": "battery_medium.png"
+    },
+    {
+      "name": "battery_plus",
+      "file": "battery_plus.png"
+    },
+    {
+      "name": "battery_warning",
+      "file": "battery_warning.png"
+    },
+    {
+      "name": "beach_ball",
+      "file": "beach_ball.png"
+    },
+    {
+      "name": "beaker",
+      "file": "beaker.png"
+    },
+    {
+      "name": "bean",
+      "file": "bean.png"
+    },
+    {
+      "name": "bean_off",
+      "file": "bean_off.png"
+    },
+    {
+      "name": "bed",
+      "file": "bed.png"
+    },
+    {
+      "name": "bed_double",
+      "file": "bed_double.png"
+    },
+    {
+      "name": "bed_single",
+      "file": "bed_single.png"
+    },
+    {
+      "name": "beef",
+      "file": "beef.png"
+    },
+    {
+      "name": "beef_off",
+      "file": "beef_off.png"
+    },
+    {
+      "name": "beer",
+      "file": "beer.png"
+    },
+    {
+      "name": "beer_off",
+      "file": "beer_off.png"
+    },
+    {
+      "name": "belarusian_ruble",
+      "file": "belarusian_ruble.png"
+    },
+    {
+      "name": "bell_check",
+      "file": "bell_check.png"
+    },
+    {
+      "name": "bell_dot",
+      "file": "bell_dot.png"
+    },
+    {
+      "name": "bell_electric",
+      "file": "bell_electric.png"
+    },
+    {
+      "name": "bell_minus",
+      "file": "bell_minus.png"
+    },
+    {
+      "name": "bell_off",
+      "file": "bell_off.png"
+    },
+    {
+      "name": "bell_plus",
+      "file": "bell_plus.png"
+    },
+    {
+      "name": "bell_ring",
+      "file": "bell_ring.png"
+    },
+    {
+      "name": "between_horizonal_end",
+      "file": "between_horizonal_end.png"
+    },
+    {
+      "name": "between_horizonal_start",
+      "file": "between_horizonal_start.png"
+    },
+    {
+      "name": "between_horizontal_end",
+      "file": "between_horizontal_end.png"
+    },
+    {
+      "name": "between_horizontal_start",
+      "file": "between_horizontal_start.png"
+    },
+    {
+      "name": "between_vertical_end",
+      "file": "between_vertical_end.png"
+    },
+    {
+      "name": "between_vertical_start",
+      "file": "between_vertical_start.png"
+    },
+    {
+      "name": "biceps_flexed",
+      "file": "biceps_flexed.png"
+    },
+    {
+      "name": "big_wave",
+      "file": "big_wave.png"
+    },
+    {
+      "name": "bike",
+      "file": "bike.png"
+    },
+    {
+      "name": "binary",
+      "file": "binary.png"
+    },
+    {
+      "name": "binoculars",
+      "file": "binoculars.png"
+    },
+    {
+      "name": "biohazard",
+      "file": "biohazard.png"
+    },
+    {
+      "name": "bird",
+      "file": "bird.png"
+    },
+    {
+      "name": "birdhouse",
+      "file": "birdhouse.png"
+    },
+    {
+      "name": "bitcoin",
+      "file": "bitcoin.png"
+    },
+    {
+      "name": "blend",
+      "file": "blend.png"
+    },
+    {
+      "name": "blender",
+      "file": "blender.png"
+    },
+    {
+      "name": "blinds",
+      "file": "blinds.png"
+    },
+    {
+      "name": "blocks",
+      "file": "blocks.png"
+    },
+    {
+      "name": "bluetooth",
+      "file": "bluetooth.png"
+    },
+    {
+      "name": "bluetooth_connected",
+      "file": "bluetooth_connected.png"
+    },
+    {
+      "name": "bluetooth_off",
+      "file": "bluetooth_off.png"
+    },
+    {
+      "name": "bluetooth_searching",
+      "file": "bluetooth_searching.png"
+    },
+    {
+      "name": "bold",
+      "file": "bold.png"
+    },
+    {
+      "name": "bolt",
+      "file": "bolt.png"
+    },
+    {
+      "name": "bomb",
+      "file": "bomb.png"
+    },
+    {
+      "name": "bone",
+      "file": "bone.png"
+    },
+    {
+      "name": "bone_fracture",
+      "file": "bone_fracture.png"
+    },
+    {
+      "name": "book",
+      "file": "book.png"
+    },
+    {
+      "name": "book_a",
+      "file": "book_a.png"
+    },
+    {
+      "name": "book_alert",
+      "file": "book_alert.png"
+    },
+    {
+      "name": "book_audio",
+      "file": "book_audio.png"
+    },
+    {
+      "name": "book_bookmark",
+      "file": "book_bookmark.png"
+    },
+    {
+      "name": "book_check",
+      "file": "book_check.png"
+    },
+    {
+      "name": "book_copy",
+      "file": "book_copy.png"
+    },
+    {
+      "name": "book_dashed",
+      "file": "book_dashed.png"
+    },
+    {
+      "name": "book_down",
+      "file": "book_down.png"
+    },
+    {
+      "name": "book_exclamation_point",
+      "file": "book_exclamation_point.png"
+    },
+    {
+      "name": "book_headphones",
+      "file": "book_headphones.png"
+    },
+    {
+      "name": "book_heart",
+      "file": "book_heart.png"
+    },
+    {
+      "name": "book_image",
+      "file": "book_image.png"
+    },
+    {
+      "name": "book_key",
+      "file": "book_key.png"
+    },
+    {
+      "name": "book_lock",
+      "file": "book_lock.png"
+    },
+    {
+      "name": "book_marked",
+      "file": "book_marked.png"
+    },
+    {
+      "name": "book_minus",
+      "file": "book_minus.png"
+    },
+    {
+      "name": "book_open",
+      "file": "book_open.png"
+    },
+    {
+      "name": "book_open_check",
+      "file": "book_open_check.png"
+    },
+    {
+      "name": "book_open_text",
+      "file": "book_open_text.png"
+    },
+    {
+      "name": "book_plus",
+      "file": "book_plus.png"
+    },
+    {
+      "name": "book_search",
+      "file": "book_search.png"
+    },
+    {
+      "name": "book_template",
+      "file": "book_template.png"
+    },
+    {
+      "name": "book_text",
+      "file": "book_text.png"
+    },
+    {
+      "name": "book_type",
+      "file": "book_type.png"
+    },
+    {
+      "name": "book_up",
+      "file": "book_up.png"
+    },
+    {
+      "name": "book_up2",
+      "file": "book_up2.png"
+    },
+    {
+      "name": "book_user",
+      "file": "book_user.png"
+    },
+    {
+      "name": "book_x",
+      "file": "book_x.png"
+    },
+    {
+      "name": "bookmark",
+      "file": "bookmark.png"
+    },
+    {
+      "name": "bookmark_check",
+      "file": "bookmark_check.png"
+    },
+    {
+      "name": "bookmark_minus",
+      "file": "bookmark_minus.png"
+    },
+    {
+      "name": "bookmark_off",
+      "file": "bookmark_off.png"
+    },
+    {
+      "name": "bookmark_plus",
+      "file": "bookmark_plus.png"
+    },
+    {
+      "name": "bookmark_x",
+      "file": "bookmark_x.png"
+    },
+    {
+      "name": "boom_box",
+      "file": "boom_box.png"
+    },
+    {
+      "name": "bot",
+      "file": "bot.png"
+    },
+    {
+      "name": "bot_check",
+      "file": "bot_check.png"
+    },
+    {
+      "name": "bot_message_square",
+      "file": "bot_message_square.png"
+    },
+    {
+      "name": "bot_minus",
+      "file": "bot_minus.png"
+    },
+    {
+      "name": "bot_off",
+      "file": "bot_off.png"
+    },
+    {
+      "name": "bot_plus",
+      "file": "bot_plus.png"
+    },
+    {
+      "name": "bot_x",
+      "file": "bot_x.png"
+    },
+    {
+      "name": "bottle_wine",
+      "file": "bottle_wine.png"
+    },
+    {
+      "name": "bow_arrow",
+      "file": "bow_arrow.png"
+    },
+    {
+      "name": "bowl_chopsticks",
+      "file": "bowl_chopsticks.png"
+    },
+    {
+      "name": "bowling",
+      "file": "bowling.png"
+    },
+    {
+      "name": "box",
+      "file": "box.png"
+    },
+    {
+      "name": "box_dashed",
+      "file": "box_dashed.png"
+    },
+    {
+      "name": "box_select",
+      "file": "box_select.png"
+    },
+    {
+      "name": "boxes",
+      "file": "boxes.png"
+    },
+    {
+      "name": "boxes_linked",
+      "file": "boxes_linked.png"
+    },
+    {
+      "name": "boxing_glove",
+      "file": "boxing_glove.png"
+    },
+    {
+      "name": "braces",
+      "file": "braces.png"
+    },
+    {
+      "name": "braces_sigma",
+      "file": "braces_sigma.png"
+    },
+    {
+      "name": "brackets",
+      "file": "brackets.png"
+    },
+    {
+      "name": "brain",
+      "file": "brain.png"
+    },
+    {
+      "name": "brain_circuit",
+      "file": "brain_circuit.png"
+    },
+    {
+      "name": "brain_cog",
+      "file": "brain_cog.png"
+    },
+    {
+      "name": "brain_off",
+      "file": "brain_off.png"
+    },
+    {
+      "name": "brick_wall",
+      "file": "brick_wall.png"
+    },
+    {
+      "name": "brick_wall_fire",
+      "file": "brick_wall_fire.png"
+    },
+    {
+      "name": "brick_wall_shield",
+      "file": "brick_wall_shield.png"
+    },
+    {
+      "name": "bridge",
+      "file": "bridge.png"
+    },
+    {
+      "name": "briefcase",
+      "file": "briefcase.png"
+    },
+    {
+      "name": "briefcase_business",
+      "file": "briefcase_business.png"
+    },
+    {
+      "name": "briefcase_conveyor_belt",
+      "file": "briefcase_conveyor_belt.png"
+    },
+    {
+      "name": "briefcase_medical",
+      "file": "briefcase_medical.png"
+    },
+    {
+      "name": "briefcase_plus",
+      "file": "briefcase_plus.png"
+    },
+    {
+      "name": "bring_to_front",
+      "file": "bring_to_front.png"
+    },
+    {
+      "name": "broccoli",
+      "file": "broccoli.png"
+    },
+    {
+      "name": "broom",
+      "file": "broom.png"
+    },
+    {
+      "name": "broom_sparkles",
+      "file": "broom_sparkles.png"
+    },
+    {
+      "name": "brush",
+      "file": "brush.png"
+    },
+    {
+      "name": "brush_cleaning",
+      "file": "brush_cleaning.png"
+    },
+    {
+      "name": "bubbles",
+      "file": "bubbles.png"
+    },
+    {
+      "name": "bug",
+      "file": "bug.png"
+    },
+    {
+      "name": "bug_off",
+      "file": "bug_off.png"
+    },
+    {
+      "name": "bug_play",
+      "file": "bug_play.png"
+    },
+    {
+      "name": "bug_stop",
+      "file": "bug_stop.png"
+    },
+    {
+      "name": "bug_x",
+      "file": "bug_x.png"
+    },
+    {
+      "name": "building",
+      "file": "building.png"
+    },
+    {
+      "name": "building_complex",
+      "file": "building_complex.png"
+    },
+    {
+      "name": "building_complex_plus",
+      "file": "building_complex_plus.png"
+    },
+    {
+      "name": "building2",
+      "file": "building2.png"
+    },
+    {
+      "name": "bus",
+      "file": "bus.png"
+    },
+    {
+      "name": "bus_front",
+      "file": "bus_front.png"
+    },
+    {
+      "name": "cable",
+      "file": "cable.png"
+    },
+    {
+      "name": "cable_car",
+      "file": "cable_car.png"
+    },
+    {
+      "name": "cake",
+      "file": "cake.png"
+    },
+    {
+      "name": "cake_slice",
+      "file": "cake_slice.png"
+    },
+    {
+      "name": "calculator",
+      "file": "calculator.png"
+    },
+    {
+      "name": "calendar",
+      "file": "calendar.png"
+    },
+    {
+      "name": "calendar_arrow_down",
+      "file": "calendar_arrow_down.png"
+    },
+    {
+      "name": "calendar_arrow_left",
+      "file": "calendar_arrow_left.png"
+    },
+    {
+      "name": "calendar_arrow_right",
+      "file": "calendar_arrow_right.png"
+    },
+    {
+      "name": "calendar_arrow_up",
+      "file": "calendar_arrow_up.png"
+    },
+    {
+      "name": "calendar_check",
+      "file": "calendar_check.png"
+    },
+    {
+      "name": "calendar_check2",
+      "file": "calendar_check2.png"
+    },
+    {
+      "name": "calendar_chevrons_left",
+      "file": "calendar_chevrons_left.png"
+    },
+    {
+      "name": "calendar_chevrons_right",
+      "file": "calendar_chevrons_right.png"
+    },
+    {
+      "name": "calendar_clock",
+      "file": "calendar_clock.png"
+    },
+    {
+      "name": "calendar_cog",
+      "file": "calendar_cog.png"
+    },
+    {
+      "name": "calendar_days",
+      "file": "calendar_days.png"
+    },
+    {
+      "name": "calendar_fold",
+      "file": "calendar_fold.png"
+    },
+    {
+      "name": "calendar_heart",
+      "file": "calendar_heart.png"
+    },
+    {
+      "name": "calendar_minus",
+      "file": "calendar_minus.png"
+    },
+    {
+      "name": "calendar_minus2",
+      "file": "calendar_minus2.png"
+    },
+    {
+      "name": "calendar_off",
+      "file": "calendar_off.png"
+    },
+    {
+      "name": "calendar_plus",
+      "file": "calendar_plus.png"
+    },
+    {
+      "name": "calendar_plus2",
+      "file": "calendar_plus2.png"
+    },
+    {
+      "name": "calendar_range",
+      "file": "calendar_range.png"
+    },
+    {
+      "name": "calendar_rss",
+      "file": "calendar_rss.png"
+    },
+    {
+      "name": "calendar_search",
+      "file": "calendar_search.png"
+    },
+    {
+      "name": "calendar_sync",
+      "file": "calendar_sync.png"
+    },
+    {
+      "name": "calendar_x",
+      "file": "calendar_x.png"
+    },
+    {
+      "name": "calendar_x2",
+      "file": "calendar_x2.png"
+    },
+    {
+      "name": "calendar1",
+      "file": "calendar1.png"
+    },
+    {
+      "name": "calendars",
+      "file": "calendars.png"
+    },
+    {
+      "name": "camcorder",
+      "file": "camcorder.png"
+    },
+    {
+      "name": "camcorder_off",
+      "file": "camcorder_off.png"
+    },
+    {
+      "name": "camera",
+      "file": "camera.png"
+    },
+    {
+      "name": "camera_off",
+      "file": "camera_off.png"
+    },
+    {
+      "name": "can",
+      "file": "can.png"
+    },
+    {
+      "name": "can_soda",
+      "file": "can_soda.png"
+    },
+    {
+      "name": "candlestick_chart",
+      "file": "candlestick_chart.png"
+    },
+    {
+      "name": "candy",
+      "file": "candy.png"
+    },
+    {
+      "name": "candy_cane",
+      "file": "candy_cane.png"
+    },
+    {
+      "name": "candy_off",
+      "file": "candy_off.png"
+    },
+    {
+      "name": "cannabis",
+      "file": "cannabis.png"
+    },
+    {
+      "name": "cannabis_off",
+      "file": "cannabis_off.png"
+    },
+    {
+      "name": "cap",
+      "file": "cap.png"
+    },
+    {
+      "name": "captions",
+      "file": "captions.png"
+    },
+    {
+      "name": "captions_off",
+      "file": "captions_off.png"
+    },
+    {
+      "name": "car",
+      "file": "car.png"
+    },
+    {
+      "name": "car_battery",
+      "file": "car_battery.png"
+    },
+    {
+      "name": "car_front",
+      "file": "car_front.png"
+    },
+    {
+      "name": "car_taxi_front",
+      "file": "car_taxi_front.png"
+    },
+    {
+      "name": "caravan",
+      "file": "caravan.png"
+    },
+    {
+      "name": "card_sim",
+      "file": "card_sim.png"
+    },
+    {
+      "name": "carets_from_axis_dashed_horizont",
+      "file": "carets_from_axis_dashed_horizont.png"
+    },
+    {
+      "name": "carets_from_axis_dashed_vertical",
+      "file": "carets_from_axis_dashed_vertical.png"
+    },
+    {
+      "name": "carets_from_axis_horizontal",
+      "file": "carets_from_axis_horizontal.png"
+    },
+    {
+      "name": "carets_from_axis_vertical",
+      "file": "carets_from_axis_vertical.png"
+    },
+    {
+      "name": "carets_to_axis_dashed_horizontal",
+      "file": "carets_to_axis_dashed_horizontal.png"
+    },
+    {
+      "name": "carets_to_axis_dashed_vertical",
+      "file": "carets_to_axis_dashed_vertical.png"
+    },
+    {
+      "name": "carets_to_axis_horizontal",
+      "file": "carets_to_axis_horizontal.png"
+    },
+    {
+      "name": "carets_to_axis_vertical",
+      "file": "carets_to_axis_vertical.png"
+    },
+    {
+      "name": "carrot",
+      "file": "carrot.png"
+    },
+    {
+      "name": "carton",
+      "file": "carton.png"
+    },
+    {
+      "name": "carton_off",
+      "file": "carton_off.png"
+    },
+    {
+      "name": "case_lower",
+      "file": "case_lower.png"
+    },
+    {
+      "name": "case_sensitive",
+      "file": "case_sensitive.png"
+    },
+    {
+      "name": "case_upper",
+      "file": "case_upper.png"
+    },
+    {
+      "name": "cassette_tape",
+      "file": "cassette_tape.png"
+    },
+    {
+      "name": "cast",
+      "file": "cast.png"
+    },
+    {
+      "name": "castle",
+      "file": "castle.png"
+    },
+    {
+      "name": "cat",
+      "file": "cat.png"
+    },
+    {
+      "name": "cctv",
+      "file": "cctv.png"
+    },
+    {
+      "name": "cctv_off",
+      "file": "cctv_off.png"
+    },
+    {
+      "name": "certificate",
+      "file": "certificate.png"
+    },
+    {
+      "name": "chart_area",
+      "file": "chart_area.png"
+    },
+    {
+      "name": "chart_bar",
+      "file": "chart_bar.png"
+    },
+    {
+      "name": "chart_bar_big",
+      "file": "chart_bar_big.png"
+    },
+    {
+      "name": "chart_bar_decreasing",
+      "file": "chart_bar_decreasing.png"
+    },
+    {
+      "name": "chart_bar_increasing",
+      "file": "chart_bar_increasing.png"
+    },
+    {
+      "name": "chart_bar_stacked",
+      "file": "chart_bar_stacked.png"
+    },
+    {
+      "name": "chart_bell_curve",
+      "file": "chart_bell_curve.png"
+    },
+    {
+      "name": "chart_candlestick",
+      "file": "chart_candlestick.png"
+    },
+    {
+      "name": "chart_column",
+      "file": "chart_column.png"
+    },
+    {
+      "name": "chart_column_big",
+      "file": "chart_column_big.png"
+    },
+    {
+      "name": "chart_column_decreasing",
+      "file": "chart_column_decreasing.png"
+    },
+    {
+      "name": "chart_column_increasing",
+      "file": "chart_column_increasing.png"
+    },
+    {
+      "name": "chart_column_stacked",
+      "file": "chart_column_stacked.png"
+    },
+    {
+      "name": "chart_gantt",
+      "file": "chart_gantt.png"
+    },
+    {
+      "name": "chart_line",
+      "file": "chart_line.png"
+    },
+    {
+      "name": "chart_network",
+      "file": "chart_network.png"
+    },
+    {
+      "name": "chart_no_axes_column",
+      "file": "chart_no_axes_column.png"
+    },
+    {
+      "name": "chart_no_axes_column_decreasing",
+      "file": "chart_no_axes_column_decreasing.png"
+    },
+    {
+      "name": "chart_no_axes_column_increasing",
+      "file": "chart_no_axes_column_increasing.png"
+    },
+    {
+      "name": "chart_no_axes_combined",
+      "file": "chart_no_axes_combined.png"
+    },
+    {
+      "name": "chart_no_axes_gantt",
+      "file": "chart_no_axes_gantt.png"
+    },
+    {
+      "name": "chart_pie",
+      "file": "chart_pie.png"
+    },
+    {
+      "name": "chart_quadrant",
+      "file": "chart_quadrant.png"
+    },
+    {
+      "name": "chart_radar",
+      "file": "chart_radar.png"
+    },
+    {
+      "name": "chart_scatter",
+      "file": "chart_scatter.png"
+    },
+    {
+      "name": "chart_spline",
+      "file": "chart_spline.png"
+    },
+    {
+      "name": "check_check",
+      "file": "check_check.png"
+    },
+    {
+      "name": "check_circle2",
+      "file": "check_circle2.png"
+    },
+    {
+      "name": "check_line",
+      "file": "check_line.png"
+    },
+    {
+      "name": "check_square",
+      "file": "check_square.png"
+    },
+    {
+      "name": "check_square2",
+      "file": "check_square2.png"
+    },
+    {
+      "name": "cheese",
+      "file": "cheese.png"
+    },
+    {
+      "name": "chef_hat",
+      "file": "chef_hat.png"
+    },
+    {
+      "name": "cherry",
+      "file": "cherry.png"
+    },
+    {
+      "name": "chess_bishop",
+      "file": "chess_bishop.png"
+    },
+    {
+      "name": "chess_king",
+      "file": "chess_king.png"
+    },
+    {
+      "name": "chess_knight",
+      "file": "chess_knight.png"
+    },
+    {
+      "name": "chess_pawn",
+      "file": "chess_pawn.png"
+    },
+    {
+      "name": "chess_queen",
+      "file": "chess_queen.png"
+    },
+    {
+      "name": "chess_rook",
+      "file": "chess_rook.png"
+    },
+    {
+      "name": "chevron_down_circle",
+      "file": "chevron_down_circle.png"
+    },
+    {
+      "name": "chevron_down_square",
+      "file": "chevron_down_square.png"
+    },
+    {
+      "name": "chevron_first",
+      "file": "chevron_first.png"
+    },
+    {
+      "name": "chevron_last",
+      "file": "chevron_last.png"
+    },
+    {
+      "name": "chevron_left",
+      "file": "chevron_left.png"
+    },
+    {
+      "name": "chevron_left_circle",
+      "file": "chevron_left_circle.png"
+    },
+    {
+      "name": "chevron_left_square",
+      "file": "chevron_left_square.png"
+    },
+    {
+      "name": "chevron_right",
+      "file": "chevron_right.png"
+    },
+    {
+      "name": "chevron_right_circle",
+      "file": "chevron_right_circle.png"
+    },
+    {
+      "name": "chevron_right_square",
+      "file": "chevron_right_square.png"
+    },
+    {
+      "name": "chevron_up",
+      "file": "chevron_up.png"
+    },
+    {
+      "name": "chevron_up_circle",
+      "file": "chevron_up_circle.png"
+    },
+    {
+      "name": "chevron_up_square",
+      "file": "chevron_up_square.png"
+    },
+    {
+      "name": "chevrons_down",
+      "file": "chevrons_down.png"
+    },
+    {
+      "name": "chevrons_down_up",
+      "file": "chevrons_down_up.png"
+    },
+    {
+      "name": "chevrons_down_up_offset",
+      "file": "chevrons_down_up_offset.png"
+    },
+    {
+      "name": "chevrons_from_axis_dashed_horizo",
+      "file": "chevrons_from_axis_dashed_horizo.png"
+    },
+    {
+      "name": "chevrons_from_axis_dashed_vertic",
+      "file": "chevrons_from_axis_dashed_vertic.png"
+    },
+    {
+      "name": "chevrons_from_axis_horizontal",
+      "file": "chevrons_from_axis_horizontal.png"
+    },
+    {
+      "name": "chevrons_from_axis_vertical",
+      "file": "chevrons_from_axis_vertical.png"
+    },
+    {
+      "name": "chevrons_left",
+      "file": "chevrons_left.png"
+    },
+    {
+      "name": "chevrons_left_right",
+      "file": "chevrons_left_right.png"
+    },
+    {
+      "name": "chevrons_left_right_ellipsis",
+      "file": "chevrons_left_right_ellipsis.png"
+    },
+    {
+      "name": "chevrons_right",
+      "file": "chevrons_right.png"
+    },
+    {
+      "name": "chevrons_right_left",
+      "file": "chevrons_right_left.png"
+    },
+    {
+      "name": "chevrons_right_left_offset",
+      "file": "chevrons_right_left_offset.png"
+    },
+    {
+      "name": "chevrons_to_axis_dashed_horizont",
+      "file": "chevrons_to_axis_dashed_horizont.png"
+    },
+    {
+      "name": "chevrons_to_axis_dashed_vertical",
+      "file": "chevrons_to_axis_dashed_vertical.png"
+    },
+    {
+      "name": "chevrons_to_axis_horizontal",
+      "file": "chevrons_to_axis_horizontal.png"
+    },
+    {
+      "name": "chevrons_to_axis_vertical",
+      "file": "chevrons_to_axis_vertical.png"
+    },
+    {
+      "name": "chevrons_up",
+      "file": "chevrons_up.png"
+    },
+    {
+      "name": "chevrons_up_down",
+      "file": "chevrons_up_down.png"
+    },
+    {
+      "name": "chocolate_bar",
+      "file": "chocolate_bar.png"
+    },
+    {
+      "name": "church",
+      "file": "church.png"
+    },
+    {
+      "name": "cigarette",
+      "file": "cigarette.png"
+    },
+    {
+      "name": "cigarette_off",
+      "file": "cigarette_off.png"
+    },
+    {
+      "name": "cinema",
+      "file": "cinema.png"
+    },
+    {
+      "name": "circle",
+      "file": "circle.png"
+    },
+    {
+      "name": "circle_alert",
+      "file": "circle_alert.png"
+    },
+    {
+      "name": "circle_arrow_down",
+      "file": "circle_arrow_down.png"
+    },
+    {
+      "name": "circle_arrow_down_left_exit",
+      "file": "circle_arrow_down_left_exit.png"
+    },
+    {
+      "name": "circle_arrow_down_right_exit",
+      "file": "circle_arrow_down_right_exit.png"
+    },
+    {
+      "name": "circle_arrow_left",
+      "file": "circle_arrow_left.png"
+    },
+    {
+      "name": "circle_arrow_out_down_left",
+      "file": "circle_arrow_out_down_left.png"
+    },
+    {
+      "name": "circle_arrow_out_down_right",
+      "file": "circle_arrow_out_down_right.png"
+    },
+    {
+      "name": "circle_arrow_out_up_left",
+      "file": "circle_arrow_out_up_left.png"
+    },
+    {
+      "name": "circle_arrow_out_up_right",
+      "file": "circle_arrow_out_up_right.png"
+    },
+    {
+      "name": "circle_arrow_right",
+      "file": "circle_arrow_right.png"
+    },
+    {
+      "name": "circle_arrow_up",
+      "file": "circle_arrow_up.png"
+    },
+    {
+      "name": "circle_arrow_up_left_exit",
+      "file": "circle_arrow_up_left_exit.png"
+    },
+    {
+      "name": "circle_arrow_up_right_exit",
+      "file": "circle_arrow_up_right_exit.png"
+    },
+    {
+      "name": "circle_bounce",
+      "file": "circle_bounce.png"
+    },
+    {
+      "name": "circle_check",
+      "file": "circle_check.png"
+    },
+    {
+      "name": "circle_check_big",
+      "file": "circle_check_big.png"
+    },
+    {
+      "name": "circle_chevron_down",
+      "file": "circle_chevron_down.png"
+    },
+    {
+      "name": "circle_chevron_left",
+      "file": "circle_chevron_left.png"
+    },
+    {
+      "name": "circle_chevron_right",
+      "file": "circle_chevron_right.png"
+    },
+    {
+      "name": "circle_chevron_up",
+      "file": "circle_chevron_up.png"
+    },
+    {
+      "name": "circle_chevrons_down",
+      "file": "circle_chevrons_down.png"
+    },
+    {
+      "name": "circle_chevrons_left",
+      "file": "circle_chevrons_left.png"
+    },
+    {
+      "name": "circle_chevrons_right",
+      "file": "circle_chevrons_right.png"
+    },
+    {
+      "name": "circle_chevrons_up",
+      "file": "circle_chevrons_up.png"
+    },
+    {
+      "name": "circle_dashed",
+      "file": "circle_dashed.png"
+    },
+    {
+      "name": "circle_dashed_check",
+      "file": "circle_dashed_check.png"
+    },
+    {
+      "name": "circle_divide",
+      "file": "circle_divide.png"
+    },
+    {
+      "name": "circle_dollar_sign",
+      "file": "circle_dollar_sign.png"
+    },
+    {
+      "name": "circle_dot",
+      "file": "circle_dot.png"
+    },
+    {
+      "name": "circle_dot_dashed",
+      "file": "circle_dot_dashed.png"
+    },
+    {
+      "name": "circle_ellipsis",
+      "file": "circle_ellipsis.png"
+    },
+    {
+      "name": "circle_equal",
+      "file": "circle_equal.png"
+    },
+    {
+      "name": "circle_euro",
+      "file": "circle_euro.png"
+    },
+    {
+      "name": "circle_exclamation_point",
+      "file": "circle_exclamation_point.png"
+    },
+    {
+      "name": "circle_fading_arrow_up",
+      "file": "circle_fading_arrow_up.png"
+    },
+    {
+      "name": "circle_fading_check",
+      "file": "circle_fading_check.png"
+    },
+    {
+      "name": "circle_fading_play",
+      "file": "circle_fading_play.png"
+    },
+    {
+      "name": "circle_fading_plus",
+      "file": "circle_fading_plus.png"
+    },
+    {
+      "name": "circle_gauge",
+      "file": "circle_gauge.png"
+    },
+    {
+      "name": "circle_letter_a",
+      "file": "circle_letter_a.png"
+    },
+    {
+      "name": "circle_letter_b",
+      "file": "circle_letter_b.png"
+    },
+    {
+      "name": "circle_letter_c",
+      "file": "circle_letter_c.png"
+    },
+    {
+      "name": "circle_letter_d",
+      "file": "circle_letter_d.png"
+    },
+    {
+      "name": "circle_letter_e",
+      "file": "circle_letter_e.png"
+    },
+    {
+      "name": "circle_letter_f",
+      "file": "circle_letter_f.png"
+    },
+    {
+      "name": "circle_letter_g",
+      "file": "circle_letter_g.png"
+    },
+    {
+      "name": "circle_letter_h",
+      "file": "circle_letter_h.png"
+    },
+    {
+      "name": "circle_letter_i",
+      "file": "circle_letter_i.png"
+    },
+    {
+      "name": "circle_letter_j",
+      "file": "circle_letter_j.png"
+    },
+    {
+      "name": "circle_letter_k",
+      "file": "circle_letter_k.png"
+    },
+    {
+      "name": "circle_letter_l",
+      "file": "circle_letter_l.png"
+    },
+    {
+      "name": "circle_letter_m",
+      "file": "circle_letter_m.png"
+    },
+    {
+      "name": "circle_letter_n",
+      "file": "circle_letter_n.png"
+    },
+    {
+      "name": "circle_letter_o",
+      "file": "circle_letter_o.png"
+    },
+    {
+      "name": "circle_letter_p",
+      "file": "circle_letter_p.png"
+    },
+    {
+      "name": "circle_letter_p_off",
+      "file": "circle_letter_p_off.png"
+    },
+    {
+      "name": "circle_letter_q",
+      "file": "circle_letter_q.png"
+    },
+    {
+      "name": "circle_letter_r",
+      "file": "circle_letter_r.png"
+    },
+    {
+      "name": "circle_letter_s",
+      "file": "circle_letter_s.png"
+    },
+    {
+      "name": "circle_letter_t",
+      "file": "circle_letter_t.png"
+    },
+    {
+      "name": "circle_letter_u",
+      "file": "circle_letter_u.png"
+    },
+    {
+      "name": "circle_letter_v",
+      "file": "circle_letter_v.png"
+    },
+    {
+      "name": "circle_letter_w",
+      "file": "circle_letter_w.png"
+    },
+    {
+      "name": "circle_letter_x",
+      "file": "circle_letter_x.png"
+    },
+    {
+      "name": "circle_letter_y",
+      "file": "circle_letter_y.png"
+    },
+    {
+      "name": "circle_letter_z",
+      "file": "circle_letter_z.png"
+    },
+    {
+      "name": "circle_list",
+      "file": "circle_list.png"
+    },
+    {
+      "name": "circle_minus",
+      "file": "circle_minus.png"
+    },
+    {
+      "name": "circle_off",
+      "file": "circle_off.png"
+    },
+    {
+      "name": "circle_parking",
+      "file": "circle_parking.png"
+    },
+    {
+      "name": "circle_parking_off",
+      "file": "circle_parking_off.png"
+    },
+    {
+      "name": "circle_pause",
+      "file": "circle_pause.png"
+    },
+    {
+      "name": "circle_percent",
+      "file": "circle_percent.png"
+    },
+    {
+      "name": "circle_person_arms_spread",
+      "file": "circle_person_arms_spread.png"
+    },
+    {
+      "name": "circle_pile",
+      "file": "circle_pile.png"
+    },
+    {
+      "name": "circle_play",
+      "file": "circle_play.png"
+    },
+    {
+      "name": "circle_plus",
+      "file": "circle_plus.png"
+    },
+    {
+      "name": "circle_pound_sterling",
+      "file": "circle_pound_sterling.png"
+    },
+    {
+      "name": "circle_power",
+      "file": "circle_power.png"
+    },
+    {
+      "name": "circle_question_mark",
+      "file": "circle_question_mark.png"
+    },
+    {
+      "name": "circle_slash",
+      "file": "circle_slash.png"
+    },
+    {
+      "name": "circle_slash2",
+      "file": "circle_slash2.png"
+    },
+    {
+      "name": "circle_slashed",
+      "file": "circle_slashed.png"
+    },
+    {
+      "name": "circle_small",
+      "file": "circle_small.png"
+    },
+    {
+      "name": "circle_speed_lines",
+      "file": "circle_speed_lines.png"
+    },
+    {
+      "name": "circle_star",
+      "file": "circle_star.png"
+    },
+    {
+      "name": "circle_stop",
+      "file": "circle_stop.png"
+    },
+    {
+      "name": "circle_user",
+      "file": "circle_user.png"
+    },
+    {
+      "name": "circle_user_round",
+      "file": "circle_user_round.png"
+    },
+    {
+      "name": "circle_x",
+      "file": "circle_x.png"
+    },
+    {
+      "name": "circuit_board",
+      "file": "circuit_board.png"
+    },
+    {
+      "name": "citrus",
+      "file": "citrus.png"
+    },
+    {
+      "name": "clapperboard",
+      "file": "clapperboard.png"
+    },
+    {
+      "name": "clef_alto",
+      "file": "clef_alto.png"
+    },
+    {
+      "name": "clef_bass",
+      "file": "clef_bass.png"
+    },
+    {
+      "name": "clef_treble",
+      "file": "clef_treble.png"
+    },
+    {
+      "name": "clipboard",
+      "file": "clipboard.png"
+    },
+    {
+      "name": "clipboard_check",
+      "file": "clipboard_check.png"
+    },
+    {
+      "name": "clipboard_clock",
+      "file": "clipboard_clock.png"
+    },
+    {
+      "name": "clipboard_copy",
+      "file": "clipboard_copy.png"
+    },
+    {
+      "name": "clipboard_edit",
+      "file": "clipboard_edit.png"
+    },
+    {
+      "name": "clipboard_list",
+      "file": "clipboard_list.png"
+    },
+    {
+      "name": "clipboard_minus",
+      "file": "clipboard_minus.png"
+    },
+    {
+      "name": "clipboard_paste",
+      "file": "clipboard_paste.png"
+    },
+    {
+      "name": "clipboard_pen",
+      "file": "clipboard_pen.png"
+    },
+    {
+      "name": "clipboard_pen_line",
+      "file": "clipboard_pen_line.png"
+    },
+    {
+      "name": "clipboard_plus",
+      "file": "clipboard_plus.png"
+    },
+    {
+      "name": "clipboard_signature",
+      "file": "clipboard_signature.png"
+    },
+    {
+      "name": "clipboard_type",
+      "file": "clipboard_type.png"
+    },
+    {
+      "name": "clipboard_x",
+      "file": "clipboard_x.png"
+    },
+    {
+      "name": "clock_alert",
+      "file": "clock_alert.png"
+    },
+    {
+      "name": "clock_arrow_down",
+      "file": "clock_arrow_down.png"
+    },
+    {
+      "name": "clock_arrow_left",
+      "file": "clock_arrow_left.png"
+    },
+    {
+      "name": "clock_arrow_right",
+      "file": "clock_arrow_right.png"
+    },
+    {
+      "name": "clock_arrow_up",
+      "file": "clock_arrow_up.png"
+    },
+    {
+      "name": "clock_check",
+      "file": "clock_check.png"
+    },
+    {
+      "name": "clock_exclamation_point",
+      "file": "clock_exclamation_point.png"
+    },
+    {
+      "name": "clock_fading",
+      "file": "clock_fading.png"
+    },
+    {
+      "name": "clock_plus",
+      "file": "clock_plus.png"
+    },
+    {
+      "name": "clock1",
+      "file": "clock1.png"
+    },
+    {
+      "name": "clock10",
+      "file": "clock10.png"
+    },
+    {
+      "name": "clock11",
+      "file": "clock11.png"
+    },
+    {
+      "name": "clock12",
+      "file": "clock12.png"
+    },
+    {
+      "name": "clock2",
+      "file": "clock2.png"
+    },
+    {
+      "name": "clock3",
+      "file": "clock3.png"
+    },
+    {
+      "name": "clock4",
+      "file": "clock4.png"
+    },
+    {
+      "name": "clock5",
+      "file": "clock5.png"
+    },
+    {
+      "name": "clock6",
+      "file": "clock6.png"
+    },
+    {
+      "name": "clock7",
+      "file": "clock7.png"
+    },
+    {
+      "name": "clock8",
+      "file": "clock8.png"
+    },
+    {
+      "name": "clock9",
+      "file": "clock9.png"
+    },
+    {
+      "name": "closed_caption",
+      "file": "closed_caption.png"
+    },
+    {
+      "name": "cloud",
+      "file": "cloud.png"
+    },
+    {
+      "name": "cloud_alert",
+      "file": "cloud_alert.png"
+    },
+    {
+      "name": "cloud_backup",
+      "file": "cloud_backup.png"
+    },
+    {
+      "name": "cloud_check",
+      "file": "cloud_check.png"
+    },
+    {
+      "name": "cloud_cog",
+      "file": "cloud_cog.png"
+    },
+    {
+      "name": "cloud_download",
+      "file": "cloud_download.png"
+    },
+    {
+      "name": "cloud_drizzle",
+      "file": "cloud_drizzle.png"
+    },
+    {
+      "name": "cloud_exclamation_point",
+      "file": "cloud_exclamation_point.png"
+    },
+    {
+      "name": "cloud_fog",
+      "file": "cloud_fog.png"
+    },
+    {
+      "name": "cloud_hail",
+      "file": "cloud_hail.png"
+    },
+    {
+      "name": "cloud_lightning",
+      "file": "cloud_lightning.png"
+    },
+    {
+      "name": "cloud_moon",
+      "file": "cloud_moon.png"
+    },
+    {
+      "name": "cloud_moon_rain",
+      "file": "cloud_moon_rain.png"
+    },
+    {
+      "name": "cloud_off",
+      "file": "cloud_off.png"
+    },
+    {
+      "name": "cloud_rain",
+      "file": "cloud_rain.png"
+    },
+    {
+      "name": "cloud_rain_wind",
+      "file": "cloud_rain_wind.png"
+    },
+    {
+      "name": "cloud_snow",
+      "file": "cloud_snow.png"
+    },
+    {
+      "name": "cloud_sun",
+      "file": "cloud_sun.png"
+    },
+    {
+      "name": "cloud_sun_rain",
+      "file": "cloud_sun_rain.png"
+    },
+    {
+      "name": "cloud_sync",
+      "file": "cloud_sync.png"
+    },
+    {
+      "name": "cloud_upload",
+      "file": "cloud_upload.png"
+    },
+    {
+      "name": "cloudy",
+      "file": "cloudy.png"
+    },
+    {
+      "name": "clover",
+      "file": "clover.png"
+    },
+    {
+      "name": "club",
+      "file": "club.png"
+    },
+    {
+      "name": "code",
+      "file": "code.png"
+    },
+    {
+      "name": "code_square",
+      "file": "code_square.png"
+    },
+    {
+      "name": "code_xml",
+      "file": "code_xml.png"
+    },
+    {
+      "name": "code2",
+      "file": "code2.png"
+    },
+    {
+      "name": "coffee",
+      "file": "coffee.png"
+    },
+    {
+      "name": "cog",
+      "file": "cog.png"
+    },
+    {
+      "name": "coins",
+      "file": "coins.png"
+    },
+    {
+      "name": "columns",
+      "file": "columns.png"
+    },
+    {
+      "name": "columns_settings",
+      "file": "columns_settings.png"
+    },
+    {
+      "name": "columns2",
+      "file": "columns2.png"
+    },
+    {
+      "name": "columns2_plus_left",
+      "file": "columns2_plus_left.png"
+    },
+    {
+      "name": "columns2_plus_right",
+      "file": "columns2_plus_right.png"
+    },
+    {
+      "name": "columns3",
+      "file": "columns3.png"
+    },
+    {
+      "name": "columns3_cog",
+      "file": "columns3_cog.png"
+    },
+    {
+      "name": "columns4",
+      "file": "columns4.png"
+    },
+    {
+      "name": "combine",
+      "file": "combine.png"
+    },
+    {
+      "name": "component",
+      "file": "component.png"
+    },
+    {
+      "name": "computer",
+      "file": "computer.png"
+    },
+    {
+      "name": "concierge_bell",
+      "file": "concierge_bell.png"
+    },
+    {
+      "name": "cone",
+      "file": "cone.png"
+    },
+    {
+      "name": "construction",
+      "file": "construction.png"
+    },
+    {
+      "name": "contact",
+      "file": "contact.png"
+    },
+    {
+      "name": "contact_round",
+      "file": "contact_round.png"
+    },
+    {
+      "name": "contact2",
+      "file": "contact2.png"
+    },
+    {
+      "name": "container",
+      "file": "container.png"
+    },
+    {
+      "name": "contrast",
+      "file": "contrast.png"
+    },
+    {
+      "name": "cookie",
+      "file": "cookie.png"
+    },
+    {
+      "name": "cooking_pot",
+      "file": "cooking_pot.png"
+    },
+    {
+      "name": "copy",
+      "file": "copy.png"
+    },
+    {
+      "name": "copy_check",
+      "file": "copy_check.png"
+    },
+    {
+      "name": "copy_minus",
+      "file": "copy_minus.png"
+    },
+    {
+      "name": "copy_plus",
+      "file": "copy_plus.png"
+    },
+    {
+      "name": "copy_slash",
+      "file": "copy_slash.png"
+    },
+    {
+      "name": "copy_x",
+      "file": "copy_x.png"
+    },
+    {
+      "name": "copyleft",
+      "file": "copyleft.png"
+    },
+    {
+      "name": "copyright",
+      "file": "copyright.png"
+    },
+    {
+      "name": "corner_down_left",
+      "file": "corner_down_left.png"
+    },
+    {
+      "name": "corner_down_right",
+      "file": "corner_down_right.png"
+    },
+    {
+      "name": "corner_left_down",
+      "file": "corner_left_down.png"
+    },
+    {
+      "name": "corner_left_up",
+      "file": "corner_left_up.png"
+    },
+    {
+      "name": "corner_right_down",
+      "file": "corner_right_down.png"
+    },
+    {
+      "name": "corner_right_up",
+      "file": "corner_right_up.png"
+    },
+    {
+      "name": "corner_up_left",
+      "file": "corner_up_left.png"
+    },
+    {
+      "name": "corner_up_right",
+      "file": "corner_up_right.png"
+    },
+    {
+      "name": "cpu",
+      "file": "cpu.png"
+    },
+    {
+      "name": "cpu_ai",
+      "file": "cpu_ai.png"
+    },
+    {
+      "name": "creative_commons",
+      "file": "creative_commons.png"
+    },
+    {
+      "name": "credit_card",
+      "file": "credit_card.png"
+    },
+    {
+      "name": "credit_card_check",
+      "file": "credit_card_check.png"
+    },
+    {
+      "name": "credit_card_minus",
+      "file": "credit_card_minus.png"
+    },
+    {
+      "name": "credit_card_plus",
+      "file": "credit_card_plus.png"
+    },
+    {
+      "name": "credit_card_reader",
+      "file": "credit_card_reader.png"
+    },
+    {
+      "name": "credit_card_x",
+      "file": "credit_card_x.png"
+    },
+    {
+      "name": "croissant",
+      "file": "croissant.png"
+    },
+    {
+      "name": "crop",
+      "file": "crop.png"
+    },
+    {
+      "name": "cross",
+      "file": "cross.png"
+    },
+    {
+      "name": "crosshair",
+      "file": "crosshair.png"
+    },
+    {
+      "name": "crown",
+      "file": "crown.png"
+    },
+    {
+      "name": "cuboid",
+      "file": "cuboid.png"
+    },
+    {
+      "name": "cup_soda",
+      "file": "cup_soda.png"
+    },
+    {
+      "name": "cupcake",
+      "file": "cupcake.png"
+    },
+    {
+      "name": "curly_braces",
+      "file": "curly_braces.png"
+    },
+    {
+      "name": "currency",
+      "file": "currency.png"
+    },
+    {
+      "name": "cylinder",
+      "file": "cylinder.png"
+    },
+    {
+      "name": "dam",
+      "file": "dam.png"
+    },
+    {
+      "name": "database_arrow_down",
+      "file": "database_arrow_down.png"
+    },
+    {
+      "name": "database_arrow_up",
+      "file": "database_arrow_up.png"
+    },
+    {
+      "name": "database_backup",
+      "file": "database_backup.png"
+    },
+    {
+      "name": "database_check",
+      "file": "database_check.png"
+    },
+    {
+      "name": "database_cog",
+      "file": "database_cog.png"
+    },
+    {
+      "name": "database_minus",
+      "file": "database_minus.png"
+    },
+    {
+      "name": "database_plus",
+      "file": "database_plus.png"
+    },
+    {
+      "name": "database_search",
+      "file": "database_search.png"
+    },
+    {
+      "name": "database_x",
+      "file": "database_x.png"
+    },
+    {
+      "name": "database_zap",
+      "file": "database_zap.png"
+    },
+    {
+      "name": "decimals_arrow_left",
+      "file": "decimals_arrow_left.png"
+    },
+    {
+      "name": "decimals_arrow_right",
+      "file": "decimals_arrow_right.png"
+    },
+    {
+      "name": "delete",
+      "file": "delete.png"
+    },
+    {
+      "name": "dessert",
+      "file": "dessert.png"
+    },
+    {
+      "name": "diagram_flow_horizontal",
+      "file": "diagram_flow_horizontal.png"
+    },
+    {
+      "name": "diagram_flow_vertical",
+      "file": "diagram_flow_vertical.png"
+    },
+    {
+      "name": "diagram_sankey",
+      "file": "diagram_sankey.png"
+    },
+    {
+      "name": "diameter",
+      "file": "diameter.png"
+    },
+    {
+      "name": "diamond",
+      "file": "diamond.png"
+    },
+    {
+      "name": "diamond_minus",
+      "file": "diamond_minus.png"
+    },
+    {
+      "name": "diamond_percent",
+      "file": "diamond_percent.png"
+    },
+    {
+      "name": "diamond_plus",
+      "file": "diamond_plus.png"
+    },
+    {
+      "name": "dice1",
+      "file": "dice1.png"
+    },
+    {
+      "name": "dice2",
+      "file": "dice2.png"
+    },
+    {
+      "name": "dice3",
+      "file": "dice3.png"
+    },
+    {
+      "name": "dice4",
+      "file": "dice4.png"
+    },
+    {
+      "name": "dice5",
+      "file": "dice5.png"
+    },
+    {
+      "name": "dice6",
+      "file": "dice6.png"
+    },
+    {
+      "name": "dices",
+      "file": "dices.png"
+    },
+    {
+      "name": "diff",
+      "file": "diff.png"
+    },
+    {
+      "name": "disc",
+      "file": "disc.png"
+    },
+    {
+      "name": "disc_album",
+      "file": "disc_album.png"
+    },
+    {
+      "name": "disc2",
+      "file": "disc2.png"
+    },
+    {
+      "name": "disc3",
+      "file": "disc3.png"
+    },
+    {
+      "name": "display_port",
+      "file": "display_port.png"
+    },
+    {
+      "name": "divide",
+      "file": "divide.png"
+    },
+    {
+      "name": "divide_circle",
+      "file": "divide_circle.png"
+    },
+    {
+      "name": "divide_square",
+      "file": "divide_square.png"
+    },
+    {
+      "name": "dna",
+      "file": "dna.png"
+    },
+    {
+      "name": "dna_off",
+      "file": "dna_off.png"
+    },
+    {
+      "name": "dock",
+      "file": "dock.png"
+    },
+    {
+      "name": "dog",
+      "file": "dog.png"
+    },
+    {
+      "name": "doghouse",
+      "file": "doghouse.png"
+    },
+    {
+      "name": "dollar_sign",
+      "file": "dollar_sign.png"
+    },
+    {
+      "name": "dome",
+      "file": "dome.png"
+    },
+    {
+      "name": "donut",
+      "file": "donut.png"
+    },
+    {
+      "name": "door_closed",
+      "file": "door_closed.png"
+    },
+    {
+      "name": "door_closed_cog",
+      "file": "door_closed_cog.png"
+    },
+    {
+      "name": "door_closed_locked",
+      "file": "door_closed_locked.png"
+    },
+    {
+      "name": "door_closed_package",
+      "file": "door_closed_package.png"
+    },
+    {
+      "name": "door_open",
+      "file": "door_open.png"
+    },
+    {
+      "name": "door_stairwell",
+      "file": "door_stairwell.png"
+    },
+    {
+      "name": "dot",
+      "file": "dot.png"
+    },
+    {
+      "name": "dot_square",
+      "file": "dot_square.png"
+    },
+    {
+      "name": "download_cloud",
+      "file": "download_cloud.png"
+    },
+    {
+      "name": "drafting_compass",
+      "file": "drafting_compass.png"
+    },
+    {
+      "name": "drama",
+      "file": "drama.png"
+    },
+    {
+      "name": "drill",
+      "file": "drill.png"
+    },
+    {
+      "name": "drone",
+      "file": "drone.png"
+    },
+    {
+      "name": "droplet",
+      "file": "droplet.png"
+    },
+    {
+      "name": "droplet_off",
+      "file": "droplet_off.png"
+    },
+    {
+      "name": "droplets",
+      "file": "droplets.png"
+    },
+    {
+      "name": "drum",
+      "file": "drum.png"
+    },
+    {
+      "name": "drumstick",
+      "file": "drumstick.png"
+    },
+    {
+      "name": "dumbbell",
+      "file": "dumbbell.png"
+    },
+    {
+      "name": "ear",
+      "file": "ear.png"
+    },
+    {
+      "name": "ear_off",
+      "file": "ear_off.png"
+    },
+    {
+      "name": "earbuds",
+      "file": "earbuds.png"
+    },
+    {
+      "name": "earbuds_off",
+      "file": "earbuds_off.png"
+    },
+    {
+      "name": "earth",
+      "file": "earth.png"
+    },
+    {
+      "name": "earth_lock",
+      "file": "earth_lock.png"
+    },
+    {
+      "name": "eclipse",
+      "file": "eclipse.png"
+    },
+    {
+      "name": "edit2",
+      "file": "edit2.png"
+    },
+    {
+      "name": "edit3",
+      "file": "edit3.png"
+    },
+    {
+      "name": "egg",
+      "file": "egg.png"
+    },
+    {
+      "name": "egg_fried",
+      "file": "egg_fried.png"
+    },
+    {
+      "name": "egg_off",
+      "file": "egg_off.png"
+    },
+    {
+      "name": "eighth_note",
+      "file": "eighth_note.png"
+    },
+    {
+      "name": "eighth_notes",
+      "file": "eighth_notes.png"
+    },
+    {
+      "name": "eject",
+      "file": "eject.png"
+    },
+    {
+      "name": "elevator",
+      "file": "elevator.png"
+    },
+    {
+      "name": "ellipse",
+      "file": "ellipse.png"
+    },
+    {
+      "name": "ellipsis",
+      "file": "ellipsis.png"
+    },
+    {
+      "name": "ellipsis_vertical",
+      "file": "ellipsis_vertical.png"
+    },
+    {
+      "name": "emirati_dirham",
+      "file": "emirati_dirham.png"
+    },
+    {
+      "name": "engine",
+      "file": "engine.png"
+    },
+    {
+      "name": "equal",
+      "file": "equal.png"
+    },
+    {
+      "name": "equal_approximately",
+      "file": "equal_approximately.png"
+    },
+    {
+      "name": "equal_approximately_not",
+      "file": "equal_approximately_not.png"
+    },
+    {
+      "name": "equal_not",
+      "file": "equal_not.png"
+    },
+    {
+      "name": "equal_square",
+      "file": "equal_square.png"
+    },
+    {
+      "name": "eraser",
+      "file": "eraser.png"
+    },
+    {
+      "name": "ethernet_port",
+      "file": "ethernet_port.png"
+    },
+    {
+      "name": "euro",
+      "file": "euro.png"
+    },
+    {
+      "name": "ev_charger",
+      "file": "ev_charger.png"
+    },
+    {
+      "name": "exclamation_mark",
+      "file": "exclamation_mark.png"
+    },
+    {
+      "name": "expand",
+      "file": "expand.png"
+    },
+    {
+      "name": "eye",
+      "file": "eye.png"
+    },
+    {
+      "name": "eye_closed",
+      "file": "eye_closed.png"
+    },
+    {
+      "name": "eye_dashed",
+      "file": "eye_dashed.png"
+    },
+    {
+      "name": "eye_off",
+      "file": "eye_off.png"
+    },
+    {
+      "name": "face_angry",
+      "file": "face_angry.png"
+    },
+    {
+      "name": "face_expressionless",
+      "file": "face_expressionless.png"
+    },
+    {
+      "name": "face_grinning",
+      "file": "face_grinning.png"
+    },
+    {
+      "name": "face_neutral",
+      "file": "face_neutral.png"
+    },
+    {
+      "name": "face_slightly_frowning",
+      "file": "face_slightly_frowning.png"
+    },
+    {
+      "name": "face_slightly_smiling",
+      "file": "face_slightly_smiling.png"
+    },
+    {
+      "name": "face_slightly_smiling_plus",
+      "file": "face_slightly_smiling_plus.png"
+    },
+    {
+      "name": "factory",
+      "file": "factory.png"
+    },
+    {
+      "name": "fan",
+      "file": "fan.png"
+    },
+    {
+      "name": "fast_forward",
+      "file": "fast_forward.png"
+    },
+    {
+      "name": "faucet",
+      "file": "faucet.png"
+    },
+    {
+      "name": "feather",
+      "file": "feather.png"
+    },
+    {
+      "name": "fence",
+      "file": "fence.png"
+    },
+    {
+      "name": "ferris_wheel",
+      "file": "ferris_wheel.png"
+    },
+    {
+      "name": "file",
+      "file": "file.png"
+    },
+    {
+      "name": "file_archive",
+      "file": "file_archive.png"
+    },
+    {
+      "name": "file_audio",
+      "file": "file_audio.png"
+    },
+    {
+      "name": "file_audio2",
+      "file": "file_audio2.png"
+    },
+    {
+      "name": "file_axis3_d",
+      "file": "file_axis3_d.png"
+    },
+    {
+      "name": "file_axis3d",
+      "file": "file_axis3d.png"
+    },
+    {
+      "name": "file_badge",
+      "file": "file_badge.png"
+    },
+    {
+      "name": "file_badge2",
+      "file": "file_badge2.png"
+    },
+    {
+      "name": "file_bar_chart",
+      "file": "file_bar_chart.png"
+    },
+    {
+      "name": "file_bar_chart2",
+      "file": "file_bar_chart2.png"
+    },
+    {
+      "name": "file_box",
+      "file": "file_box.png"
+    },
+    {
+      "name": "file_braces",
+      "file": "file_braces.png"
+    },
+    {
+      "name": "file_braces_corner",
+      "file": "file_braces_corner.png"
+    },
+    {
+      "name": "file_chart_column",
+      "file": "file_chart_column.png"
+    },
+    {
+      "name": "file_chart_column_increasing",
+      "file": "file_chart_column_increasing.png"
+    },
+    {
+      "name": "file_chart_line",
+      "file": "file_chart_line.png"
+    },
+    {
+      "name": "file_chart_pie",
+      "file": "file_chart_pie.png"
+    },
+    {
+      "name": "file_check",
+      "file": "file_check.png"
+    },
+    {
+      "name": "file_check_corner",
+      "file": "file_check_corner.png"
+    },
+    {
+      "name": "file_check2",
+      "file": "file_check2.png"
+    },
+    {
+      "name": "file_clock",
+      "file": "file_clock.png"
+    },
+    {
+      "name": "file_code",
+      "file": "file_code.png"
+    },
+    {
+      "name": "file_code_corner",
+      "file": "file_code_corner.png"
+    },
+    {
+      "name": "file_code2",
+      "file": "file_code2.png"
+    },
+    {
+      "name": "file_cog",
+      "file": "file_cog.png"
+    },
+    {
+      "name": "file_cog2",
+      "file": "file_cog2.png"
+    },
+    {
+      "name": "file_database",
+      "file": "file_database.png"
+    },
+    {
+      "name": "file_diff",
+      "file": "file_diff.png"
+    },
+    {
+      "name": "file_digit",
+      "file": "file_digit.png"
+    },
+    {
+      "name": "file_down",
+      "file": "file_down.png"
+    },
+    {
+      "name": "file_edit",
+      "file": "file_edit.png"
+    },
+    {
+      "name": "file_exclamation_point",
+      "file": "file_exclamation_point.png"
+    },
+    {
+      "name": "file_headphone",
+      "file": "file_headphone.png"
+    },
+    {
+      "name": "file_heart",
+      "file": "file_heart.png"
+    },
+    {
+      "name": "file_image",
+      "file": "file_image.png"
+    },
+    {
+      "name": "file_input",
+      "file": "file_input.png"
+    },
+    {
+      "name": "file_json",
+      "file": "file_json.png"
+    },
+    {
+      "name": "file_json2",
+      "file": "file_json2.png"
+    },
+    {
+      "name": "file_key",
+      "file": "file_key.png"
+    },
+    {
+      "name": "file_key2",
+      "file": "file_key2.png"
+    },
+    {
+      "name": "file_line_chart",
+      "file": "file_line_chart.png"
+    },
+    {
+      "name": "file_lock",
+      "file": "file_lock.png"
+    },
+    {
+      "name": "file_lock2",
+      "file": "file_lock2.png"
+    },
+    {
+      "name": "file_minus",
+      "file": "file_minus.png"
+    },
+    {
+      "name": "file_minus_corner",
+      "file": "file_minus_corner.png"
+    },
+    {
+      "name": "file_minus2",
+      "file": "file_minus2.png"
+    },
+    {
+      "name": "file_music",
+      "file": "file_music.png"
+    },
+    {
+      "name": "file_output",
+      "file": "file_output.png"
+    },
+    {
+      "name": "file_pen",
+      "file": "file_pen.png"
+    },
+    {
+      "name": "file_pen_line",
+      "file": "file_pen_line.png"
+    },
+    {
+      "name": "file_pie_chart",
+      "file": "file_pie_chart.png"
+    },
+    {
+      "name": "file_play",
+      "file": "file_play.png"
+    },
+    {
+      "name": "file_plus",
+      "file": "file_plus.png"
+    },
+    {
+      "name": "file_plus_corner",
+      "file": "file_plus_corner.png"
+    },
+    {
+      "name": "file_plus2",
+      "file": "file_plus2.png"
+    },
+    {
+      "name": "file_question",
+      "file": "file_question.png"
+    },
+    {
+      "name": "file_question_mark",
+      "file": "file_question_mark.png"
+    },
+    {
+      "name": "file_scan",
+      "file": "file_scan.png"
+    },
+    {
+      "name": "file_search",
+      "file": "file_search.png"
+    },
+    {
+      "name": "file_search_corner",
+      "file": "file_search_corner.png"
+    },
+    {
+      "name": "file_search2",
+      "file": "file_search2.png"
+    },
+    {
+      "name": "file_signal",
+      "file": "file_signal.png"
+    },
+    {
+      "name": "file_signature",
+      "file": "file_signature.png"
+    },
+    {
+      "name": "file_sliders",
+      "file": "file_sliders.png"
+    },
+    {
+      "name": "file_spreadsheet",
+      "file": "file_spreadsheet.png"
+    },
+    {
+      "name": "file_stack",
+      "file": "file_stack.png"
+    },
+    {
+      "name": "file_symlink",
+      "file": "file_symlink.png"
+    },
+    {
+      "name": "file_terminal",
+      "file": "file_terminal.png"
+    },
+    {
+      "name": "file_text_sparkles",
+      "file": "file_text_sparkles.png"
+    },
+    {
+      "name": "file_type",
+      "file": "file_type.png"
+    },
+    {
+      "name": "file_type_corner",
+      "file": "file_type_corner.png"
+    },
+    {
+      "name": "file_type2",
+      "file": "file_type2.png"
+    },
+    {
+      "name": "file_up",
+      "file": "file_up.png"
+    },
+    {
+      "name": "file_user",
+      "file": "file_user.png"
+    },
+    {
+      "name": "file_video",
+      "file": "file_video.png"
+    },
+    {
+      "name": "file_video_camera",
+      "file": "file_video_camera.png"
+    },
+    {
+      "name": "file_video2",
+      "file": "file_video2.png"
+    },
+    {
+      "name": "file_volume",
+      "file": "file_volume.png"
+    },
+    {
+      "name": "file_volume2",
+      "file": "file_volume2.png"
+    },
+    {
+      "name": "file_warning",
+      "file": "file_warning.png"
+    },
+    {
+      "name": "file_x",
+      "file": "file_x.png"
+    },
+    {
+      "name": "file_x_corner",
+      "file": "file_x_corner.png"
+    },
+    {
+      "name": "file_x2",
+      "file": "file_x2.png"
+    },
+    {
+      "name": "files",
+      "file": "files.png"
+    },
+    {
+      "name": "film",
+      "file": "film.png"
+    },
+    {
+      "name": "filter",
+      "file": "filter.png"
+    },
+    {
+      "name": "filter_x",
+      "file": "filter_x.png"
+    },
+    {
+      "name": "fingerprint",
+      "file": "fingerprint.png"
+    },
+    {
+      "name": "fingerprint_pattern",
+      "file": "fingerprint_pattern.png"
+    },
+    {
+      "name": "fire_extinguisher",
+      "file": "fire_extinguisher.png"
+    },
+    {
+      "name": "fish",
+      "file": "fish.png"
+    },
+    {
+      "name": "fish_off",
+      "file": "fish_off.png"
+    },
+    {
+      "name": "fish_symbol",
+      "file": "fish_symbol.png"
+    },
+    {
+      "name": "fishing_hook",
+      "file": "fishing_hook.png"
+    },
+    {
+      "name": "fishing_rod",
+      "file": "fishing_rod.png"
+    },
+    {
+      "name": "flag_off",
+      "file": "flag_off.png"
+    },
+    {
+      "name": "flag_triangle_left",
+      "file": "flag_triangle_left.png"
+    },
+    {
+      "name": "flag_triangle_right",
+      "file": "flag_triangle_right.png"
+    },
+    {
+      "name": "flame",
+      "file": "flame.png"
+    },
+    {
+      "name": "flame_kindling",
+      "file": "flame_kindling.png"
+    },
+    {
+      "name": "flashlight",
+      "file": "flashlight.png"
+    },
+    {
+      "name": "flashlight_off",
+      "file": "flashlight_off.png"
+    },
+    {
+      "name": "flask_conical",
+      "file": "flask_conical.png"
+    },
+    {
+      "name": "flask_conical_off",
+      "file": "flask_conical_off.png"
+    },
+    {
+      "name": "flask_round",
+      "file": "flask_round.png"
+    },
+    {
+      "name": "flip_horizontal",
+      "file": "flip_horizontal.png"
+    },
+    {
+      "name": "flip_horizontal2",
+      "file": "flip_horizontal2.png"
+    },
+    {
+      "name": "flip_vertical",
+      "file": "flip_vertical.png"
+    },
+    {
+      "name": "flip_vertical2",
+      "file": "flip_vertical2.png"
+    },
+    {
+      "name": "flower",
+      "file": "flower.png"
+    },
+    {
+      "name": "flower2",
+      "file": "flower2.png"
+    },
+    {
+      "name": "focus",
+      "file": "focus.png"
+    },
+    {
+      "name": "fold_horizontal",
+      "file": "fold_horizontal.png"
+    },
+    {
+      "name": "fold_vertical",
+      "file": "fold_vertical.png"
+    },
+    {
+      "name": "folder",
+      "file": "folder.png"
+    },
+    {
+      "name": "folder_archive",
+      "file": "folder_archive.png"
+    },
+    {
+      "name": "folder_bookmark",
+      "file": "folder_bookmark.png"
+    },
+    {
+      "name": "folder_check",
+      "file": "folder_check.png"
+    },
+    {
+      "name": "folder_clock",
+      "file": "folder_clock.png"
+    },
+    {
+      "name": "folder_closed",
+      "file": "folder_closed.png"
+    },
+    {
+      "name": "folder_code",
+      "file": "folder_code.png"
+    },
+    {
+      "name": "folder_cog",
+      "file": "folder_cog.png"
+    },
+    {
+      "name": "folder_cog2",
+      "file": "folder_cog2.png"
+    },
+    {
+      "name": "folder_dot",
+      "file": "folder_dot.png"
+    },
+    {
+      "name": "folder_down",
+      "file": "folder_down.png"
+    },
+    {
+      "name": "folder_edit",
+      "file": "folder_edit.png"
+    },
+    {
+      "name": "folder_git",
+      "file": "folder_git.png"
+    },
+    {
+      "name": "folder_git2",
+      "file": "folder_git2.png"
+    },
+    {
+      "name": "folder_heart",
+      "file": "folder_heart.png"
+    },
+    {
+      "name": "folder_input",
+      "file": "folder_input.png"
+    },
+    {
+      "name": "folder_kanban",
+      "file": "folder_kanban.png"
+    },
+    {
+      "name": "folder_key",
+      "file": "folder_key.png"
+    },
+    {
+      "name": "folder_lock",
+      "file": "folder_lock.png"
+    },
+    {
+      "name": "folder_minus",
+      "file": "folder_minus.png"
+    },
+    {
+      "name": "folder_network",
+      "file": "folder_network.png"
+    },
+    {
+      "name": "folder_open",
+      "file": "folder_open.png"
+    },
+    {
+      "name": "folder_open_dot",
+      "file": "folder_open_dot.png"
+    },
+    {
+      "name": "folder_output",
+      "file": "folder_output.png"
+    },
+    {
+      "name": "folder_pen",
+      "file": "folder_pen.png"
+    },
+    {
+      "name": "folder_plus",
+      "file": "folder_plus.png"
+    },
+    {
+      "name": "folder_plus_corner",
+      "file": "folder_plus_corner.png"
+    },
+    {
+      "name": "folder_root",
+      "file": "folder_root.png"
+    },
+    {
+      "name": "folder_search",
+      "file": "folder_search.png"
+    },
+    {
+      "name": "folder_search2",
+      "file": "folder_search2.png"
+    },
+    {
+      "name": "folder_symlink",
+      "file": "folder_symlink.png"
+    },
+    {
+      "name": "folder_sync",
+      "file": "folder_sync.png"
+    },
+    {
+      "name": "folder_tree",
+      "file": "folder_tree.png"
+    },
+    {
+      "name": "folder_up",
+      "file": "folder_up.png"
+    },
+    {
+      "name": "folder_user",
+      "file": "folder_user.png"
+    },
+    {
+      "name": "folder_users",
+      "file": "folder_users.png"
+    },
+    {
+      "name": "folder_x",
+      "file": "folder_x.png"
+    },
+    {
+      "name": "folders",
+      "file": "folders.png"
+    },
+    {
+      "name": "football",
+      "file": "football.png"
+    },
+    {
+      "name": "football_helmet",
+      "file": "football_helmet.png"
+    },
+    {
+      "name": "footprints",
+      "file": "footprints.png"
+    },
+    {
+      "name": "fork_knife",
+      "file": "fork_knife.png"
+    },
+    {
+      "name": "fork_knife_crossed",
+      "file": "fork_knife_crossed.png"
+    },
+    {
+      "name": "forklift",
+      "file": "forklift.png"
+    },
+    {
+      "name": "form",
+      "file": "form.png"
+    },
+    {
+      "name": "form_input",
+      "file": "form_input.png"
+    },
+    {
+      "name": "forward",
+      "file": "forward.png"
+    },
+    {
+      "name": "frame",
+      "file": "frame.png"
+    },
+    {
+      "name": "frown",
+      "file": "frown.png"
+    },
+    {
+      "name": "fuel",
+      "file": "fuel.png"
+    },
+    {
+      "name": "fullscreen",
+      "file": "fullscreen.png"
+    },
+    {
+      "name": "function_square",
+      "file": "function_square.png"
+    },
+    {
+      "name": "funnel",
+      "file": "funnel.png"
+    },
+    {
+      "name": "funnel_plus",
+      "file": "funnel_plus.png"
+    },
+    {
+      "name": "funnel_x",
+      "file": "funnel_x.png"
+    },
+    {
+      "name": "galaxy",
+      "file": "galaxy.png"
+    },
+    {
+      "name": "gallery_horizontal",
+      "file": "gallery_horizontal.png"
+    },
+    {
+      "name": "gallery_horizontal_end",
+      "file": "gallery_horizontal_end.png"
+    },
+    {
+      "name": "gallery_thumbnails",
+      "file": "gallery_thumbnails.png"
+    },
+    {
+      "name": "gallery_vertical",
+      "file": "gallery_vertical.png"
+    },
+    {
+      "name": "gallery_vertical_end",
+      "file": "gallery_vertical_end.png"
+    },
+    {
+      "name": "gamepad",
+      "file": "gamepad.png"
+    },
+    {
+      "name": "gamepad_directional",
+      "file": "gamepad_directional.png"
+    },
+    {
+      "name": "gamepad2",
+      "file": "gamepad2.png"
+    },
+    {
+      "name": "gantt_chart",
+      "file": "gantt_chart.png"
+    },
+    {
+      "name": "gantt_chart_square",
+      "file": "gantt_chart_square.png"
+    },
+    {
+      "name": "gap_horizontal",
+      "file": "gap_horizontal.png"
+    },
+    {
+      "name": "gap_vertical",
+      "file": "gap_vertical.png"
+    },
+    {
+      "name": "gauge_circle",
+      "file": "gauge_circle.png"
+    },
+    {
+      "name": "gavel",
+      "file": "gavel.png"
+    },
+    {
+      "name": "gem",
+      "file": "gem.png"
+    },
+    {
+      "name": "georgian_lari",
+      "file": "georgian_lari.png"
+    },
+    {
+      "name": "germ",
+      "file": "germ.png"
+    },
+    {
+      "name": "germ_off",
+      "file": "germ_off.png"
+    },
+    {
+      "name": "ghost",
+      "file": "ghost.png"
+    },
+    {
+      "name": "git_branch",
+      "file": "git_branch.png"
+    },
+    {
+      "name": "git_branch_minus",
+      "file": "git_branch_minus.png"
+    },
+    {
+      "name": "git_branch_plus",
+      "file": "git_branch_plus.png"
+    },
+    {
+      "name": "git_commit",
+      "file": "git_commit.png"
+    },
+    {
+      "name": "git_commit_horizontal",
+      "file": "git_commit_horizontal.png"
+    },
+    {
+      "name": "git_commit_vertical",
+      "file": "git_commit_vertical.png"
+    },
+    {
+      "name": "git_compare",
+      "file": "git_compare.png"
+    },
+    {
+      "name": "git_compare_arrows",
+      "file": "git_compare_arrows.png"
+    },
+    {
+      "name": "git_fork",
+      "file": "git_fork.png"
+    },
+    {
+      "name": "git_graph",
+      "file": "git_graph.png"
+    },
+    {
+      "name": "git_merge",
+      "file": "git_merge.png"
+    },
+    {
+      "name": "git_merge_conflict",
+      "file": "git_merge_conflict.png"
+    },
+    {
+      "name": "git_pull_request",
+      "file": "git_pull_request.png"
+    },
+    {
+      "name": "git_pull_request_arrow",
+      "file": "git_pull_request_arrow.png"
+    },
+    {
+      "name": "git_pull_request_closed",
+      "file": "git_pull_request_closed.png"
+    },
+    {
+      "name": "git_pull_request_create",
+      "file": "git_pull_request_create.png"
+    },
+    {
+      "name": "git_pull_request_create_arrow",
+      "file": "git_pull_request_create_arrow.png"
+    },
+    {
+      "name": "git_pull_request_draft",
+      "file": "git_pull_request_draft.png"
+    },
+    {
+      "name": "glass_water",
+      "file": "glass_water.png"
+    },
+    {
+      "name": "glasses",
+      "file": "glasses.png"
+    },
+    {
+      "name": "globe_ban",
+      "file": "globe_ban.png"
+    },
+    {
+      "name": "globe_check",
+      "file": "globe_check.png"
+    },
+    {
+      "name": "globe_clock",
+      "file": "globe_clock.png"
+    },
+    {
+      "name": "globe_code",
+      "file": "globe_code.png"
+    },
+    {
+      "name": "globe_lock",
+      "file": "globe_lock.png"
+    },
+    {
+      "name": "globe_off",
+      "file": "globe_off.png"
+    },
+    {
+      "name": "globe_plus",
+      "file": "globe_plus.png"
+    },
+    {
+      "name": "globe_x",
+      "file": "globe_x.png"
+    },
+    {
+      "name": "globe2",
+      "file": "globe2.png"
+    },
+    {
+      "name": "goal",
+      "file": "goal.png"
+    },
+    {
+      "name": "golf_ball",
+      "file": "golf_ball.png"
+    },
+    {
+      "name": "gpu",
+      "file": "gpu.png"
+    },
+    {
+      "name": "grab",
+      "file": "grab.png"
+    },
+    {
+      "name": "graduation_cap",
+      "file": "graduation_cap.png"
+    },
+    {
+      "name": "grape",
+      "file": "grape.png"
+    },
+    {
+      "name": "graph_hub",
+      "file": "graph_hub.png"
+    },
+    {
+      "name": "graph_path",
+      "file": "graph_path.png"
+    },
+    {
+      "name": "graph_ring",
+      "file": "graph_ring.png"
+    },
+    {
+      "name": "graph_star",
+      "file": "graph_star.png"
+    },
+    {
+      "name": "grid",
+      "file": "grid.png"
+    },
+    {
+      "name": "grid_lines",
+      "file": "grid_lines.png"
+    },
+    {
+      "name": "grid_lines_horizontal",
+      "file": "grid_lines_horizontal.png"
+    },
+    {
+      "name": "grid_lines_vertical",
+      "file": "grid_lines_vertical.png"
+    },
+    {
+      "name": "grid2_x2",
+      "file": "grid2_x2.png"
+    },
+    {
+      "name": "grid2_x2_check",
+      "file": "grid2_x2_check.png"
+    },
+    {
+      "name": "grid2_x2_plus",
+      "file": "grid2_x2_plus.png"
+    },
+    {
+      "name": "grid2_x2_x",
+      "file": "grid2_x2_x.png"
+    },
+    {
+      "name": "grid2x2",
+      "file": "grid2x2.png"
+    },
+    {
+      "name": "grid2x2_check",
+      "file": "grid2x2_check.png"
+    },
+    {
+      "name": "grid2x2_plus",
+      "file": "grid2x2_plus.png"
+    },
+    {
+      "name": "grid2x2_x",
+      "file": "grid2x2_x.png"
+    },
+    {
+      "name": "grid3_x2",
+      "file": "grid3_x2.png"
+    },
+    {
+      "name": "grid3_x3",
+      "file": "grid3_x3.png"
+    },
+    {
+      "name": "grid3_x3_off",
+      "file": "grid3_x3_off.png"
+    },
+    {
+      "name": "grid3x2",
+      "file": "grid3x2.png"
+    },
+    {
+      "name": "grid3x3",
+      "file": "grid3x3.png"
+    },
+    {
+      "name": "grid3x3_off",
+      "file": "grid3x3_off.png"
+    },
+    {
+      "name": "grip",
+      "file": "grip.png"
+    },
+    {
+      "name": "grip_horizontal",
+      "file": "grip_horizontal.png"
+    },
+    {
+      "name": "grip_vertical",
+      "file": "grip_vertical.png"
+    },
+    {
+      "name": "groceries",
+      "file": "groceries.png"
+    },
+    {
+      "name": "group",
+      "file": "group.png"
+    },
+    {
+      "name": "guitar",
+      "file": "guitar.png"
+    },
+    {
+      "name": "guitar_electric",
+      "file": "guitar_electric.png"
+    },
+    {
+      "name": "half_note",
+      "file": "half_note.png"
+    },
+    {
+      "name": "ham",
+      "file": "ham.png"
+    },
+    {
+      "name": "hamburger",
+      "file": "hamburger.png"
+    },
+    {
+      "name": "hammer",
+      "file": "hammer.png"
+    },
+    {
+      "name": "hand",
+      "file": "hand.png"
+    },
+    {
+      "name": "hand_coins",
+      "file": "hand_coins.png"
+    },
+    {
+      "name": "hand_fist",
+      "file": "hand_fist.png"
+    },
+    {
+      "name": "hand_grab",
+      "file": "hand_grab.png"
+    },
+    {
+      "name": "hand_heart",
+      "file": "hand_heart.png"
+    },
+    {
+      "name": "hand_helping",
+      "file": "hand_helping.png"
+    },
+    {
+      "name": "hand_metal",
+      "file": "hand_metal.png"
+    },
+    {
+      "name": "hand_platter",
+      "file": "hand_platter.png"
+    },
+    {
+      "name": "hand_truck",
+      "file": "hand_truck.png"
+    },
+    {
+      "name": "handbag",
+      "file": "handbag.png"
+    },
+    {
+      "name": "handle_bottom_right",
+      "file": "handle_bottom_right.png"
+    },
+    {
+      "name": "hands_folded",
+      "file": "hands_folded.png"
+    },
+    {
+      "name": "handshake",
+      "file": "handshake.png"
+    },
+    {
+      "name": "hard_drive",
+      "file": "hard_drive.png"
+    },
+    {
+      "name": "hard_drive_download",
+      "file": "hard_drive_download.png"
+    },
+    {
+      "name": "hard_drive_upload",
+      "file": "hard_drive_upload.png"
+    },
+    {
+      "name": "hard_hat",
+      "file": "hard_hat.png"
+    },
+    {
+      "name": "hat_glasses",
+      "file": "hat_glasses.png"
+    },
+    {
+      "name": "haze",
+      "file": "haze.png"
+    },
+    {
+      "name": "hd",
+      "file": "hd.png"
+    },
+    {
+      "name": "hdmi_port",
+      "file": "hdmi_port.png"
+    },
+    {
+      "name": "heading",
+      "file": "heading.png"
+    },
+    {
+      "name": "heading1",
+      "file": "heading1.png"
+    },
+    {
+      "name": "heading2",
+      "file": "heading2.png"
+    },
+    {
+      "name": "heading3",
+      "file": "heading3.png"
+    },
+    {
+      "name": "heading4",
+      "file": "heading4.png"
+    },
+    {
+      "name": "heading5",
+      "file": "heading5.png"
+    },
+    {
+      "name": "heading6",
+      "file": "heading6.png"
+    },
+    {
+      "name": "headphone_off",
+      "file": "headphone_off.png"
+    },
+    {
+      "name": "headset",
+      "file": "headset.png"
+    },
+    {
+      "name": "heart_crack",
+      "file": "heart_crack.png"
+    },
+    {
+      "name": "heart_handshake",
+      "file": "heart_handshake.png"
+    },
+    {
+      "name": "heart_minus",
+      "file": "heart_minus.png"
+    },
+    {
+      "name": "heart_off",
+      "file": "heart_off.png"
+    },
+    {
+      "name": "heart_plus",
+      "file": "heart_plus.png"
+    },
+    {
+      "name": "heart_pulse",
+      "file": "heart_pulse.png"
+    },
+    {
+      "name": "heart_x",
+      "file": "heart_x.png"
+    },
+    {
+      "name": "heater",
+      "file": "heater.png"
+    },
+    {
+      "name": "helicopter",
+      "file": "helicopter.png"
+    },
+    {
+      "name": "help_circle",
+      "file": "help_circle.png"
+    },
+    {
+      "name": "helping_hand",
+      "file": "helping_hand.png"
+    },
+    {
+      "name": "hexagon",
+      "file": "hexagon.png"
+    },
+    {
+      "name": "highlighter",
+      "file": "highlighter.png"
+    },
+    {
+      "name": "hiking_stick",
+      "file": "hiking_stick.png"
+    },
+    {
+      "name": "history",
+      "file": "history.png"
+    },
+    {
+      "name": "hockey_stick",
+      "file": "hockey_stick.png"
+    },
+    {
+      "name": "hole",
+      "file": "hole.png"
+    },
+    {
+      "name": "home",
+      "file": "home.png"
+    },
+    {
+      "name": "hop",
+      "file": "hop.png"
+    },
+    {
+      "name": "hop_off",
+      "file": "hop_off.png"
+    },
+    {
+      "name": "hospital",
+      "file": "hospital.png"
+    },
+    {
+      "name": "hot_air_balloon",
+      "file": "hot_air_balloon.png"
+    },
+    {
+      "name": "hotel",
+      "file": "hotel.png"
+    },
+    {
+      "name": "hourglass",
+      "file": "hourglass.png"
+    },
+    {
+      "name": "hourglass_cog",
+      "file": "hourglass_cog.png"
+    },
+    {
+      "name": "house",
+      "file": "house.png"
+    },
+    {
+      "name": "house_arrow_left",
+      "file": "house_arrow_left.png"
+    },
+    {
+      "name": "house_arrow_right",
+      "file": "house_arrow_right.png"
+    },
+    {
+      "name": "house_cog",
+      "file": "house_cog.png"
+    },
+    {
+      "name": "house_crack_ground",
+      "file": "house_crack_ground.png"
+    },
+    {
+      "name": "house_heart",
+      "file": "house_heart.png"
+    },
+    {
+      "name": "house_plug",
+      "file": "house_plug.png"
+    },
+    {
+      "name": "house_plus",
+      "file": "house_plus.png"
+    },
+    {
+      "name": "house_plus_center",
+      "file": "house_plus_center.png"
+    },
+    {
+      "name": "house_wifi",
+      "file": "house_wifi.png"
+    },
+    {
+      "name": "houses",
+      "file": "houses.png"
+    },
+    {
+      "name": "ice_cream",
+      "file": "ice_cream.png"
+    },
+    {
+      "name": "ice_cream_bowl",
+      "file": "ice_cream_bowl.png"
+    },
+    {
+      "name": "ice_cream_cone",
+      "file": "ice_cream_cone.png"
+    },
+    {
+      "name": "ice_cream2",
+      "file": "ice_cream2.png"
+    },
+    {
+      "name": "ice_hockey",
+      "file": "ice_hockey.png"
+    },
+    {
+      "name": "ice_skate",
+      "file": "ice_skate.png"
+    },
+    {
+      "name": "id_card",
+      "file": "id_card.png"
+    },
+    {
+      "name": "id_card_lanyard",
+      "file": "id_card_lanyard.png"
+    },
+    {
+      "name": "image",
+      "file": "image.png"
+    },
+    {
+      "name": "image_down",
+      "file": "image_down.png"
+    },
+    {
+      "name": "image_exclamation_point",
+      "file": "image_exclamation_point.png"
+    },
+    {
+      "name": "image_minus",
+      "file": "image_minus.png"
+    },
+    {
+      "name": "image_off",
+      "file": "image_off.png"
+    },
+    {
+      "name": "image_play",
+      "file": "image_play.png"
+    },
+    {
+      "name": "image_plus",
+      "file": "image_plus.png"
+    },
+    {
+      "name": "image_sparkles",
+      "file": "image_sparkles.png"
+    },
+    {
+      "name": "image_up",
+      "file": "image_up.png"
+    },
+    {
+      "name": "image_upscale",
+      "file": "image_upscale.png"
+    },
+    {
+      "name": "images",
+      "file": "images.png"
+    },
+    {
+      "name": "import",
+      "file": "import.png"
+    },
+    {
+      "name": "inbox",
+      "file": "inbox.png"
+    },
+    {
+      "name": "indent",
+      "file": "indent.png"
+    },
+    {
+      "name": "indent_decrease",
+      "file": "indent_decrease.png"
+    },
+    {
+      "name": "indent_increase",
+      "file": "indent_increase.png"
+    },
+    {
+      "name": "indian_rupee",
+      "file": "indian_rupee.png"
+    },
+    {
+      "name": "infinity",
+      "file": "infinity.png"
+    },
+    {
+      "name": "inspect",
+      "file": "inspect.png"
+    },
+    {
+      "name": "inspection_panel",
+      "file": "inspection_panel.png"
+    },
+    {
+      "name": "italic",
+      "file": "italic.png"
+    },
+    {
+      "name": "iteration_ccw",
+      "file": "iteration_ccw.png"
+    },
+    {
+      "name": "iteration_cw",
+      "file": "iteration_cw.png"
+    },
+    {
+      "name": "iv_bag",
+      "file": "iv_bag.png"
+    },
+    {
+      "name": "jacket",
+      "file": "jacket.png"
+    },
+    {
+      "name": "japanese_yen",
+      "file": "japanese_yen.png"
+    },
+    {
+      "name": "joystick",
+      "file": "joystick.png"
+    },
+    {
+      "name": "kanban",
+      "file": "kanban.png"
+    },
+    {
+      "name": "kanban_square",
+      "file": "kanban_square.png"
+    },
+    {
+      "name": "kanban_square_dashed",
+      "file": "kanban_square_dashed.png"
+    },
+    {
+      "name": "kayak",
+      "file": "kayak.png"
+    },
+    {
+      "name": "kazakh_tenge",
+      "file": "kazakh_tenge.png"
+    },
+    {
+      "name": "key",
+      "file": "key.png"
+    },
+    {
+      "name": "key_round",
+      "file": "key_round.png"
+    },
+    {
+      "name": "key_square",
+      "file": "key_square.png"
+    },
+    {
+      "name": "keyboard",
+      "file": "keyboard.png"
+    },
+    {
+      "name": "keyboard_music",
+      "file": "keyboard_music.png"
+    },
+    {
+      "name": "keyboard_off",
+      "file": "keyboard_off.png"
+    },
+    {
+      "name": "lambda",
+      "file": "lambda.png"
+    },
+    {
+      "name": "lamp",
+      "file": "lamp.png"
+    },
+    {
+      "name": "lamp_ceiling",
+      "file": "lamp_ceiling.png"
+    },
+    {
+      "name": "lamp_desk",
+      "file": "lamp_desk.png"
+    },
+    {
+      "name": "lamp_floor",
+      "file": "lamp_floor.png"
+    },
+    {
+      "name": "lamp_wall_down",
+      "file": "lamp_wall_down.png"
+    },
+    {
+      "name": "lamp_wall_up",
+      "file": "lamp_wall_up.png"
+    },
+    {
+      "name": "land_plot",
+      "file": "land_plot.png"
+    },
+    {
+      "name": "landmark",
+      "file": "landmark.png"
+    },
+    {
+      "name": "languages",
+      "file": "languages.png"
+    },
+    {
+      "name": "laptop",
+      "file": "laptop.png"
+    },
+    {
+      "name": "laptop_minimal",
+      "file": "laptop_minimal.png"
+    },
+    {
+      "name": "laptop_minimal_check",
+      "file": "laptop_minimal_check.png"
+    },
+    {
+      "name": "laptop2",
+      "file": "laptop2.png"
+    },
+    {
+      "name": "laser",
+      "file": "laser.png"
+    },
+    {
+      "name": "lasso",
+      "file": "lasso.png"
+    },
+    {
+      "name": "lasso_select",
+      "file": "lasso_select.png"
+    },
+    {
+      "name": "laugh",
+      "file": "laugh.png"
+    },
+    {
+      "name": "layer_arrow_down",
+      "file": "layer_arrow_down.png"
+    },
+    {
+      "name": "layer_arrow_up",
+      "file": "layer_arrow_up.png"
+    },
+    {
+      "name": "layers",
+      "file": "layers.png"
+    },
+    {
+      "name": "layers_arrow_down",
+      "file": "layers_arrow_down.png"
+    },
+    {
+      "name": "layers_arrow_up",
+      "file": "layers_arrow_up.png"
+    },
+    {
+      "name": "layers_minus",
+      "file": "layers_minus.png"
+    },
+    {
+      "name": "layers_plus",
+      "file": "layers_plus.png"
+    },
+    {
+      "name": "layers2",
+      "file": "layers2.png"
+    },
+    {
+      "name": "layers3",
+      "file": "layers3.png"
+    },
+    {
+      "name": "layout",
+      "file": "layout.png"
+    },
+    {
+      "name": "layout_arrow_down",
+      "file": "layout_arrow_down.png"
+    },
+    {
+      "name": "layout_arrow_right",
+      "file": "layout_arrow_right.png"
+    },
+    {
+      "name": "layout_dashboard",
+      "file": "layout_dashboard.png"
+    },
+    {
+      "name": "layout_freeform",
+      "file": "layout_freeform.png"
+    },
+    {
+      "name": "layout_grid",
+      "file": "layout_grid.png"
+    },
+    {
+      "name": "layout_grid_circles",
+      "file": "layout_grid_circles.png"
+    },
+    {
+      "name": "layout_grid_plus",
+      "file": "layout_grid_plus.png"
+    },
+    {
+      "name": "layout_list",
+      "file": "layout_list.png"
+    },
+    {
+      "name": "layout_panel_left",
+      "file": "layout_panel_left.png"
+    },
+    {
+      "name": "layout_panel_top",
+      "file": "layout_panel_top.png"
+    },
+    {
+      "name": "layout_template",
+      "file": "layout_template.png"
+    },
+    {
+      "name": "leaf",
+      "file": "leaf.png"
+    },
+    {
+      "name": "leafy_green",
+      "file": "leafy_green.png"
+    },
+    {
+      "name": "lectern",
+      "file": "lectern.png"
+    },
+    {
+      "name": "lens",
+      "file": "lens.png"
+    },
+    {
+      "name": "lens_concave",
+      "file": "lens_concave.png"
+    },
+    {
+      "name": "lens_convex",
+      "file": "lens_convex.png"
+    },
+    {
+      "name": "letter_a",
+      "file": "letter_a.png"
+    },
+    {
+      "name": "letter_b",
+      "file": "letter_b.png"
+    },
+    {
+      "name": "letter_c",
+      "file": "letter_c.png"
+    },
+    {
+      "name": "letter_d",
+      "file": "letter_d.png"
+    },
+    {
+      "name": "letter_e",
+      "file": "letter_e.png"
+    },
+    {
+      "name": "letter_f",
+      "file": "letter_f.png"
+    },
+    {
+      "name": "letter_g",
+      "file": "letter_g.png"
+    },
+    {
+      "name": "letter_h",
+      "file": "letter_h.png"
+    },
+    {
+      "name": "letter_i",
+      "file": "letter_i.png"
+    },
+    {
+      "name": "letter_j",
+      "file": "letter_j.png"
+    },
+    {
+      "name": "letter_k",
+      "file": "letter_k.png"
+    },
+    {
+      "name": "letter_l",
+      "file": "letter_l.png"
+    },
+    {
+      "name": "letter_m",
+      "file": "letter_m.png"
+    },
+    {
+      "name": "letter_n",
+      "file": "letter_n.png"
+    },
+    {
+      "name": "letter_o",
+      "file": "letter_o.png"
+    },
+    {
+      "name": "letter_p",
+      "file": "letter_p.png"
+    },
+    {
+      "name": "letter_q",
+      "file": "letter_q.png"
+    },
+    {
+      "name": "letter_r",
+      "file": "letter_r.png"
+    },
+    {
+      "name": "letter_s",
+      "file": "letter_s.png"
+    },
+    {
+      "name": "letter_spacing",
+      "file": "letter_spacing.png"
+    },
+    {
+      "name": "letter_t",
+      "file": "letter_t.png"
+    },
+    {
+      "name": "letter_text",
+      "file": "letter_text.png"
+    },
+    {
+      "name": "letter_u",
+      "file": "letter_u.png"
+    },
+    {
+      "name": "letter_v",
+      "file": "letter_v.png"
+    },
+    {
+      "name": "letter_w",
+      "file": "letter_w.png"
+    },
+    {
+      "name": "letter_x",
+      "file": "letter_x.png"
+    },
+    {
+      "name": "letter_y",
+      "file": "letter_y.png"
+    },
+    {
+      "name": "letter_z",
+      "file": "letter_z.png"
+    },
+    {
+      "name": "letters",
+      "file": "letters.png"
+    },
+    {
+      "name": "library",
+      "file": "library.png"
+    },
+    {
+      "name": "library_big",
+      "file": "library_big.png"
+    },
+    {
+      "name": "library_square",
+      "file": "library_square.png"
+    },
+    {
+      "name": "life_buoy",
+      "file": "life_buoy.png"
+    },
+    {
+      "name": "ligature",
+      "file": "ligature.png"
+    },
+    {
+      "name": "lightbulb",
+      "file": "lightbulb.png"
+    },
+    {
+      "name": "lightbulb_off",
+      "file": "lightbulb_off.png"
+    },
+    {
+      "name": "lighthouse",
+      "file": "lighthouse.png"
+    },
+    {
+      "name": "line_chart",
+      "file": "line_chart.png"
+    },
+    {
+      "name": "line_dot_bottom_vertical",
+      "file": "line_dot_bottom_vertical.png"
+    },
+    {
+      "name": "line_dot_left_horizontal",
+      "file": "line_dot_left_horizontal.png"
+    },
+    {
+      "name": "line_dot_right_horizontal",
+      "file": "line_dot_right_horizontal.png"
+    },
+    {
+      "name": "line_dot_top_vertical",
+      "file": "line_dot_top_vertical.png"
+    },
+    {
+      "name": "line_height",
+      "file": "line_height.png"
+    },
+    {
+      "name": "line_squiggle",
+      "file": "line_squiggle.png"
+    },
+    {
+      "name": "line_style",
+      "file": "line_style.png"
+    },
+    {
+      "name": "link",
+      "file": "link.png"
+    },
+    {
+      "name": "link_broken",
+      "file": "link_broken.png"
+    },
+    {
+      "name": "link_horizontal",
+      "file": "link_horizontal.png"
+    },
+    {
+      "name": "link_horizontal_broken",
+      "file": "link_horizontal_broken.png"
+    },
+    {
+      "name": "link_horizontal_off",
+      "file": "link_horizontal_off.png"
+    },
+    {
+      "name": "link_interlocked",
+      "file": "link_interlocked.png"
+    },
+    {
+      "name": "link_off",
+      "file": "link_off.png"
+    },
+    {
+      "name": "link2",
+      "file": "link2.png"
+    },
+    {
+      "name": "link2_off",
+      "file": "link2_off.png"
+    },
+    {
+      "name": "list",
+      "file": "list.png"
+    },
+    {
+      "name": "list_check",
+      "file": "list_check.png"
+    },
+    {
+      "name": "list_checks",
+      "file": "list_checks.png"
+    },
+    {
+      "name": "list_chevrons_down_up",
+      "file": "list_chevrons_down_up.png"
+    },
+    {
+      "name": "list_chevrons_up_down",
+      "file": "list_chevrons_up_down.png"
+    },
+    {
+      "name": "list_clock",
+      "file": "list_clock.png"
+    },
+    {
+      "name": "list_collapse",
+      "file": "list_collapse.png"
+    },
+    {
+      "name": "list_end",
+      "file": "list_end.png"
+    },
+    {
+      "name": "list_filter",
+      "file": "list_filter.png"
+    },
+    {
+      "name": "list_filter_plus",
+      "file": "list_filter_plus.png"
+    },
+    {
+      "name": "list_indent_decrease",
+      "file": "list_indent_decrease.png"
+    },
+    {
+      "name": "list_indent_increase",
+      "file": "list_indent_increase.png"
+    },
+    {
+      "name": "list_minus",
+      "file": "list_minus.png"
+    },
+    {
+      "name": "list_ordered",
+      "file": "list_ordered.png"
+    },
+    {
+      "name": "list_plus",
+      "file": "list_plus.png"
+    },
+    {
+      "name": "list_restart",
+      "file": "list_restart.png"
+    },
+    {
+      "name": "list_sort_ascending",
+      "file": "list_sort_ascending.png"
+    },
+    {
+      "name": "list_sort_descending",
+      "file": "list_sort_descending.png"
+    },
+    {
+      "name": "list_start",
+      "file": "list_start.png"
+    },
+    {
+      "name": "list_todo",
+      "file": "list_todo.png"
+    },
+    {
+      "name": "list_tree",
+      "file": "list_tree.png"
+    },
+    {
+      "name": "list_video",
+      "file": "list_video.png"
+    },
+    {
+      "name": "list_x",
+      "file": "list_x.png"
+    },
+    {
+      "name": "list_x_corner",
+      "file": "list_x_corner.png"
+    },
+    {
+      "name": "loader",
+      "file": "loader.png"
+    },
+    {
+      "name": "loader_pinwheel",
+      "file": "loader_pinwheel.png"
+    },
+    {
+      "name": "loader2",
+      "file": "loader2.png"
+    },
+    {
+      "name": "locate",
+      "file": "locate.png"
+    },
+    {
+      "name": "locate_fixed",
+      "file": "locate_fixed.png"
+    },
+    {
+      "name": "locate_off",
+      "file": "locate_off.png"
+    },
+    {
+      "name": "location_edit",
+      "file": "location_edit.png"
+    },
+    {
+      "name": "lock_keyhole",
+      "file": "lock_keyhole.png"
+    },
+    {
+      "name": "lock_keyhole_open",
+      "file": "lock_keyhole_open.png"
+    },
+    {
+      "name": "lock_open",
+      "file": "lock_open.png"
+    },
+    {
+      "name": "logs",
+      "file": "logs.png"
+    },
+    {
+      "name": "lollipop",
+      "file": "lollipop.png"
+    },
+    {
+      "name": "luggage",
+      "file": "luggage.png"
+    },
+    {
+      "name": "m_square",
+      "file": "m_square.png"
+    },
+    {
+      "name": "magnet",
+      "file": "magnet.png"
+    },
+    {
+      "name": "mail",
+      "file": "mail.png"
+    },
+    {
+      "name": "mail_alert",
+      "file": "mail_alert.png"
+    },
+    {
+      "name": "mail_badge",
+      "file": "mail_badge.png"
+    },
+    {
+      "name": "mail_check",
+      "file": "mail_check.png"
+    },
+    {
+      "name": "mail_clock",
+      "file": "mail_clock.png"
+    },
+    {
+      "name": "mail_dot",
+      "file": "mail_dot.png"
+    },
+    {
+      "name": "mail_exclamation_point",
+      "file": "mail_exclamation_point.png"
+    },
+    {
+      "name": "mail_minus",
+      "file": "mail_minus.png"
+    },
+    {
+      "name": "mail_open",
+      "file": "mail_open.png"
+    },
+    {
+      "name": "mail_pen",
+      "file": "mail_pen.png"
+    },
+    {
+      "name": "mail_plus",
+      "file": "mail_plus.png"
+    },
+    {
+      "name": "mail_question",
+      "file": "mail_question.png"
+    },
+    {
+      "name": "mail_question_mark",
+      "file": "mail_question_mark.png"
+    },
+    {
+      "name": "mail_search",
+      "file": "mail_search.png"
+    },
+    {
+      "name": "mail_send",
+      "file": "mail_send.png"
+    },
+    {
+      "name": "mail_warning",
+      "file": "mail_warning.png"
+    },
+    {
+      "name": "mail_x",
+      "file": "mail_x.png"
+    },
+    {
+      "name": "mailbox",
+      "file": "mailbox.png"
+    },
+    {
+      "name": "mails",
+      "file": "mails.png"
+    },
+    {
+      "name": "mango",
+      "file": "mango.png"
+    },
+    {
+      "name": "map",
+      "file": "map.png"
+    },
+    {
+      "name": "map_minus",
+      "file": "map_minus.png"
+    },
+    {
+      "name": "map_pin",
+      "file": "map_pin.png"
+    },
+    {
+      "name": "map_pin_check",
+      "file": "map_pin_check.png"
+    },
+    {
+      "name": "map_pin_check_inside",
+      "file": "map_pin_check_inside.png"
+    },
+    {
+      "name": "map_pin_house",
+      "file": "map_pin_house.png"
+    },
+    {
+      "name": "map_pin_minus",
+      "file": "map_pin_minus.png"
+    },
+    {
+      "name": "map_pin_minus_inside",
+      "file": "map_pin_minus_inside.png"
+    },
+    {
+      "name": "map_pin_off",
+      "file": "map_pin_off.png"
+    },
+    {
+      "name": "map_pin_pen",
+      "file": "map_pin_pen.png"
+    },
+    {
+      "name": "map_pin_plus",
+      "file": "map_pin_plus.png"
+    },
+    {
+      "name": "map_pin_plus_inside",
+      "file": "map_pin_plus_inside.png"
+    },
+    {
+      "name": "map_pin_search",
+      "file": "map_pin_search.png"
+    },
+    {
+      "name": "map_pin_x",
+      "file": "map_pin_x.png"
+    },
+    {
+      "name": "map_pin_x_inside",
+      "file": "map_pin_x_inside.png"
+    },
+    {
+      "name": "map_pinned",
+      "file": "map_pinned.png"
+    },
+    {
+      "name": "map_plus",
+      "file": "map_plus.png"
+    },
+    {
+      "name": "margin",
+      "file": "margin.png"
+    },
+    {
+      "name": "margin_bottom",
+      "file": "margin_bottom.png"
+    },
+    {
+      "name": "margin_horizontal",
+      "file": "margin_horizontal.png"
+    },
+    {
+      "name": "margin_left",
+      "file": "margin_left.png"
+    },
+    {
+      "name": "margin_right",
+      "file": "margin_right.png"
+    },
+    {
+      "name": "margin_top",
+      "file": "margin_top.png"
+    },
+    {
+      "name": "margin_vertical",
+      "file": "margin_vertical.png"
+    },
+    {
+      "name": "mars",
+      "file": "mars.png"
+    },
+    {
+      "name": "mars_stroke",
+      "file": "mars_stroke.png"
+    },
+    {
+      "name": "martini",
+      "file": "martini.png"
+    },
+    {
+      "name": "maximize",
+      "file": "maximize.png"
+    },
+    {
+      "name": "maximize2",
+      "file": "maximize2.png"
+    },
+    {
+      "name": "medal",
+      "file": "medal.png"
+    },
+    {
+      "name": "megaphone",
+      "file": "megaphone.png"
+    },
+    {
+      "name": "megaphone_off",
+      "file": "megaphone_off.png"
+    },
+    {
+      "name": "meh",
+      "file": "meh.png"
+    },
+    {
+      "name": "memory_stick",
+      "file": "memory_stick.png"
+    },
+    {
+      "name": "menu",
+      "file": "menu.png"
+    },
+    {
+      "name": "menu_square",
+      "file": "menu_square.png"
+    },
+    {
+      "name": "merge",
+      "file": "merge.png"
+    },
+    {
+      "name": "message_circle_alert",
+      "file": "message_circle_alert.png"
+    },
+    {
+      "name": "message_circle_check",
+      "file": "message_circle_check.png"
+    },
+    {
+      "name": "message_circle_code",
+      "file": "message_circle_code.png"
+    },
+    {
+      "name": "message_circle_dashed",
+      "file": "message_circle_dashed.png"
+    },
+    {
+      "name": "message_circle_dashed_check",
+      "file": "message_circle_dashed_check.png"
+    },
+    {
+      "name": "message_circle_exclamation_point",
+      "file": "message_circle_exclamation_point.png"
+    },
+    {
+      "name": "message_circle_heart",
+      "file": "message_circle_heart.png"
+    },
+    {
+      "name": "message_circle_more",
+      "file": "message_circle_more.png"
+    },
+    {
+      "name": "message_circle_off",
+      "file": "message_circle_off.png"
+    },
+    {
+      "name": "message_circle_plus",
+      "file": "message_circle_plus.png"
+    },
+    {
+      "name": "message_circle_question",
+      "file": "message_circle_question.png"
+    },
+    {
+      "name": "message_circle_question_mark",
+      "file": "message_circle_question_mark.png"
+    },
+    {
+      "name": "message_circle_reply",
+      "file": "message_circle_reply.png"
+    },
+    {
+      "name": "message_circle_text",
+      "file": "message_circle_text.png"
+    },
+    {
+      "name": "message_circle_warning",
+      "file": "message_circle_warning.png"
+    },
+    {
+      "name": "message_circle_x",
+      "file": "message_circle_x.png"
+    },
+    {
+      "name": "message_square",
+      "file": "message_square.png"
+    },
+    {
+      "name": "message_square_alert",
+      "file": "message_square_alert.png"
+    },
+    {
+      "name": "message_square_check",
+      "file": "message_square_check.png"
+    },
+    {
+      "name": "message_square_code",
+      "file": "message_square_code.png"
+    },
+    {
+      "name": "message_square_dashed",
+      "file": "message_square_dashed.png"
+    },
+    {
+      "name": "message_square_diff",
+      "file": "message_square_diff.png"
+    },
+    {
+      "name": "message_square_dot",
+      "file": "message_square_dot.png"
+    },
+    {
+      "name": "message_square_exclamation_point",
+      "file": "message_square_exclamation_point.png"
+    },
+    {
+      "name": "message_square_heart",
+      "file": "message_square_heart.png"
+    },
+    {
+      "name": "message_square_lock",
+      "file": "message_square_lock.png"
+    },
+    {
+      "name": "message_square_more",
+      "file": "message_square_more.png"
+    },
+    {
+      "name": "message_square_off",
+      "file": "message_square_off.png"
+    },
+    {
+      "name": "message_square_plus",
+      "file": "message_square_plus.png"
+    },
+    {
+      "name": "message_square_quote",
+      "file": "message_square_quote.png"
+    },
+    {
+      "name": "message_square_reply",
+      "file": "message_square_reply.png"
+    },
+    {
+      "name": "message_square_share",
+      "file": "message_square_share.png"
+    }
+  ]
+}
