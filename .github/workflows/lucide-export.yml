@@ -38,20 +38,11 @@ jobs:
           ICON_SIZE: ${{ inputs.icon_size }}
         run: node .github/scripts/export-lucide-png.mjs
 
-      - name: Package complete icon collection
-        run: |
-          cd dist
-          zip -qr ../lucide-all-icons-png.zip lucide-png
-          cd ..
-
       - name: Upload PNG collection
         uses: actions/upload-artifact@v4
         with:
           name: lucide-all-icons-png
-          path: |
-            lucide-all-icons-png.zip
-            dist/lucide-png/manifest.csv
-            dist/lucide-png/README.txt
+          path: dist/lucide-png/
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
