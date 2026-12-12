@@ -6,7 +6,7 @@ import {
 import { prisma } from "../database/client.js";
 import { config } from "../config.js";
 import { askPolarisAI } from "./ai.js";
-import { createLevelsLeaderboardCard } from "./cards.js";
+import { createLevelsLeaderboardCard, createRankCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
 import { getAppEmoji } from "./emojis.js";
 
@@ -83,10 +83,13 @@ export async function handlePrefixParity(message: Message, command: string, args
     }
 
     if (command === "rank") {
-      const target = mentionUser(message, args[0]);
-      const userId = target?.id ?? message.author.id;
-      const profile = await prisma.levelProfile.findUnique({ where: { guildId_userId: { guildId: guild.id, userId } } });
-      return fail(message, profile ? `**<@${userId}>** · Level **${profile.level}** · ${profile.xp}/${100 + profile.level * 50} XP` : "That member has not earned XP yet.");
+      const target = message.mentions.users.first() ?? message.author;
+      const profile = await prisma.levelProfile.findUnique({ where: { guildId_userId: { guildId: guild.id, userId: target.id } } });
+      const level = profile?.level ?? 0, xp = profile?.xp ?? 0, nextLevelXp = 100 + level * 50;
+      const ahead = await prisma.levelProfile.count({ where: { guildId: guild.id, OR: [{ level: { gt: level } }, { level, xp: { gt: xp } }] } });
+      const card = await createRankCard({ username: target.globalName ?? target.username, avatarUrl: target.displayAvatarURL({ extension: "png", size: 256 }), level, xp, nextLevelXp, rank: ahead + 1 });
+      await message.reply({ components: [card.container], files: [card.attachment], flags: card.flags });
+      return true;
     }
 
     if (command === "levels") {
