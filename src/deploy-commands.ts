@@ -153,6 +153,12 @@ const registeredNames = commands.map(command => command.name);
 if (commands.length > 100) throw new Error("Discord allows at most 100 global slash commands; found " + commands.length + ".");
 if (new Set(registeredNames).size !== registeredNames.length) throw new Error("Duplicate slash command names detected.");
 
+const polarisGuildCommands = [
+  new SlashCommandBuilder().setName("server").setDescription("Show Polaris SMP Java server status."),
+  new SlashCommandBuilder().setName("ai").setDescription("Ask the Polaris AI assistant.")
+    .addStringOption(o => o.setName("prompt").setDescription("What would you like to ask?").setRequired(true).setMaxLength(1500))
+].map(command => command.toJSON());
+
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
 if (config.DISCORD_GUILD_ID) {
   await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, config.DISCORD_GUILD_ID), { body: commands });
