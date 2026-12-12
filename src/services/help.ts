@@ -62,14 +62,14 @@ export function buildHelpPanel(avatarUrl: string, selected?: string, guildId?: s
     container.addSectionComponents(
       new SectionBuilder()
         .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-          `${getAppEmoji("circle_help")} ## Continue Help Panel\nSelect a category from the dropdown menu below to explore commands.`
+          `## ${getAppEmoji("circle_help")} Continue Help Panel\nSelect a category from the dropdown menu below to explore commands.`
         ))
         .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl))
     );
   } else {
     container.addSectionComponents(
       new SectionBuilder()
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${getAppEmoji(categoryIcons[category.value] ?? "circle_help")} ${category.body}`))
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${category.body.replace(/^(#{1,6}\s+)/, `$1${getAppEmoji(categoryIcons[category.value] ?? "circle_help")} `)}`))
         .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl))
     );
   }
