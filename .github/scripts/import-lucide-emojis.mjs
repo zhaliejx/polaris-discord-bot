@@ -13,6 +13,7 @@ const destination = resolve("src/emojis");
 
 // Put common bot/UI symbols first, then fill the remaining slots alphabetically.
 // The importer never copies more than MAX_SELECTED PNGs from the source archive.
+// Discord upload is handled separately by the bot at runtime.
 const priority = [
   "activity", "alert-circle", "alert-triangle", "arrow-left", "arrow-right",
   "audio-lines", "badge-check", "ban", "bell", "check", "check-circle",
