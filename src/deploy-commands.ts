@@ -161,15 +161,16 @@ const polarisGuildCommands = [
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
 const POLARIS_GUILD_ID = "1412296761355014156";
-if (config.DISCORD_GUILD_ID) {
-  const body = config.DISCORD_GUILD_ID === POLARIS_GUILD_ID ? [...commands, ...polarisGuildCommands] : commands;
-  await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, config.DISCORD_GUILD_ID), { body });
-  console.log("Guild commands deployed.");
-} else {
-  await rest.put(Routes.applicationCommands(config.DISCORD_CLIENT_ID), { body: commands });
-  console.log("Global commands deployed. Global command updates can take time to appear.");
-}
-if (config.DISCORD_GUILD_ID !== POLARIS_GUILD_ID) {
-  await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, POLARIS_GUILD_ID), { body: polarisGuildCommands });
-}
-console.log("Polaris-only commands deployed to the Polaris SMP guild.");
+
+// Keep the shared command set global (maximum 100). Polaris-only commands
+// are registered separately in the Polaris guild and never consume the
+// shared global command quota.
+await rest.put(Routes.applicationCommands(config.DISCORD_CLIENT_ID), { body: commands });
+console.log(`Global commands deployed: ${commands.length}/100.`);
+
+// PUT replaces the guild's existing command set, which also removes any
+// stale copies of the shared commands previously deployed to this guild.
+await rest.put(Routes.applicationGuildCommands(config.DISCORD_CLIENT_ID, POLARIS_GUILD_ID), {
+  body: polarisGuildCommands
+});
+console.log(`Polaris-only commands deployed: ${polarisGuildCommands.length}.`);
