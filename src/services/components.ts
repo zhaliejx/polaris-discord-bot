@@ -33,7 +33,11 @@ function panelEmoji(content: string): string {
 function normalizeMarkdownHeadings(content: string): string {
   return content.split("\n").map(line => {
     const match = line.match(/^(\s{0,3})(<a?:[A-Za-z0-9_]+:\d+>|[\p{Extended_Pictographic}\uFE0F]+)\s+(#{1,6}\s+.*)$/u);
-    return match ? match[1] + match[3] + " " + match[2] : line;
+    if (!match) return line;
+    const indent = match[1] ?? "";
+    const emoji = match[2] ?? "";
+    const heading = match[3] ?? "";
+    return indent + heading + " " + emoji;
   }).join("\n");
 }
 /** Build a Discord Components V2 text surface with a feature-matched application emoji. */
