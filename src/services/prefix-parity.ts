@@ -8,6 +8,7 @@ import { config } from "../config.js";
 import { askPolarisAI } from "./ai.js";
 import { createLevelsLeaderboardCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
+import { getAppEmoji } from "./emojis.js";
 
 const money = (value: bigint | number) => Number(value).toLocaleString("en-US");
 const mentionUser = (message: Message, token?: string) =>
@@ -308,7 +309,7 @@ export async function handlePrefixParity(message: Message, command: string, args
         return fail(message, `Usage: \`${config.PREFIX}giveaway "prize" minutes [winners] [#channel]\``);
       }
       const record = await prisma.giveaway.create({ data: { guildId: guild.id, channelId: channel.id, prize, winners, endsAt: new Date(Date.now() + minutes * 60_000), createdBy: message.author.id } });
-      const posted = await (channel as TextChannel).send({ components: [polarisPanel(`## Polaris Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(record.endsAt.getTime() / 1000)}:R>\nReact with 🎉 to enter.\n-# Giveaway ID: ${record.id}`)], flags: MessageFlags.IsComponentsV2 });
+      const posted = await (channel as TextChannel).send({ components: [polarisPanel(`## Polaris Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(record.endsAt.getTime() / 1000)}:R>\nReact with ${getAppEmoji("gift")} to enter.\n-# Giveaway ID: ${record.id}`)], flags: MessageFlags.IsComponentsV2 });
       await posted.react("🎉");
       await prisma.giveaway.update({ where: { id: record.id }, data: { messageId: posted.id } });
       return fail(message, `Giveaway posted in <#${channel.id}>.`);

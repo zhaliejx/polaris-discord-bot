@@ -22,7 +22,8 @@ function panelEmoji(content: string): string {
     [/setting|configuration|dashboard/, "settings"],
     [/error|failed|could not|unavailable|invalid|not found|permission required/, "alert_triangle"],
     [/success|saved|created|updated|enabled|disabled|completed/, "check_circle"],
-    [/help|command/, "circle_help"]
+    [/help|command/, "circle_help"],
+    [/pong|latency|ping/, "activity"]
   ];
   for (const [pattern, name] of rules) if (pattern.test(value)) return getAppEmoji(name);
   return getAppEmoji("sparkles");

@@ -3,7 +3,7 @@ import {
   ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, MessageFlags, type TextChannel, type Message
 } from "discord.js";
 import { logger } from "./services/logger.js";
-import { syncApplicationEmojis } from "./services/emojis.js";
+import { syncApplicationEmojis, getAppEmoji } from "./services/emojis.js";
 import { prisma } from "./database/client.js";
 import { dispatchRegisteredCommand } from "./commands/registry.js";
 import { buildHelpPanel, HELP_COMPONENT_FLAGS } from "./services/help.js";
@@ -178,7 +178,7 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.deferReply();
       const roundTrip = Date.now() - startedAt;
       const gateway = client.ws.ping;
-      await interaction.editReply(`🏓 **Pong!**\nGateway latency: **${gateway >= 0 ? gateway + "ms" : "Unavailable"}**\nCommand round-trip: **${roundTrip}ms**`);
+      await interaction.editReply(`${getAppEmoji("activity")} **Pong!**\nGateway latency: **${gateway >= 0 ? gateway + "ms" : "Unavailable"}**\nCommand round-trip: **${roundTrip}ms**`);
       return;
     }
     if (command === "server") {

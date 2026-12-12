@@ -142,7 +142,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     if (!channel || channel.type !== ChannelType.GuildText) { await i.reply({ content: "Choose a server text channel.", ephemeral: true }); return true; }
     const textChannel = channel as TextChannel;
     const g = await prisma.giveaway.create({ data: { guildId: i.guildId, channelId: textChannel.id, prize, winners, endsAt: new Date(Date.now()+minutes*60_000), createdBy: i.user.id } });
-    const msg = await textChannel.send({ components: [polarisPanel(`## Polaris Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with ${getAppEmoji("gift", "🎉")} to enter.\n-# Giveaway ID: ${g.id}`)], flags: 1 << 15 });
+    const msg = await textChannel.send({ components: [polarisPanel(`## Polaris Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with ${getAppEmoji("gift")} to enter.\n-# Giveaway ID: ${g.id}`)], flags: 1 << 15 });
     await msg.react("🎉");
     await prisma.giveaway.update({ where: { id: g.id }, data: { messageId: msg.id } });
     await i.reply({ content: `Giveaway posted in <#${textChannel.id}>.` });
