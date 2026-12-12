@@ -18,20 +18,13 @@ let syncedApplicationEmojis: ApplicationEmoji[] = [];
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 function safeEmojiName(filename: string): string {
-  return basename(filename, extname(filename))
-    .toLowerCase()
-    .replace(/[^a-z0-9_]/g, "_")
-    .replace(/_+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, 32);
+  return basename(filename, extname(filename)).toLowerCase()
+    .replace(/[^a-z0-9_]/g, "_").replace(/_+/g, "_")
+    .replace(/^_+|_+$/g, "").slice(0, 32);
 }
 
 async function request(url: string, init: RequestInit = {}): Promise<Response> {
-  const headers = {
-    Authorization: `Bot ${config.DISCORD_TOKEN}`,
-    "Content-Type": "application/json",
-    ...init.headers
-  };
+  const headers = { Authorization: `Bot ${config.DISCORD_TOKEN}`, "Content-Type": "application/json", ...init.headers };
   for (let attempt = 0; attempt < 6; attempt++) {
     const response = await fetch(url, { ...init, headers });
     if (response.status === 429) {
@@ -40,10 +33,7 @@ async function request(url: string, init: RequestInit = {}): Promise<Response> {
       await wait(Math.max(1, retryAfter * 1000) + 150);
       continue;
     }
-    if (response.status >= 500 && attempt < 5) {
-      await wait(500 * (attempt + 1));
-      continue;
-    }
+    if (response.status >= 500 && attempt < 5) { await wait(500 * (attempt + 1)); continue; }
     return response;
   }
   throw new Error("Discord application emoji API remained rate-limited after six attempts");
@@ -56,27 +46,31 @@ async function listApplicationEmojis(): Promise<ApplicationEmoji[]> {
   return Array.isArray(payload.items) ? payload.items : [];
 }
 
-async function readAssets(): Promise<EmojiAsset[]> {
+async function walkPngs(directory: string): Promise<string[]> {
+  const result: string[] = [];
   let entries;
-  try {
-    entries = await readdir(ASSET_DIRECTORY, { withFileTypes: true });
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      logger.warn({ directory: ASSET_DIRECTORY }, "Emoji asset directory is missing; run the Lucide import workflow first");
-      return [];
-    }
+  try { entries = await readdir(directory, { withFileTypes: true }); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return result;
     throw error;
   }
-
-  const assets: EmojiAsset[] = [];
   for (const entry of entries) {
-    if (!entry.isFile() || extname(entry.name).toLowerCase() !== ".png") continue;
-    const name = safeEmojiName(entry.name);
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) result.push(...await walkPngs(path));
+    else if (entry.isFile() && extname(entry.name).toLowerCase() === ".png") result.push(path);
+  }
+  return result;
+}
+
+async function readAssets(): Promise<EmojiAsset[]> {
+  const paths = await walkPngs(ASSET_DIRECTORY);
+  const assets: EmojiAsset[] = [];
+  for (const path of paths) {
+    const name = safeEmojiName(path);
     if (name.length < 2) continue;
-    const path = join(ASSET_DIRECTORY, entry.name);
     const data = await readFile(path);
     if (!data.length || data.length > IMAGE_LIMIT_BYTES) {
-      logger.warn({ name, bytes: data.length }, "Skipping application emoji outside Discord's 256 KiB image limit");
+      logger.warn({ name, bytes: data.length, path }, "Skipping application emoji outside Discord's 256 KiB image limit");
       continue;
     }
     assets.push({ name, path, data });
@@ -96,8 +90,7 @@ export function getApplicationEmojiMention(name: string): string {
 export function getApplicationEmojiPrompt(): string {
   if (!syncedApplicationEmojis.length) return "";
   const available = syncedApplicationEmojis.slice(0, 80)
-    .map(emoji => `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>`)
-    .join(" ");
+    .map(emoji => `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>`).join(" ");
   return `\nAvailable Continue application emojis (use these exact tokens): ${available}\nUse one or two relevant emojis naturally in casual replies. Keep technical instructions, moderation incidents, and serious topics restrained; never spam emojis.`;
 }
 
@@ -115,7 +108,6 @@ async function writeManifest(emojis: ApplicationEmoji[]): Promise<void> {
 }
 
 export async function syncApplicationEmojis(): Promise<void> {
-  // Fetch first so an interrupted sync always starts from Discord's source of truth.
   syncedApplicationEmojis = await listApplicationEmojis();
   await writeManifest(syncedApplicationEmojis);
 
@@ -129,14 +121,10 @@ export async function syncApplicationEmojis(): Promise<void> {
   let uploaded = 0;
   let skipped = assets.length - pending.length;
   let failed = 0;
-
   for (const asset of pending) {
     const response = await request(API_ENDPOINT, {
       method: "POST",
-      body: JSON.stringify({
-        name: asset.name,
-        image: `data:image/png;base64,${asset.data.toString("base64")}`
-      })
+      body: JSON.stringify({ name: asset.name, image: `data:image/png;base64,${asset.data.toString("base64")}` })
     });
     if (response.ok) {
       const created = await response.json() as ApplicationEmoji;
@@ -145,27 +133,18 @@ export async function syncApplicationEmojis(): Promise<void> {
       uploaded++;
     } else {
       failed++;
-      logger.warn({ emoji: asset.name, status: response.status, response: (await response.text()).slice(0, 300) }, "Application emoji upload failed");
+      logger.warn({ emoji: asset.name, path: asset.path, status: response.status, response: (await response.text()).slice(0, 300) }, "Application emoji upload failed");
     }
-    // Keep requests serialized and leave room for Discord's route-specific rate limits.
     await wait(450);
     if (uploaded > 0 && uploaded % 100 === 0) {
       logger.info({ uploaded, remaining: pending.length - uploaded, available: syncedApplicationEmojis.length }, "Application emoji upload progress");
     }
   }
 
-  // Refresh after uploads so the root manifest includes every successfully created emoji
-  // and also preserves unrelated application emojis already present in Discord.
   syncedApplicationEmojis = await listApplicationEmojis();
   await writeManifest(syncedApplicationEmojis);
-
   logger.info({
-    assets: assets.length,
-    uploadLimit,
-    uploaded,
-    skipped,
-    failed,
-    available: syncedApplicationEmojis.length,
-    manifest: "emoji-id.txt"
+    assets: assets.length, categories: [...new Set(assets.map(asset => asset.path.split("/").slice(-2, -1)[0]))],
+    uploadLimit, uploaded, skipped, failed, available: syncedApplicationEmojis.length, manifest: "emoji-id.txt"
   }, "Continue application emoji synchronization complete");
 }

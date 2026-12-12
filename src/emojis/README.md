@@ -1,13 +1,22 @@
-<!-- © Shun - Polaris Dev All rights reserve -->
-# Polaris Lucide application emoji assets
+# Continue Lucide emoji assets
 
-The GitHub Actions workflow imports a curated subset of the supplied Lucide PNG archive. It selects common bot/UI icons first and then fills the remaining slots alphabetically, with a hard cap of 1,500 PNGs.
+The importer selects at most 1,500 PNG icons from `Reference Folder/lucide-all-icons-png.zip` and stores them in category subfolders.
 
-Generated files:
-- `manifest.json` — selected source asset names and filenames.
-- `registry.ts` — typed source asset lookup.
-- `*.png` — only the selected images.
+## Categories
 
-At runtime, Continue uploads missing images to its own Discord application emoji collection. Existing application emojis are preserved. The bot writes the live `name | id | Discord mention` registry to the repository-root `emoji-id.txt` file.
+- `status/` — success, errors, warnings, loading and state indicators
+- `moderation/` — safety, permissions, bans and moderation
+- `music/` — playback, queues, audio and controls
+- `community/` — tickets, messages, welcome, suggestions and giveaways
+- `minecraft/` — server, game, network and infrastructure
+- `economy/` — wallet, currency, rewards, ranks and statistics
+- `ai/` — assistant, prompts, code and intelligence
+- `dashboard/` — panels, charts, settings and administration
+- `users/` — profiles, members and identity
+- `files/` — documents, folders and attachments
+- `developer/` — Git, code, terminal and integrations
+- `utilities/` — general-purpose tools and navigation
 
-`APP_EMOJI_MAX` controls the maximum number of new uploads (default 1500, maximum 1500). Discord's application-wide 2,000 emoji limit is also enforced. Set it to `0` to disable new uploads while still refreshing the live manifest.
+`manifest.json` records each icon's category and relative file path. `registry.ts` provides typed lookup paths. The runtime uploader recursively scans all category folders, uploads selected PNGs to the Discord application, and writes the live Discord IDs to the root `emoji-id.txt`.
+
+The importer is deterministic and never selects more than 1,500 unique icon names.
