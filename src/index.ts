@@ -3,7 +3,6 @@ import {
 } from "discord.js";
 import { PrismaClient } from "@prisma/client";
 import { logger } from "./services/logger.js";
-import { syncApplicationEmojis } from "./services/emojis.js";
 import { buildHelpPanel, HELP_COMPONENT_FLAGS } from "./services/help.js";
 import { config } from "./config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./services/minecraft.js";
@@ -80,7 +79,6 @@ async function refreshServerStatusMessages(): Promise<void> {
 
 client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag, node: process.version }, "Continue is online");
-  void syncApplicationEmojis().catch(error => logger.error({ error }, "Application emoji synchronization failed"));
   readyClient.user.setStatus("online");
   readyClient.user.setActivity("Polaris SMP", { type: ActivityType.Streaming, url: "https://twitch.tv/discord" });
   startDashboard(readyClient);
