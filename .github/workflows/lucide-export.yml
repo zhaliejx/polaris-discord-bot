@@ -1,0 +1,57 @@
+name: Export All Lucide Icons (PNG)
+
+on:
+  workflow_dispatch:
+    inputs:
+      icon_size:
+        description: "PNG dimensions"
+        required: true
+        default: "256"
+        type: choice
+        options:
+          - "128"
+          - "256"
+          - "512"
+
+permissions:
+  contents: read
+
+jobs:
+  export-icons:
+    name: Download and convert every Lucide icon
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install official Lucide package and PNG renderer
+        run: npm install --no-save --no-package-lock lucide@latest sharp@latest
+
+      - name: Export all icons as transparent PNGs
+        env:
+          ICON_SIZE: ${{ inputs.icon_size }}
+        run: node .github/scripts/export-lucide-png.mjs
+
+      - name: Package complete icon collection
+        run: |
+          cd dist
+          zip -qr ../lucide-all-icons-png.zip lucide-png
+          cd ..
+
+      - name: Upload PNG collection
+        uses: actions/upload-artifact@v4
+        with:
+          name: lucide-all-icons-png
+          path: |
+            lucide-all-icons-png.zip
+            dist/lucide-png/manifest.csv
+            dist/lucide-png/README.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
