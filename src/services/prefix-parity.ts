@@ -223,7 +223,8 @@ export async function handlePrefixParity(message: Message, command: string, args
       return fail(message, "Your suggestion has been submitted for review.");
     }
 
-    if (command === "ai") {\n      if (guild.id !== "1412296761355014156") return fail(message, "This command is only available in the Polaris SMP community.");
+    if (command === "ai") {
+      if (guild.id !== "1412296761355014156") return fail(message, "This command is only available in the Polaris SMP community.");
       const answer = await askPolarisAI(input, guild.id, message.author.id);
       const chunks = answer.match(/[\s\S]{1,1900}/g) ?? ["I couldn't generate a response."];
       for (const chunk of chunks) await message.reply({ content: chunk, allowedMentions: { repliedUser: false } });
