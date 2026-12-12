@@ -85,11 +85,11 @@ client.once("ready", (readyClient) => {
   logger.info({ tag: readyClient.user.tag, node: process.version }, "Continue is online");
   void syncApplicationEmojis().catch(error => logger.error({ error }, "Application emoji synchronization failed"));
   readyClient.user.setStatus("online");
-  readyClient.user.setActivity("Polaris SMP", { type: ActivityType.Streaming, url: "https://twitch.tv/discord" });
+  readyClient.user.setActivity("Discord communities", { type: ActivityType.Watching });
   startDashboard(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
-  void refreshServerStatusMessages().catch(error => logger.error({ error }, "Initial Minecraft status check failed"));
+  if (config.DISCORD_GUILD_ID === "1412296761355014156") void refreshServerStatusMessages().catch(error => logger.error({ error }, "Initial Minecraft status check failed"));
   const minecraftTimer = setInterval(() => {
     void refreshServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status refresh failed"));
   }, config.STATUS_POLL_INTERVAL_SECONDS * 1000);
@@ -149,7 +149,7 @@ client.on("interactionCreate", async (interaction) => {
   enforceComponentsV2(interaction);
   try {
     if (interaction.isStringSelectMenu() && interaction.customId === "help:category") {
-      await interaction.update({ components: [buildHelpPanel((client.user?.displayAvatarURL() ?? ""), interaction.values[0])], flags: HELP_COMPONENT_FLAGS });
+      await interaction.update({ components: [buildHelpPanel((client.user?.displayAvatarURL() ?? ""), interaction.values[0], interaction.guildId ?? undefined)], flags: HELP_COMPONENT_FLAGS });
       return;
     }
     if (interaction.isButton()) {
@@ -191,7 +191,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "help") {
-      await interaction.reply({ components: [buildHelpPanel((client.user?.displayAvatarURL() ?? ""))], flags: HELP_COMPONENT_FLAGS });
+      await interaction.reply({ components: [buildHelpPanel((client.user?.displayAvatarURL() ?? ""), undefined, interaction.guildId ?? undefined)], flags: HELP_COMPONENT_FLAGS });
       return;
     }
     if (command === "ai") {
@@ -201,6 +201,39 @@ client.on("interactionCreate", async (interaction) => {
       const chunks = chunkAiResponse(answer);
       await interaction.editReply(chunks[0] || "I couldn't generate a response. Please try again.");
       for (const chunk of chunks.slice(1)) await interaction.followUp({ content: chunk });
+      return;
+    }
+    if (["hug", "slap", "kiss", "kill"].includes(command)) {
+      const target = interaction.options.getUser("user", true);
+      if (target.id === interaction.user.id && command !== "hug") {
+        await interaction.reply({ content: "Choose someone else for this one.", ephemeral: true });
+        return;
+      }
+      await interaction.deferReply();
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 7000);
+        const response = await fetch("https://api.waifu.pics/sfw/" + command, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (!response.ok) throw new Error("GIF service returned " + response.status);
+        const payload = await response.json() as { url?: string };
+        if (!payload.url || !/^https:\/\//.test(payload.url)) throw new Error("GIF service returned no valid URL");
+        const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "defeats" };
+        await interaction.editReply({ content: "**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**.", embeds: [{ image: { url: payload.url } }] });
+      } catch {
+        await interaction.editReply("The anime GIF service is temporarily unavailable. Please try again shortly.");
+      }
+      return;
+    }
+    if (command === "rate") {
+      const target = interaction.options.getUser("user", true);
+      const category = interaction.options.getString("category", true);
+      const ownerId = config.OWNER_ID;
+      const score = ownerId && target.id === ownerId ? 100 : Math.floor(Math.random() * 101);
+      const labels: Record<string, string> = { iq: "IQ", cuteness: "Cuteness", handsome: "Handsome", femboy: "Femboy", rizz: "Rizz", friendship: "Friendship", chaos: "Chaos" };
+      const label = labels[category] ?? "Rating";
+      const verdict = score === 100 ? "Absolutely flawless. No further testing required." : score >= 80 ? "Outstanding result." : score >= 50 ? "Not bad at all." : score >= 25 ? "There is room for improvement." : "The calculator has concerns.";
+      await interaction.reply({ content: "## " + label + " rating\n**" + target.username + "** scores **" + score + "/100**.\n" + verdict });
       return;
     }
     if (command === "ticket") { await createTicket(interaction); return; }
