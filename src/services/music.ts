@@ -7,22 +7,24 @@ import { createPolarisCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
 import { config } from "../config.js";
 import { logger } from "./logger.js";
+import { getAppEmoji } from "./emojis.js";
 
-// Small built-in fallbacks for music status text; the uploaded Lucide pack remains separate.
+// Resolve dynamically so the uploaded registry is available after startup synchronization.
 const icon = {
-  warning: "⚠️",
-  headphones: "🎧",
-  success: "✅",
-  queue: "📜",
-  auto: "♾️",
-  loop: "🔁",
-  volume: "🔊",
-  shuffle: "🔀",
-  stop: "⏹️",
-  skip: "⏭️",
-  previous: "⏮️",
-  pause: "⏸️",
-  play: "▶️"
+  get warning() { return getAppEmoji("alert_triangle", "⚠️"); },
+  get headphones() { return getAppEmoji("headphones", "🎧"); },
+  get success() { return getAppEmoji("check_circle", "✅"); },
+  get queue() { return getAppEmoji("list_music", "📜"); },
+  get auto() { return getAppEmoji("infinity", "♾️"); },
+  get loop() { return getAppEmoji("refresh_cw", "🔁"); },
+  get volume() { return getAppEmoji("volume2", "🔊"); },
+  get shuffle() { return getAppEmoji("arrow_down_up", "🔀"); },
+  get stop() { return getAppEmoji("stop_circle", "⏹️"); },
+  get skip() { return getAppEmoji("skip_forward", "⏭️"); },
+  get previous() { return getAppEmoji("skip_back", "⏮️"); },
+  get pause() { return getAppEmoji("pause", "⏸️"); },
+  get play() { return getAppEmoji("play", "▶️"); },
+  get track() { return getAppEmoji("music", "🎶"); }
 } as const;
 
 type TrackInfo = { encoded: string; title: string; author: string; uri?: string; duration?: number; album?: string; genre?: string; tags?: string[] };
@@ -94,7 +96,7 @@ async function updateVoiceStatus(guildId: string, status: string | null): Promis
   }
 }
 function trackLine(track: TrackInfo, index?: number): string {
-  const prefix = index === undefined ? "🎶" : `**${index}.**`;
+  const prefix = index === undefined ? icon.track : `**${index}.**`;
   const duration = track.duration ? ` · ${Math.floor(track.duration / 60000)}:${String(Math.floor(track.duration / 1000) % 60).padStart(2, "0")}` : "";
   return `${prefix} **${track.title}** — ${track.author}${duration}`;
 }
@@ -313,7 +315,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "stay" && !interaction.options.getBoolean("enabled", true)) {
     stay247.delete(guildId);
     await updateVoiceStatus(guildId, null);
-    await interaction.reply({ content: "✅ **24/7 mode disabled.** Use /leave whenever you want me to disconnect." });
+    await interaction.reply({ content: `${icon.success} **24/7 mode disabled.** Use /leave whenever you want me to disconnect.` });
     return;
   }
   if (command === "play" || command === "join" || command === "stay") {
@@ -347,7 +349,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "autoplay") {
     const enabled = interaction.options.getBoolean("enabled", true);
     if (enabled) autoPlay.add(guildId); else autoPlay.delete(guildId);
-    await interaction.reply({ content: `${enabled ? "♾️ Autoplay enabled" : "⏹️ Autoplay disabled"}. ${enabled ? "When your queue ends, I’ll find another SoundCloud track." : "I’ll stop when your queue is empty."}` }); return;
+    await interaction.reply({ content: `${enabled ? "♾️ Autoplay enabled" : `${icon.stop} Autoplay disabled`}. ${enabled ? "When your queue ends, I’ll find another SoundCloud track." : "I’ll stop when your queue is empty."}` }); return;
   }
   if (command === "queue") {
     const queue = queues.get(guildId) ?? [];
@@ -450,7 +452,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   } else if (command === "seek") {
     const seconds = interaction.options.getInteger("seconds", true);
     await player.seekTo(seconds * 1000); seekClock(guildId, seconds * 1000); await updateMusicCard(guildId, currentTracks.get(guildId) ?? null);
-    await interaction.reply({ content: `⏩ Seeked to **${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}**.` });
+    await interaction.reply({ content: `${getAppEmoji("fast_forward", "⏩")} Seeked to **${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}**.` });
   }
 }
 export async function handleMusicButton(interaction: ButtonInteraction, shoukaku: Shoukaku | null): Promise<void> {

@@ -1,11 +1,41 @@
 import { ContainerBuilder, MessageFlags, TextDisplayBuilder } from "discord.js";
+import { getAppEmoji } from "./emojis.js";
 
 /** Build a Discord Components V2 text surface for all user-facing bot output. */
+function panelEmoji(content: string): string {
+  const value = content.toLowerCase();
+  const rules: Array<[RegExp, string]> = [
+    [/giveaway|give away/, "gift"],
+    [/music|soundcloud|now playing|queue|playback|lyrics|album/, "music"],
+    [/ticket|support/, "ticket"],
+    [/suggestion/, "message_square"],
+    [/welcome|new member|joined the server/, "users"],
+    [/level|rank|xp|leaderboard/, "trophy"],
+    [/economy|balance|wallet|bank|coins?|deposit|withdraw|transfer/, "coins"],
+    [/minecraft|java edition|server status|players online|polaris smp/, "server"],
+    [/automod|anti.?raid|anti.?nuke|moderation|ban|kick|timeout|warning|security/, "shield_check"],
+    [/ai assistant|artificial intelligence|assistant/, "brain"],
+    [/poll|vote/, "chart_no_axes_column"],
+    [/reminder|scheduled|timestamp/, "clock"],
+    [/file|attachment|transcript/, "file_text"],
+    [/role|member|user|profile/, "user"],
+    [/setting|configuration|dashboard/, "settings"],
+    [/error|failed|could not|unavailable|invalid|not found|permission required/, "alert_triangle"],
+    [/success|saved|created|updated|enabled|disabled|completed/, "check_circle"],
+    [/help|command/, "circle_help"]
+  ];
+  for (const [pattern, name] of rules) if (pattern.test(value)) return getAppEmoji(name);
+  return getAppEmoji("sparkles");
+}
+
+/** Build a Discord Components V2 text surface with a feature-matched application emoji. */
 export function polarisPanel(content: string, _accent = 0xff3030): ContainerBuilder {
   const safe = (content || " ").slice(0, 3900);
+  const icon = panelEmoji(safe);
+  const decorated = icon ? `${icon} ${safe}` : safe;
   return new ContainerBuilder()
     .setAccentColor(0xff3030)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(safe));
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(decorated.slice(0, 3900)));
 }
 
 /** Convert legacy interaction payloads to Components V2 while preserving visibility and attachments. */

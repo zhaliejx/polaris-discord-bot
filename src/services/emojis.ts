@@ -4,6 +4,7 @@ import { basename, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "../config.js";
 import { logger } from "./logger.js";
+import { APPLICATION_EMOJI_IDS } from "./emoji-ids.js";
 
 type ApplicationEmoji = { id: string; name: string; animated?: boolean };
 type EmojiAsset = { name: string; path: string; data: Buffer };
@@ -13,7 +14,7 @@ const IMAGE_LIMIT_BYTES = 256 * 1024;
 const ASSET_DIRECTORY = fileURLToPath(new URL("../../src/emojis/", import.meta.url));
 const MANIFEST_PATH = fileURLToPath(new URL("../../emoji-id.txt", import.meta.url));
 const API_ENDPOINT = `https://discord.com/api/v10/applications/${config.DISCORD_CLIENT_ID}/emojis`;
-let syncedApplicationEmojis: ApplicationEmoji[] = [];
+let syncedApplicationEmojis: ApplicationEmoji[] = Object.entries(APPLICATION_EMOJI_IDS).map(([name, id]) => ({ name, id }));
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -79,12 +80,21 @@ async function readAssets(): Promise<EmojiAsset[]> {
 }
 
 export function getApplicationEmojiId(name: string): string | undefined {
-  return syncedApplicationEmojis.find(emoji => emoji.name.toLowerCase() === name.toLowerCase())?.id;
+  const key = name.trim().toLowerCase();
+  return syncedApplicationEmojis.find(emoji => emoji.name.toLowerCase() === key)?.id ?? APPLICATION_EMOJI_IDS[key];
 }
 
 export function getApplicationEmojiMention(name: string): string {
-  const emoji = syncedApplicationEmojis.find(item => item.name.toLowerCase() === name.toLowerCase());
-  return emoji ? `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>` : "";
+  const key = name.trim().toLowerCase();
+  const emoji = syncedApplicationEmojis.find(item => item.name.toLowerCase() === key);
+  if (emoji) return `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>`;
+  const id = APPLICATION_EMOJI_IDS[key];
+  return id ? `<:${key}:${id}>` : "";
+}
+
+/** Resolve a named application emoji with a Unicode fallback when the registry lacks it. */
+export function getAppEmoji(name: string, fallback = ""): string {
+  return getApplicationEmojiMention(name) || fallback;
 }
 
 export function getApplicationEmojiPrompt(): string {
