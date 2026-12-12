@@ -1,3 +1,0 @@
-# Continue application emoji registry
-# This file is populated automatically when the bot starts and syncs its application emojis.
-# Format: name | id | Discord mention
