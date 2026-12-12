@@ -1,25 +1,27 @@
+// © Shun - Polaris Dev All rights reserve
 import {
   ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, MessageFlags, type TextChannel, type Message
 } from "discord.js";
-import { PrismaClient } from "@prisma/client";
 import { logger } from "./services/logger.js";
+import { prisma } from "./database/client.js";
+import { dispatchRegisteredCommand } from "./commands/registry.js";
 import { buildHelpPanel, HELP_COMPONENT_FLAGS } from "./services/help.js";
 import { config } from "./config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
-import { handleAutomod, handleModeration } from "./services/moderation.js";
+import { handleAutomod } from "./services/moderation.js";
 import { closeTicket, createTicket } from "./services/tickets.js";
-import { createMusic, handleMusic, handleMusicButton } from "./services/music.js";
+import { createMusic, handleMusicButton } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
-import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleFeatureCommand, handleReactionRole } from "./services/features.js";
+import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleReactionRole } from "./services/features.js";
 import { startDashboard } from "./dashboard.js";
 import { enforceComponentsV2, enforceMessageComponentsV2 } from "./services/components.js";
 import { createMinecraftStatusCard } from "./services/cards.js";
 import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.js";
-import { handleExtendedSlashCommand, handleAfkMessage } from "./services/extended-commands.js";
+import { handleAfkMessage } from "./services/extended-commands.js";
 
 export { logger };
-export const prisma = new PrismaClient();
+export { prisma };
 
 const client = new Client({
   intents: [
@@ -78,6 +80,7 @@ async function refreshServerStatusMessages(): Promise<void> {
 }
 
 client.once("ready", (readyClient) => {
+  logger.banner();
   logger.info({ tag: readyClient.user.tag, node: process.version }, "Continue is online");
   readyClient.user.setStatus("online");
   readyClient.user.setActivity("Polaris SMP", { type: ActivityType.Streaming, url: "https://twitch.tv/discord" });
@@ -167,12 +170,7 @@ client.on("interactionCreate", async (interaction) => {
       }
       return;
     }
-    if (await handleFeatureCommand(interaction)) return;
-    if (await handleExtendedSlashCommand(interaction)) return;
-
-    if (["play", "skip", "stop", "leave", "pause", "resume", "volume", "queue", "nowplaying", "lyrics", "album", "shuffle", "loop", "autoplay", "stay", "join", "previous", "seek", "clearqueue", "remove"].includes(command)) {
-      await handleMusic(interaction, music); return;
-    }
+    if (await dispatchRegisteredCommand(interaction, { music })) return;
     if (command === "ping") {
       const startedAt = Date.now();
       await interaction.deferReply();
@@ -205,14 +203,7 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (command === "ticket") { await createTicket(interaction); return; }
     if (command === "suggest") { await createSuggestion(interaction); return; }
-    if (["warn", "kick", "ban", "unban", "timeout"].includes(command)) {
-      if (!interaction.memberPermissions?.has(
-        command === "kick" ? PermissionFlagsBits.KickMembers :
-        command === "ban" || command === "unban" ? PermissionFlagsBits.BanMembers :
-        PermissionFlagsBits.ModerateMembers
-      )) { await interaction.reply({ content: "You do not have permission to use this command.", ephemeral: true }); return; }
-      await handleModeration(interaction); return;
-    }
+
     if (command === "warnings") {
       if (!interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) { await interaction.reply({ content: "Moderate Members permission is required.", ephemeral: true }); return; }
       if (!interaction.guildId) { await interaction.reply({ content: "Use this command inside a server.", ephemeral: true }); return; }

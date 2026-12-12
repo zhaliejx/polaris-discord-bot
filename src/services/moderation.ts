@@ -1,6 +1,7 @@
+// © Shun - Polaris Dev All rights reserve
 import { PermissionFlagsBits, type ChatInputCommandInteraction, type Message } from "discord.js";
 import { polarisPanel } from "./components.js";
-import { prisma } from "../index.js";
+import { prisma } from "../database/client.js";
 
 const recentMessages = new Map<string, { content: string; count: number; timestamp: number }>();
 

@@ -1,8 +1,9 @@
+// © Shun - Polaris Dev All rights reserve
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ContainerBuilder, EmbedBuilder,
   MessageFlags, PermissionFlagsBits, TextDisplayBuilder, type Message, type TextChannel
 } from "discord.js";
-import { prisma } from "../index.js";
+import { prisma } from "../database/client.js";
 import { config } from "../config.js";
 import { askPolarisAI } from "./ai.js";
 import { createLevelsLeaderboardCard } from "./cards.js";

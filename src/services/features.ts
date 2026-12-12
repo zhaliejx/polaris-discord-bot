@@ -1,10 +1,11 @@
+// © Shun - Polaris Dev All rights reserve
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits,
   type ChatInputCommandInteraction, type Message, type PartialMessageReaction, type MessageReaction,
   type User, type GuildMember, type GuildAuditLogsEntry, type TextChannel, AuditLogEvent
 } from "discord.js";
-import { prisma } from "../index.js";
-import { logger } from "../index.js";
+import { prisma } from "../database/client.js";
+import { logger } from "./logger.js";
 import { createPolarisCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
 import { createLevelsLeaderboardCard } from "./cards.js";

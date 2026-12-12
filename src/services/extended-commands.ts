@@ -1,7 +1,8 @@
+// © Shun - Polaris Dev All rights reserve
 import { ChannelType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, type ChatInputCommandInteraction, type Message, type GuildMember, type Role, type Guild } from "discord.js";
 import { polarisPanel } from "./components.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { prisma } from "../index.js";
+import { prisma } from "../database/client.js";
 
 type Ctx={guild:Guild;user:any;member:GuildMember;channel:any;client:any;send:(s:string)=>Promise<any>};
 const quotes=new Map<string,{text:string;author:string}>();

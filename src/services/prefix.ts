@@ -1,3 +1,4 @@
+// © Shun - Polaris Dev All rights reserve
 import {
   ChannelType, EmbedBuilder, MessageFlags, PermissionFlagsBits, type Message, type TextChannel
 } from "discord.js";
