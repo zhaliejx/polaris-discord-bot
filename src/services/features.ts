@@ -8,7 +8,7 @@ import { prisma } from "../database/client.js";
 import { logger } from "./logger.js";
 import { createPolarisCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
-import { createLevelsLeaderboardCard } from "./cards.js";
+import { createLevelsLeaderboardCard, createRankCard } from "./cards.js";
 import { config } from "../config.js";
 import { getAppEmoji } from "./emojis.js";
 
@@ -78,7 +78,18 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
   if (cmd === "rank") {
     const target = i.options.getUser("user") ?? i.user;
     const p = await prisma.levelProfile.findUnique({ where: { guildId_userId: { guildId: i.guildId, userId: target.id } } });
-    await i.reply({ content: p ? `**${target.username}** · Level **${p.level}** · ${p.xp}/${xpFor(p.level)} XP` : `${target.username} has not earned XP yet.` });
+    const level = p?.level ?? 0;
+    const xp = p?.xp ?? 0;
+    const nextLevelXp = xpFor(level);
+    const ahead = await prisma.levelProfile.count({
+      where: { guildId: i.guildId, OR: [{ level: { gt: level } }, { level, xp: { gt: xp } }] }
+    });
+    const card = await createRankCard({
+      username: target.globalName ?? target.username,
+      avatarUrl: target.displayAvatarURL({ extension: "png", size: 256 }),
+      level, xp, nextLevelXp, rank: ahead + 1
+    });
+    await i.reply({ components: [card.container], files: [card.attachment], flags: card.flags });
     return true;
   }
   if (cmd === "levels") {
