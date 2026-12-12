@@ -5,7 +5,7 @@ import {
 import { createPolarisCard } from "./cards.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "../index.js";
-import { getAppEmoji } from "./emojis.js";
+import { getAppEmoji, getApplicationEmojiId } from "./emojis.js";
 
 export async function postWelcome(member: GuildMember): Promise<void> {
   const settings = await prisma.guildConfig.findUnique({ where: { id: member.guild.id } });
@@ -49,10 +49,13 @@ export async function createSuggestion(interaction: ChatInputCommandInteraction)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
       `${getAppEmoji("message_square")} ## New community suggestion\n${content}\n\n**Submitted by** <@${interaction.user.id}> · **Status** Pending review\n-# Suggestion #${record.id.slice(-6)}`
     ));
-  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId(`suggestion:approve:${record.id}`).setLabel("Approve").setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId(`suggestion:reject:${record.id}`).setLabel("Decline").setStyle(ButtonStyle.Danger)
-  );
+  const approveButton = new ButtonBuilder().setCustomId(`suggestion:approve:${record.id}`).setLabel("Approve").setStyle(ButtonStyle.Success);
+  const rejectButton = new ButtonBuilder().setCustomId(`suggestion:reject:${record.id}`).setLabel("Decline").setStyle(ButtonStyle.Danger);
+  const approveEmoji = getApplicationEmojiId("check_circle");
+  const rejectEmoji = getApplicationEmojiId("x_circle");
+  if (approveEmoji) approveButton.setEmoji({ id: approveEmoji });
+  if (rejectEmoji) rejectButton.setEmoji({ id: rejectEmoji });
+  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(approveButton, rejectButton);
   try {
     const message = await channel.send({ components: [panel, row], flags: MessageFlags.IsComponentsV2 });
     await prisma.suggestion.update({ where: { id: record.id }, data: { messageId: message.id } });

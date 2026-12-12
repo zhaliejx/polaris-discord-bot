@@ -7,7 +7,7 @@ import { createPolarisCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
 import { config } from "../config.js";
 import { logger } from "./logger.js";
-import { getAppEmoji } from "./emojis.js";
+import { getAppEmoji, getApplicationEmojiId } from "./emojis.js";
 
 // Resolve dynamically so the uploaded registry is available after startup synchronization.
 const icon = {
@@ -69,15 +69,22 @@ function seekClock(guildId: string, ms: number): void {
   if (!trackPausedAt.has(guildId)) trackStartedAt.set(guildId, Date.now());
 }
 
+function withEmoji(button: ButtonBuilder, name: string): ButtonBuilder {
+  const id = getApplicationEmojiId(name);
+  if (id) button.setEmoji({ id });
+  return button;
+}
+
 function controls(): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId("music:previous").setLabel("Prev").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:toggle").setLabel("Pause").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:skip").setLabel("Next").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:vol_up").setLabel("Vol +").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:stop").setLabel("Stop").setStyle(ButtonStyle.Danger)
+    withEmoji(new ButtonBuilder().setCustomId("music:previous").setLabel("Prev").setStyle(ButtonStyle.Secondary), "skip_back"),
+    withEmoji(new ButtonBuilder().setCustomId("music:toggle").setLabel("Pause").setStyle(ButtonStyle.Secondary), "pause"),
+    withEmoji(new ButtonBuilder().setCustomId("music:skip").setLabel("Next").setStyle(ButtonStyle.Secondary), "skip_forward"),
+    withEmoji(new ButtonBuilder().setCustomId("music:vol_up").setLabel("Vol +").setStyle(ButtonStyle.Secondary), "volume2"),
+    withEmoji(new ButtonBuilder().setCustomId("music:stop").setLabel("Stop").setStyle(ButtonStyle.Danger), "stop_circle")
   );
 }
+
 function loopMode(guildId: string): LoopMode { return loopModes.get(guildId) ?? "off"; }
 
 async function updateVoiceStatus(guildId: string, status: string | null): Promise<void> {
