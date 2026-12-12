@@ -89,7 +89,7 @@ client.once("ready", (readyClient) => {
   startDashboard(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
-  if (config.DISCORD_GUILD_ID === "1412296761355014156") void refreshServerStatusMessages().catch(error => logger.error({ error }, "Initial Minecraft status check failed"));
+  if (readyClient.guilds.cache.has("1412296761355014156")) void refreshServerStatusMessages().catch(error => logger.error({ error }, "Initial Minecraft status check failed"));
   const minecraftTimer = setInterval(() => {
     void refreshServerStatusMessages().catch(error => logger.error({ error }, "Minecraft status refresh failed"));
   }, config.STATUS_POLL_INTERVAL_SECONDS * 1000);
@@ -109,7 +109,7 @@ client.on("messageCreate", (message) => {
 });
 
 async function handleAiMessage(message: Message): Promise<void> {
-  if (!message.guildId || message.author.bot || message.webhookId || !client.user) return;
+  if (!message.guildId || message.guildId !== "1412296761355014156" || message.author.bot || message.webhookId || !client.user) return;
 
   const botMentioned = message.mentions.users.has(client.user.id);
   const nameMentioned = /\bcontinue\b/i.test(message.content);
@@ -182,6 +182,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "server") {
+      if (interaction.guildId !== "1412296761355014156") { await interaction.reply({ content: "This command is only available in the Polaris SMP community.", ephemeral: true }); return; }
       await interaction.deferReply();
       latestMinecraftStatus = await refreshMinecraftStatuses();
       lastMinecraftCheckAt = Date.now();
@@ -195,6 +196,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "ai") {
+      if (interaction.guildId !== "1412296761355014156") { await interaction.reply({ content: "This command is only available in the Polaris SMP community.", ephemeral: true }); return; }
       await interaction.deferReply();
       if (!interaction.guildId) { await interaction.editReply("Use this command in a server."); return; }
       const answer = await askPolarisAI(interaction.options.getString("prompt", true), interaction.guildId, interaction.user.id);
