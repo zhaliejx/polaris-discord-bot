@@ -27,13 +27,13 @@ const categories: HelpCategory[] = [
   { value: "configuration", label: "Server Configuration", description: "Configure Continue features for your server", body: "## Server Configuration\n- `/setlogs channel` — Set the log channel.\n- `/setwelcome channel` — Set the welcome channel.\n- `/setsuggestions channel` — Set the suggestions channel.\n- `/setticketcategory category`, `/setticketstaffrole role` — Configure support tickets.\n- `/aisettings enabled [system_prompt]` — Configure the AI assistant.\n- `/automod` — Configure automatic moderation.\n- `/safety` — Configure server protection.\n\nConfiguration commands require the relevant server permissions." }
 ];
 
-function categoryMenu(): ActionRowBuilder<StringSelectMenuBuilder> {
+function categoryMenu(guildId?: string): ActionRowBuilder<StringSelectMenuBuilder> {
   const menu = new StringSelectMenuBuilder()
     .setCustomId("help:category")
     .setPlaceholder("Select a category...")
     .setMinValues(1)
     .setMaxValues(1)
-    .addOptions(categories.map(category => {
+    .addOptions(categories.filter(category => category.value !== "polaris" || guildId === "1412296761355014156").map(category => {
       const emojiId = getApplicationEmojiId(categoryIcons[category.value] ?? "circle_help");
       return {
         label: category.label,
@@ -72,7 +72,7 @@ export function buildHelpPanel(avatarUrl: string, selected?: string): ContainerB
     );
   }
   container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small));
-  container.addActionRowComponents(categoryMenu());
+  container.addActionRowComponents(categoryMenu(guildId));
   container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small));
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
     "Use /help or " + config.PREFIX + "help to open this guide, or run a command directly to see its options."
