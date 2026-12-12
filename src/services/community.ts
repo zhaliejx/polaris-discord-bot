@@ -5,6 +5,7 @@ import {
 import { createPolarisCard } from "./cards.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "../index.js";
+import { getAppEmoji } from "./emojis.js";
 
 export async function postWelcome(member: GuildMember): Promise<void> {
   const settings = await prisma.guildConfig.findUnique({ where: { id: member.guild.id } });
@@ -46,7 +47,7 @@ export async function createSuggestion(interaction: ChatInputCommandInteraction)
   });
   const panel = new ContainerBuilder().setAccentColor(0x8fc9ff)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `## New community suggestion\n${content}\n\n**Submitted by** <@${interaction.user.id}> · **Status** Pending review\n-# Suggestion #${record.id.slice(-6)}`
+      `${getAppEmoji("message_square")} ## New community suggestion\n${content}\n\n**Submitted by** <@${interaction.user.id}> · **Status** Pending review\n-# Suggestion #${record.id.slice(-6)}`
     ));
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder().setCustomId(`suggestion:approve:${record.id}`).setLabel("Approve").setStyle(ButtonStyle.Success),
@@ -79,7 +80,7 @@ export async function handleSuggestionButton(interaction: ButtonInteraction): Pr
   await prisma.suggestion.update({ where: { id }, data: { status } });
   const panel = new ContainerBuilder().setAccentColor(action === "approve" ? 0x55b987 : 0xd65b64)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `## Community suggestion\n${suggestion.content}\n\n**Submitted by** <@${suggestion.authorId}> · **Status** ${status} by <@${interaction.user.id}>`
+      `${getAppEmoji(action === "approve" ? "check_circle" : "x_circle")} ## Community suggestion\n${suggestion.content}\n\n**Submitted by** <@${suggestion.authorId}> · **Status** ${status} by <@${interaction.user.id}>`
     ));
   await interaction.update({ components: [panel] });
   return true;

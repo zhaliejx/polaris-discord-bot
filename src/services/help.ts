@@ -4,8 +4,11 @@ import {
   TextDisplayBuilder, ThumbnailBuilder
 } from "discord.js";
 import { config } from "../config.js";
+import { getAppEmoji, getApplicationEmojiId } from "./emojis.js";
 
 type HelpCategory = { value: string; label: string; description: string; body: string };
+
+const categoryIcons: Record<string, string> = { security: "shield_check", moderation: "gavel", logging: "file_text", automod: "shield_alert", greetings: "users", leveling: "trophy", music: "music", giveaways: "gift", suggestions: "message_square", economy: "coins", ai: "brain", general: "info", prefix: "terminal", configuration: "settings" };
 
 const categories: HelpCategory[] = [
   { value: "security", label: "Security", description: "Protect your server with anti-raid and anti-nuke safeguards", body: "## Security\n`/safety enabled raid_threshold nuke_threshold` — Configure anti-raid and anti-nuke protection.\n\nContinue watches member joins and destructive audit-log activity, then applies the configured safeguards." },
@@ -30,11 +33,15 @@ function categoryMenu(): ActionRowBuilder<StringSelectMenuBuilder> {
     .setPlaceholder("Select a category...")
     .setMinValues(1)
     .setMaxValues(1)
-    .addOptions(categories.map(category => ({
-      label: category.label,
-      description: category.description.slice(0, 100),
-      value: category.value,
-    })));
+    .addOptions(categories.map(category => {
+      const emojiId = getApplicationEmojiId(categoryIcons[category.value] ?? "circle_help");
+      return {
+        label: category.label,
+        description: category.description.slice(0, 100),
+        value: category.value,
+        ...(emojiId ? { emoji: { id: emojiId } } : {})
+      };
+    }));
   return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu);
 }
 
@@ -53,14 +60,14 @@ export function buildHelpPanel(avatarUrl: string, selected?: string): ContainerB
     container.addSectionComponents(
       new SectionBuilder()
         .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-          "## Continue Help Panel\nSelect a category from the dropdown menu below to explore commands."
+          `${getAppEmoji("circle_help")} ## Continue Help Panel\nSelect a category from the dropdown menu below to explore commands.`
         ))
         .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl))
     );
   } else {
     container.addSectionComponents(
       new SectionBuilder()
-        .addTextDisplayComponents(new TextDisplayBuilder().setContent(category.body))
+        .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${getAppEmoji(categoryIcons[category.value] ?? "circle_help")} ${category.body}`))
         .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl))
     );
   }

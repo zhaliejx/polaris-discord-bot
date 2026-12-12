@@ -7,6 +7,7 @@ import {
 } from "discord.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { getLucideSvg } from "./lucide.js";
+import { getAppEmoji } from "./emojis.js";
 
 export type PolarisCardKind = "WELCOME" | "LEVEL_UP" | "NOW_PLAYING";
 
@@ -82,7 +83,7 @@ export async function createLevelsLeaderboardCard(entries: LevelsLeaderboardEntr
   const attachment = new AttachmentBuilder(await canvas.encode("png"), { name: filename });
   const container = new ContainerBuilder()
     .setAccentColor(0xff3030)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## Level Leaderboard\\nTop members ranked by level and XP.`))
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${getAppEmoji("trophy")} ## Level Leaderboard\\nTop members ranked by level and XP.`))
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
       new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Continue level leaderboard")
     ));
@@ -170,7 +171,7 @@ export async function createPolarisCard(input: PolarisCardInput) {
   const container = new ContainerBuilder()
     .setAccentColor(0xff3030)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`## ${input.title.replace(/[*_`~|]/g, "")}\n${input.subtitle.replace(/[*_`~|]/g, "")}`)
+      new TextDisplayBuilder().setContent(`${getAppEmoji(input.kind === "NOW_PLAYING" ? "music" : input.kind === "LEVEL_UP" ? "trophy" : "users")} ## ${input.title.replace(/[*_`~|]/g, "")}\n${input.subtitle.replace(/[*_`~|]/g, "")}`)
     )
     .addMediaGalleryComponents(
       new MediaGalleryBuilder().addItems(
@@ -254,7 +255,7 @@ export async function createMinecraftStatusCard(status: MinecraftStatusCardData,
   const container = new ContainerBuilder()
     .setAccentColor(0xe53945)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `## Polaris SMP — Java Server\n${status.online ? "Server is online and responding to status checks." : "Server is currently offline or unreachable."}\n-# Last checked: <t:${Math.floor(checkedAt.getTime() / 1000)}:R>`
+      `${getAppEmoji(status.online ? "check_circle" : "alert_triangle")} ## Polaris SMP — Java Server\n${status.online ? "Server is online and responding to status checks." : "Server is currently offline or unreachable."}\n-# Last checked: <t:${Math.floor(checkedAt.getTime() / 1000)}:R>`
     ))
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
       new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Polaris SMP Java Edition live status")
