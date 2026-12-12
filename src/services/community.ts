@@ -47,7 +47,7 @@ export async function createSuggestion(interaction: ChatInputCommandInteraction)
   });
   const panel = new ContainerBuilder().setAccentColor(0x8fc9ff)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `${getAppEmoji("message_square")} ## New community suggestion\n${content}\n\n**Submitted by** <@${interaction.user.id}> · **Status** Pending review\n-# Suggestion #${record.id.slice(-6)}`
+      `## ${getAppEmoji("message_square")} New community suggestion\n${content}\n\n**Submitted by** <@${interaction.user.id}> · **Status** Pending review\n-# Suggestion #${record.id.slice(-6)}`
     ));
   const approveButton = new ButtonBuilder().setCustomId(`suggestion:approve:${record.id}`).setLabel("Approve").setStyle(ButtonStyle.Success);
   const rejectButton = new ButtonBuilder().setCustomId(`suggestion:reject:${record.id}`).setLabel("Decline").setStyle(ButtonStyle.Danger);
@@ -83,7 +83,7 @@ export async function handleSuggestionButton(interaction: ButtonInteraction): Pr
   await prisma.suggestion.update({ where: { id }, data: { status } });
   const panel = new ContainerBuilder().setAccentColor(action === "approve" ? 0x55b987 : 0xd65b64)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `${getAppEmoji(action === "approve" ? "check_circle" : "x_circle")} ## Community suggestion\n${suggestion.content}\n\n**Submitted by** <@${suggestion.authorId}> · **Status** ${status} by <@${interaction.user.id}>`
+      `## ${getAppEmoji(action === "approve" ? "check_circle" : "x_circle")} Community suggestion\n${suggestion.content}\n\n**Submitted by** <@${suggestion.authorId}> · **Status** ${status} by <@${interaction.user.id}>`
     ));
   await interaction.update({ components: [panel] });
   return true;
