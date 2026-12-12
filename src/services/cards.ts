@@ -6,7 +6,6 @@ import {
   TextDisplayBuilder
 } from "discord.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { getApplicationEmojiMention } from "./emojis.js";
 
 export type PolarisCardKind = "WELCOME" | "LEVEL_UP" | "NOW_PLAYING";
 
@@ -80,7 +79,7 @@ export async function createLevelsLeaderboardCard(entries: LevelsLeaderboardEntr
   const attachment = new AttachmentBuilder(await canvas.encode("png"), { name: filename });
   const container = new ContainerBuilder()
     .setAccentColor(0xff3030)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`${getApplicationEmojiMention("levels") || "🏆"} **Level Leaderboard**\\nTop members ranked by level and XP.`))
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## Level Leaderboard\\nTop members ranked by level and XP.`))
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
       new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Continue level leaderboard")
     ));
@@ -164,7 +163,7 @@ export async function createPolarisCard(input: PolarisCardInput) {
   const container = new ContainerBuilder()
     .setAccentColor(0xff3030)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`${getApplicationEmojiMention(input.kind === "NOW_PLAYING" ? "music" : input.kind === "LEVEL_UP" ? "levels" : "welcome") || "✦"} **${input.title.replace(/[*_`~|]/g, "")}**\n${input.subtitle.replace(/[*_`~|]/g, "")}`)
+      new TextDisplayBuilder().setContent(`## ${input.title.replace(/[*_`~|]/g, "")}\n${input.subtitle.replace(/[*_`~|]/g, "")}`)
     )
     .addMediaGalleryComponents(
       new MediaGalleryBuilder().addItems(
