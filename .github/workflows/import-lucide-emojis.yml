@@ -37,4 +37,6 @@ jobs:
             exit 0
           fi
           git commit -m "Add curated Lucide emoji PNG assets"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
