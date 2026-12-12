@@ -5,7 +5,6 @@ import {
 import { Connectors, Shoukaku, type Player } from "shoukaku";
 import { createPolarisCard } from "./cards.js";
 import { polarisPanel } from "./components.js";
-import { getApplicationEmojiId } from "./emojis.js";
 import { config } from "../config.js";
 import { logger } from "./logger.js";
 
@@ -57,11 +56,11 @@ const icon = { music: "🎵", headphones: "🎧", queue: "📜", play: "▶️",
 
 function controls(): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId("music:previous").setEmoji(appEmoji("rapid", icon.previous)).setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:toggle").setEmoji(appEmoji("pause", icon.pause)).setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:skip").setEmoji(appEmoji("play_buttton", icon.skip)).setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:vol_up").setEmoji(appEmoji("volume_up", "🔊")).setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("music:stop").setEmoji(appEmoji("disabled", icon.stop)).setStyle(ButtonStyle.Danger)
+    new ButtonBuilder().setCustomId("music:previous").setLabel("Prev").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("music:toggle").setLabel("Pause").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("music:skip").setLabel("Next").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("music:vol_up").setLabel("Vol +").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("music:stop").setLabel("Stop").setStyle(ButtonStyle.Danger)
   );
 }
 function loopMode(guildId: string): LoopMode { return loopModes.get(guildId) ?? "off"; }
