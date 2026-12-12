@@ -31,9 +31,14 @@ const toSvg = (iconNode) => {
 
 const names = Object.keys(icons).sort((a, b) => a.localeCompare(b));
 const manifest = ["filename,exportName"];
+const usedFilenames = new Set();
 
 for (const exportName of names) {
-  const filename = `${toKebabCase(exportName)}.png`;
+  const baseName = toKebabCase(exportName);
+  let filename = `${baseName}.png`;
+  let suffix = 2;
+  while (usedFilenames.has(filename)) filename = `${baseName}-${suffix++}.png`;
+  usedFilenames.add(filename);
   const svg = Buffer.from(toSvg(icons[exportName]));
   await sharp(svg, { density: 384 })
     .resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
@@ -41,6 +46,8 @@ for (const exportName of names) {
     .toFile(`${outputDir}/${filename}`);
   manifest.push(`${filename},${exportName}`);
 }
+
+if (usedFilenames.size !== names.length) throw new Error(`Filename collision detected: ${usedFilenames.size}/${names.length} unique files.`);
 
 await writeFile(`${outputDir}/manifest.csv`, manifest.join("\n") + "\n");
 await writeFile(`${outputDir}/README.txt`, [
