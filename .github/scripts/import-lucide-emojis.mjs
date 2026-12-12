@@ -71,7 +71,7 @@ try {
     if (!unique.has(item.name)) unique.set(item.name, item);
   }
 
-  const preferred = new Map(priority.map((name, index) => [name, index]));
+  const preferred = new Map(priority.map((name, index) => [emojiName(name), index]));
   const candidates = [...unique.values()].sort((a, b) => {
     const ai = preferred.has(a.name) ? preferred.get(a.name) : Number.MAX_SAFE_INTEGER;
     const bi = preferred.has(b.name) ? preferred.get(b.name) : Number.MAX_SAFE_INTEGER;
