@@ -33,7 +33,14 @@ function panelEmoji(content: string): string {
 export function polarisPanel(content: string, _accent = 0xff3030): ContainerBuilder {
   const safe = (content || " ").slice(0, 3900);
   const icon = panelEmoji(safe);
-  const decorated = icon ? `${icon} ${safe}` : safe;
+  // Discord only parses ATX headings when the marker is at the start of a line.
+  // Keep the heading marker first and place the feature emoji inside the heading.
+  const heading = safe.match(/^(\s{0,3}#{1,6}\s+)(.*)$/s);
+  const decorated = !icon
+    ? safe
+    : heading
+      ? `${heading[1]}${icon} ${heading[2]}`
+      : `${icon} ${safe}`;
   return new ContainerBuilder()
     .setAccentColor(0xff3030)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(decorated.slice(0, 3900)));
