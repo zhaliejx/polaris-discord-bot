@@ -7,6 +7,7 @@ const schema = z.object({
   DISCORD_GUILD_ID: z.string().optional(),
   OWNER_ID: z.string().regex(/^\d{17,20}$/, "OWNER_ID must be a Discord user ID").optional(),
   PREFIX: z.string().min(1).max(5).default("$"),
+  APP_EMOJI_MAX: z.coerce.number().int().min(0).max(1500).default(1500),
   DATABASE_URL: z.string().url(),
   LAVALINK_NAME: z.string().default("primary"),
   LAVALINK_HOST: z.string().default("localhost"),
