@@ -50,8 +50,6 @@ function seekClock(guildId: string, ms: number): void {
   if (!trackPausedAt.has(guildId)) trackStartedAt.set(guildId, Date.now());
 }
 
-const icon = { music: "", headphones: "", queue: "", play: "", pause: "", skip: "", stop: "", shuffle: "", loop: "", auto: "", volume: "", previous: "", success: "", warning: "", radio: "" };
-
 function controls(): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder().setCustomId("music:previous").setLabel("Prev").setStyle(ButtonStyle.Secondary),
