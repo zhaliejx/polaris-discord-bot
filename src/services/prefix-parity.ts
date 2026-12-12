@@ -39,7 +39,7 @@ export async function handlePrefixParity(message: Message, command: string, args
         const targetAccount = userId === message.author.id ? account : await prisma.economyAccount.upsert({
           where: { guildId_userId: { guildId: guild.id, userId } }, create: { guildId: guild.id, userId }, update: {}
         });
-        return fail(message, `**<@${userId}>'s Polaris wallet**\nWallet: **${money(targetAccount.wallet)}** coins\nBank: **${money(targetAccount.bank)}** coins`);
+        return fail(message, `**<@${userId}>'s server wallet**\nWallet: **${money(targetAccount.wallet)}** coins\nBank: **${money(targetAccount.bank)}** coins`);
       }
       if (command === "daily") {
         if (account.lastDaily && Date.now() - account.lastDaily.getTime() < 86_400_000) {
@@ -198,7 +198,7 @@ export async function handlePrefixParity(message: Message, command: string, args
       await prisma.ticket.create({ data: { guildId: guild.id, channelId: channel.id, openerId: message.author.id, subject: input || null } });
       const row = new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId("ticket:close").setLabel("Close ticket").setStyle(ButtonStyle.Danger));
       const panel = new ContainerBuilder().setAccentColor(0x8fc9ff).addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        `## Polaris Support\nHello <@${message.author.id}>. Support will be with you shortly.\n${settings?.staffRoleId ? `**Support team:** <@&${settings.staffRoleId}>\n` : ""}Use the button below when resolved.`
+        `## Support\nHello <@${message.author.id}>. Support will be with you shortly.\n${settings?.staffRoleId ? `**Support team:** <@&${settings.staffRoleId}>\n` : ""}Use the button below when resolved.`
       ));
       await channel.send({ components: [panel, row], flags: MessageFlags.IsComponentsV2 });
       return fail(message, `Your ticket has been created: <#${channel.id}>`);
@@ -223,7 +223,7 @@ export async function handlePrefixParity(message: Message, command: string, args
       return fail(message, "Your suggestion has been submitted for review.");
     }
 
-    if (command === "ai") {
+    if (command === "ai") {\n      if (guild.id !== "1412296761355014156") return fail(message, "This command is only available in the Polaris SMP community.");
       const answer = await askPolarisAI(input, guild.id, message.author.id);
       const chunks = answer.match(/[\s\S]{1,1900}/g) ?? ["I couldn't generate a response."];
       for (const chunk of chunks) await message.reply({ content: chunk, allowedMentions: { repliedUser: false } });
@@ -312,7 +312,7 @@ export async function handlePrefixParity(message: Message, command: string, args
         return fail(message, `Usage: \`${config.PREFIX}giveaway "prize" minutes [winners] [#channel]\``);
       }
       const record = await prisma.giveaway.create({ data: { guildId: guild.id, channelId: channel.id, prize, winners, endsAt: new Date(Date.now() + minutes * 60_000), createdBy: message.author.id } });
-      const posted = await (channel as TextChannel).send({ components: [polarisPanel(`## Polaris Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(record.endsAt.getTime() / 1000)}:R>\nReact with ${getAppEmoji("gift")} to enter.\n-# Giveaway ID: ${record.id}`)], flags: MessageFlags.IsComponentsV2 });
+      const posted = await (channel as TextChannel).send({ components: [polarisPanel(`## Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(record.endsAt.getTime() / 1000)}:R>\nReact with ${getAppEmoji("gift")} to enter.\n-# Giveaway ID: ${record.id}`)], flags: MessageFlags.IsComponentsV2 });
       await posted.react("🎉");
       await prisma.giveaway.update({ where: { id: record.id }, data: { messageId: posted.id } });
       return fail(message, `Giveaway posted in <#${channel.id}>.`);
