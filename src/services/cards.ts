@@ -6,6 +6,7 @@ import {
   TextDisplayBuilder
 } from "discord.js";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { getLucideSvg } from "./lucide.js";
 
 export type PolarisCardKind = "WELCOME" | "LEVEL_UP" | "NOW_PLAYING";
 
@@ -75,6 +76,8 @@ export async function createLevelsLeaderboardCard(entries: LevelsLeaderboardEntr
   ctx.fillStyle = "#806d72";
   ctx.font = "500 16px sans-serif";
   ctx.fillText("FOLLOW THE NORTH STAR HOME", 56, height - 28);
+  const trophyIcon = await loadImage(Buffer.from(getLucideSvg("trophy", 38)));
+  ctx.drawImage(trophyIcon, width - 105, 38, 38, 38);
   const filename = "continue-levels.png";
   const attachment = new AttachmentBuilder(await canvas.encode("png"), { name: filename });
   const container = new ContainerBuilder()
@@ -157,6 +160,10 @@ export async function createPolarisCard(input: PolarisCardInput) {
       // The card remains usable if Discord's avatar CDN is temporarily unavailable.
     }
   }
+
+  const cardIcon = input.kind === "NOW_PLAYING" ? "music-2" : input.kind === "LEVEL_UP" ? "trophy" : "users";
+  const iconImage = await loadImage(Buffer.from(getLucideSvg(cardIcon, 48)));
+  ctx.drawImage(iconImage, 1080, 42, 48, 48);
 
   const filename = `polaris-${input.kind.toLowerCase()}.png`;
   const attachment = new AttachmentBuilder(await canvas.encode("png"), { name: filename });
