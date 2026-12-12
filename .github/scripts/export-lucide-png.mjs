@@ -3,6 +3,8 @@ import { icons } from "lucide";
 import sharp from "sharp";
 
 const outputDir = "dist/lucide-png";
+const size = Number(process.env.ICON_SIZE ?? 256);
+if (![128, 256, 512].includes(size)) throw new Error("ICON_SIZE must be 128, 256, or 512.");
 await mkdir(outputDir, { recursive: true });
 
 const escapeXml = (value) => String(value)
@@ -24,7 +26,7 @@ const toSvg = (iconNode) => {
     return `<${tag}${attrs ? ` ${attrs}` : ""}/>`;
   }).join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${children}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${children}</svg>`;
 };
 
 const names = Object.keys(icons).sort((a, b) => a.localeCompare(b));
@@ -34,7 +36,7 @@ for (const exportName of names) {
   const filename = `${toKebabCase(exportName)}.png`;
   const svg = Buffer.from(toSvg(icons[exportName]));
   await sharp(svg, { density: 384 })
-    .resize(256, 256, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .png({ compressionLevel: 9 })
     .toFile(`${outputDir}/${filename}`);
   manifest.push(`${filename},${exportName}`);
@@ -44,7 +46,7 @@ await writeFile(`${outputDir}/manifest.csv`, manifest.join("\n") + "\n");
 await writeFile(`${outputDir}/README.txt`, [
   "Lucide icon PNG export",
   `Icons exported: ${names.length}`,
-  "Format: 256x256 PNG, transparent background, white strokes.",
+  `Format: ${size}x${size} PNG, transparent background, white strokes.`,
   "Source: official lucide npm package.",
   "License: ISC (see https://github.com/lucide-icons/lucide).",
   "The manifest.csv maps each PNG filename to its Lucide export name."
