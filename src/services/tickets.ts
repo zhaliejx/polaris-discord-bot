@@ -28,7 +28,7 @@ export async function createTicket(interaction: ChatInputCommandInteraction): Pr
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(closeButton);
   const panel = new ContainerBuilder().setAccentColor(0x8fc9ff)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `${getAppEmoji("ticket")} ## Polaris Support\nHello <@${interaction.user.id}>. Support will be with you shortly. Please describe your issue.\n${settings?.staffRoleId ? `**Support team:** <@&${settings.staffRoleId}>\n` : ""}Use the button below when the issue is resolved.`
+      `## ${getAppEmoji("ticket")} Polaris Support\nHello <@${interaction.user.id}>. Support will be with you shortly. Please describe your issue.\n${settings?.staffRoleId ? `**Support team:** <@&${settings.staffRoleId}>\n` : ""}Use the button below when the issue is resolved.`
     ));
   await channel.send({ components: [panel, row], flags: MessageFlags.IsComponentsV2 });
   await interaction.reply({ content: `Your ticket has been created: <#${channel.id}>`, ephemeral: true });
