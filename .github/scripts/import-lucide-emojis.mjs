@@ -1,5 +1,5 @@
 // © Shun - Polaris Dev All rights reserve
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -83,9 +83,22 @@ try {
   execFileSync("unzip", ["-q", inner, "-d", unpacked]);
   const source = join(unpacked, "lucide-png");
   mkdirSync(destination, { recursive: true });
-  for (const name of icons) cpSync(join(source, name + ".png"), join(destination, name + ".png"));
-  const entries = icons.map(name => `  "${name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}": "${name}.png",`).join("\\n");
-  const registry = `// © Shun - Polaris Dev All rights reserve\\nimport { resolve } from "node:path";\\n\\nexport const emojiRegistry = {\\n${entries}\\n} as const;\\n\\nexport type EmojiName = keyof typeof emojiRegistry;\\nexport function getEmojiPath(name: EmojiName): string {\\n  return resolve(process.cwd(), "src", "emojis", emojiRegistry[name]);\\n}\\n`;
-  await import("node:fs/promises").then(fs => fs.writeFile(join(destination, "registry.ts"), registry));
+  for (const name of icons) copyFileSync(join(source, name + ".png"), join(destination, name + ".png"));
+  const entries = icons.map(name => `  "${name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}": "${name}.png",`).join("\n");
+  const registry = `// © Shun - Polaris Dev All rights reserve
+import { resolve } from "node:path";
+
+export const emojiRegistry = {
+${entries}
+} as const;
+
+export type EmojiName = keyof typeof emojiRegistry;
+export function getEmojiPath(name: EmojiName): string {
+  return resolve(process.cwd(), "src", "emojis", emojiRegistry[name]);
+}
+`;
+  writeFileSync(join(destination, "registry.ts"), registry);
   console.log(`Imported ${icons.length} Lucide PNGs into src/emojis.`);
-} finally { rmSync(temporary, { recursive: true, force: true }); }
+} finally {
+  rmSync(temporary, { recursive: true, force: true });
+}
