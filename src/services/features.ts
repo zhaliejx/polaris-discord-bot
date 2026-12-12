@@ -25,7 +25,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     if (cmd === "balance") {
       const target = i.options.getUser("user") ?? i.user;
       const a = await account(i.guildId, target.id);
-      await i.reply({ content: `**${target.username}'s Polaris wallet**\nWallet: **${money(a.wallet)}** coins\nBank: **${money(a.bank)}** coins`, ephemeral: true });
+      await i.reply({ content: `**${target.username}'s server wallet**\nWallet: **${money(a.wallet)}** coins\nBank: **${money(a.bank)}** coins`, ephemeral: true });
     } else if (cmd === "daily") {
       const a = await account(i.guildId, i.user.id);
       if (a.lastDaily && Date.now() - a.lastDaily.getTime() < 86_400_000) {
@@ -153,7 +153,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
     if (!channel || channel.type !== ChannelType.GuildText) { await i.reply({ content: "Choose a server text channel.", ephemeral: true }); return true; }
     const textChannel = channel as TextChannel;
     const g = await prisma.giveaway.create({ data: { guildId: i.guildId, channelId: textChannel.id, prize, winners, endsAt: new Date(Date.now()+minutes*60_000), createdBy: i.user.id } });
-    const msg = await textChannel.send({ components: [polarisPanel(`## Polaris Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with ${getAppEmoji("gift")} to enter.\n-# Giveaway ID: ${g.id}`)], flags: 1 << 15 });
+    const msg = await textChannel.send({ components: [polarisPanel(`## Giveaway\n**Prize:** ${prize}\n**Winners:** ${winners}\n**Ends:** <t:${Math.floor(g.endsAt.getTime()/1000)}:R>\nReact with ${getAppEmoji("gift")} to enter.\n-# Giveaway ID: ${g.id}`)], flags: 1 << 15 });
     await msg.react("🎉");
     await prisma.giveaway.update({ where: { id: g.id }, data: { messageId: msg.id } });
     await i.reply({ content: `Giveaway posted in <#${textChannel.id}>.` });
@@ -227,7 +227,7 @@ export async function handleReactionRole(reaction: MessageReaction | PartialMess
   const guild = r.message.guild ?? await r.message.client.guilds.fetch(mapping.guildId);
   const member = await guild.members.fetch(user.id).catch(()=>null);
   if (!member) return;
-  if (add) await member.roles.add(mapping.roleId, "Polaris reaction role").catch(()=>undefined);
+  if (add) await member.roles.add(mapping.roleId, "Reaction role").catch(()=>undefined);
   else await member.roles.remove(mapping.roleId, "Polaris reaction role").catch(()=>undefined);
 }
 
