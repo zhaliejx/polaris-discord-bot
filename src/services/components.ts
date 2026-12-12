@@ -32,7 +32,7 @@ function panelEmoji(content: string): string {
 /** Normalize accidental application-emoji prefixes so Markdown headings remain parseable. */
 function normalizeMarkdownHeadings(content: string): string {
   return content.split("\n").map(line => {
-    const match = line.match(/^(\\s{0,3})(<a?:[A-Za-z0-9_]+:\\d+>|[\\p{Extended_Pictographic}\\uFE0F]+)\\s+(#{1,6}\\s+.*)$/u);
+    const match = line.match(/^(\s{0,3})(<a?:[A-Za-z0-9_]+:\d+>|[\p{Extended_Pictographic}\uFE0F]+)\s+(#{1,6}\s+.*)$/u);
     return match ? match[1] + match[3] + " " + match[2] : line;
   }).join("\n");
 }
