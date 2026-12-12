@@ -11,7 +11,7 @@ const moderation = (name: string, description: string, permission: bigint) =>
     .addStringOption((option) => option.setName("reason").setDescription("Reason for this action").setMaxLength(500));
 
 const commands = [
-  new SlashCommandBuilder().setName("ping").setDescription("Check bot latency."),
+  new SlashCommandBuilder().setName("ping").setDescription("Check bot latency."),\n  ...["hug", "slap", "kiss", "kill"].map((name) => new SlashCommandBuilder().setName(name).setDescription("Send a playful anime GIF.").addUserOption(o => o.setName("user").setDescription("Who is it for?").setRequired(true))),\n  new SlashCommandBuilder().setName("rate").setDescription("Give someone a totally scientific rating.")\n    .addUserOption(o => o.setName("user").setDescription("Who should be rated?").setRequired(true))\n    .addStringOption(o => o.setName("category").setDescription("What are we rating?").setRequired(true).addChoices({name:"IQ",value:"iq"},{name:"Cuteness",value:"cuteness"},{name:"Handsome",value:"handsome"},{name:"Femboy",value:"femboy"},{name:"Rizz",value:"rizz"},{name:"Friendship",value:"friendship"},{name:"Chaos",value:"chaos"})),
   new SlashCommandBuilder().setName("server").setDescription("Show Polaris SMP Java server status."),
   new SlashCommandBuilder().setName("help").setDescription("Show available Continue bot features."),
   new SlashCommandBuilder().setName("ai").setDescription("Ask the Continue AI assistant.")
@@ -145,11 +145,11 @@ const commands = [
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable both protections").setRequired(true))
     .addIntegerOption(o=>o.setName("raid_threshold").setDescription("Joins within 15 seconds (3–30)").setMinValue(3).setMaxValue(30))
     .addIntegerOption(o=>o.setName("nuke_threshold").setDescription("Destructive audit events in 10 seconds (2–10)").setMinValue(2).setMaxValue(10)),
-  ...extendedSlashCommands,
+  ...extendedSlashCommands.filter(command => !["textstats", "wordcount", "charcount", "readability"].includes(command.name)),
 ].map((command) => command.toJSON());
 
 const registeredNames = commands.map(command => command.name);
-if (commands.length !== 100) throw new Error("Expected exactly 100 slash commands; found " + commands.length + ".");
+if (commands.length > 100) throw new Error("Discord allows at most 100 global slash commands; found " + commands.length + ".");
 if (new Set(registeredNames).size !== registeredNames.length) throw new Error("Duplicate slash command names detected.");
 
 const rest = new REST({ version: "10" }).setToken(config.DISCORD_TOKEN);
