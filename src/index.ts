@@ -169,7 +169,7 @@ client.on("interactionCreate", async (interaction) => {
       if (action === "list") {
         const disabled = new Set(await getDisabledFeatures(interaction.guildId));
         const lines = FEATURE_OPTIONS.map(item => `**${item.name}:** ${disabled.has(item.value) ? "Disabled" : "Enabled"}`);
-        await interaction.reply({ content: "## Server feature status\\n" + lines.join("\\n"), ephemeral: true }); return;
+        await interaction.reply({ content: "## Server feature status\n" + lines.join("\n"), ephemeral: true }); return;
       }
       const feature = interaction.options.getString("feature", true) as typeof FEATURE_OPTIONS[number]["value"];
       const enabled = interaction.options.getBoolean("enabled", true);
