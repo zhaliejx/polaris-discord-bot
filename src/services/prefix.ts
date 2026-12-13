@@ -10,7 +10,7 @@ import { handlePrefixMusicCommand } from "./music.js";
 import type { Shoukaku } from "shoukaku";
 import { handlePrefixParity } from "./prefix-parity.js";
 import { handleExtendedPrefixCommand, extendedPrefixCommandNames } from "./extended-commands.js";
-import { featureForCommand, isFeatureEnabled } from "./guild-features.js";
+import { FEATURE_OPTIONS, featureForCommand, getDisabledFeatures, isFeatureEnabled, setFeatureEnabled } from "./guild-features.js";
 
 const commandNames = [
   "help", "ping", "avatar", "userinfo", "serverinfo", "membercount", "botinfo", "invite",
@@ -22,7 +22,7 @@ const commandNames = [
   "warn", "unban", "warnings", "ticket", "suggest", "ai", "setlogs", "setwelcome", "setsuggestions",
   "setticketcategory", "setticketstaffrole", "aisettings", "automod", "balance", "daily", "work",
   "pay", "deposit", "withdraw", "leaderboard", "rank", "levels", "eco", "restart", "owner",
-  "giveaway", "reactionrole", "safety"
+  "giveaway", "reactionrole", "safety", "features"
 ] as const;
 
 function can(message: Message, permission: bigint): boolean {
@@ -54,6 +54,34 @@ export async function handlePrefixCommand(message: Message, music: Shoukaku | nu
   const tokens = body.match(/"[^"]*"|\u0027[^\u0027]*\u0027|\S+/g) ?? [];
   const [rawCommand, ...args] = tokens.map(token => token.replace(/^(["\u0027])|(["\u0027])$/g, ""));
   const command = rawCommand!.toLowerCase();
+  if (command === "features") {
+    if (!can(message, PermissionFlagsBits.ManageGuild)) {
+      await message.reply("Manage Server permission is required to configure server features.");
+      return true;
+    }
+    const action = (args[0] ?? "list").toLowerCase();
+    if (action === "list") {
+      const disabled = new Set(await getDisabledFeatures(message.guild.id));
+      const lines = FEATURE_OPTIONS.map(item => `**${item.name}:** ${disabled.has(item.value) ? "Disabled" : "Enabled"}`);
+      await message.reply("**Server feature status**\\n" + lines.join("\\n"));
+      return true;
+    }
+    if (action === "set") {
+      const requestedFeature = (args[1] ?? "").toLowerCase();
+      const state = (args[2] ?? "").toLowerCase();
+      const selected = FEATURE_OPTIONS.find(item => item.value === requestedFeature);
+      if (!selected || !["on", "off", "enable", "disable", "enabled", "disabled"].includes(state)) {
+        await message.reply(`Usage: \`${config.PREFIX}features set <feature> <on|off>\`\\nExample: \`${config.PREFIX}features set leveling off\`\\nFeatures: ${FEATURE_OPTIONS.map(item => item.value).join(", ")}`);
+        return true;
+      }
+      const enabled = ["on", "enable", "enabled"].includes(state);
+      await setFeatureEnabled(message.guild.id, selected.value, enabled);
+      await message.reply(`**${selected.name}** has been ${enabled ? "enabled" : "disabled"} for this server.`);
+      return true;
+    }
+    await message.reply(`Usage: \`${config.PREFIX}features list\` or \`${config.PREFIX}features set <feature> <on|off>\``);
+    return true;
+  }
   const feature = featureForCommand(command) ?? (extendedPrefixCommandNames.includes(command as typeof extendedPrefixCommandNames[number]) ? "utility" : null);
   if (feature && !await isFeatureEnabled(message.guild.id, feature)) { await message.reply(`The **${feature}** feature is disabled in this server.`); return true; }
   if (await handlePrefixMusicCommand(message, command, args, music)) return true;
