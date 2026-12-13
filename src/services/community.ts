@@ -6,6 +6,7 @@ import { createPolarisCard } from "./cards.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "../index.js";
 import { getAppEmoji, getApplicationEmojiId } from "./emojis.js";
+import { isFeatureEnabled } from "./guild-features.js";
 
 export async function postWelcome(member: GuildMember): Promise<void> {
   if (!await isFeatureEnabled(member.guild.id, "welcome")) return;
