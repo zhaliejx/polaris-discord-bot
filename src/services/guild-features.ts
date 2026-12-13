@@ -17,10 +17,15 @@ export const FEATURE_OPTIONS = [
 ] as const;
 
 export type FeatureKey = typeof FEATURE_OPTIONS[number]["value"];
+const disabledCache = new Map<string, { values: FeatureKey[]; expiresAt: number }>();
 
 export async function getDisabledFeatures(guildId: string): Promise<FeatureKey[]> {
+  const cached = disabledCache.get(guildId);
+  if (cached && cached.expiresAt > Date.now()) return cached.values;
   const row = await prisma.guildConfig.findUnique({ where: { id: guildId }, select: { disabledFeatures: true } });
-  return (row?.disabledFeatures ?? []) as FeatureKey[];
+  const values = (row?.disabledFeatures ?? []) as FeatureKey[];
+  disabledCache.set(guildId, { values, expiresAt: Date.now() + 15_000 });
+  return values;
 }
 
 export async function isFeatureEnabled(guildId: string, feature: FeatureKey): Promise<boolean> {
@@ -36,6 +41,7 @@ export async function setFeatureEnabled(guildId: string, feature: FeatureKey, en
     create: { id: guildId, disabledFeatures: next },
     update: { disabledFeatures: next }
   });
+  disabledCache.delete(guildId);
 }
 
 export function featureForCommand(command: string): FeatureKey | null {
