@@ -70,6 +70,7 @@ async function updateServerStatusMessages(): Promise<void> {
 }
 
 async function refreshServerStatusMessages(): Promise<void> {
+  if (!await isFeatureEnabled("1412296761355014156", "minecraft")) return;
   if (minecraftRefreshInFlight) return minecraftRefreshInFlight;
   minecraftRefreshInFlight = (async () => {
     latestMinecraftStatus = await refreshMinecraftStatuses();
