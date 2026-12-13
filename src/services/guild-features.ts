@@ -1,7 +1,8 @@
 import { prisma } from "../database/client.js";
 
 export const FEATURE_OPTIONS = [
-  { name: "Leveling", value: "leveling" },
+  { name: "Leveling (XP and ranks)", value: "leveling" },
+  { name: "Level-up notifications", value: "levelup" },
   { name: "Economy", value: "economy" },
   { name: "Music", value: "music" },
   { name: "AI assistant", value: "ai" },
