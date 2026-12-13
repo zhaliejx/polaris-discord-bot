@@ -690,6 +690,7 @@ export const APPLICATION_EMOJI_IDS: Readonly<Record<string, string>> = Object.fr
   "code2": "1581283611007516732",
   "coffee": "1581283618217664522",
   "cog": "1581283622370017411",
+  "cogs": "1581283622370017411",
   "coins": "1581283626769850398",
   "columns": "1581283633174548622",
   "columns_settings": "1581283637381300234",
