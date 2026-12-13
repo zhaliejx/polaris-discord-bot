@@ -52,7 +52,7 @@ export function featureForCommand(command: string): FeatureKey | null {
   if (command === "giveaway") return "giveaways";
   if (["reactionrole","suggest"].includes(command)) return "community";
   if (command === "ticket") return "tickets";
-  if (["warn","kick","ban","unban","timeout","warnings","purge","lock","unlock","slowmode"].includes(command)) return "moderation";
+  if (["warn","kick","ban","unban","timeout","warnings","purge","lock","unlock","slowmode","purgebots","purgefiles","purgeimages","purgeembeds","purgeuser","purgecontains","purgeall","clearwarns","warncount","modstats","softban","lockdown","unlockdown","hidechannel","showchannel","clonechannel","renamechannel","settopic","setnick","slowmodeoff","roleadd","roleremove","createrole","deleterole","rolecolor","rolehoist","rolementionable"].includes(command)) return "moderation";
   if (command === "safety") return "security";
   if (command === "ai") return "ai";
   if (command === "server") return "minecraft";
