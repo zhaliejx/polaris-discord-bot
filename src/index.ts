@@ -20,6 +20,7 @@ import { enforceComponentsV2, enforceMessageComponentsV2 } from "./services/comp
 import { createMinecraftStatusCard } from "./services/cards.js";
 import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.js";
 import { handleAfkMessage } from "./services/extended-commands.js";
+import { FEATURE_OPTIONS, getDisabledFeatures, isFeatureEnabled, setFeatureEnabled } from "./services/guild-features.js";
 
 export { logger };
 export { prisma };
@@ -110,6 +111,7 @@ client.on("messageCreate", (message) => {
 
 async function handleAiMessage(message: Message): Promise<void> {
   if (!message.guildId || message.guildId !== "1412296761355014156" || message.author.bot || message.webhookId || !client.user) return;
+  if (!await isFeatureEnabled(message.guildId, "ai")) return;
 
   const botMentioned = message.mentions.users.has(client.user.id);
   const nameMentioned = /\bcontinue\b/i.test(message.content);
@@ -159,6 +161,21 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (!interaction.isChatInputCommand()) return;
     const command = interaction.commandName;
+    if (command === "features") {
+      if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+        await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
+      }
+      const action = interaction.options.getSubcommand();
+      if (action === "list") {
+        const disabled = new Set(await getDisabledFeatures(interaction.guildId));
+        const lines = FEATURE_OPTIONS.map(item => `**${item.name}:** ${disabled.has(item.value) ? "Disabled" : "Enabled"}`);
+        await interaction.reply({ content: "## Server feature status\\n" + lines.join("\\n"), ephemeral: true }); return;
+      }
+      const feature = interaction.options.getString("feature", true) as typeof FEATURE_OPTIONS[number]["value"];
+      const enabled = interaction.options.getBoolean("enabled", true);
+      await setFeatureEnabled(interaction.guildId, feature, enabled);
+      await interaction.reply({ content: `**${feature}** has been ${enabled ? "enabled" : "disabled"} for this server.`, ephemeral: true }); return;
+    }
     if (command === "restart" || command === "owner") {
       if (!config.OWNER_ID || interaction.user.id !== config.OWNER_ID) {
         await interaction.reply({ content: "This command is restricted to the configured bot owner.", ephemeral: true });
