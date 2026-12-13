@@ -63,8 +63,8 @@ const commands = [
     .addBooleanOption((o) => o.setName("block_invites").setDescription("Delete Discord invite links"))
     .addIntegerOption((o) => o.setName("mention_limit").setDescription("Mention spam threshold (2–20)").setMinValue(2).setMaxValue(20))
     .addIntegerOption((o) => o.setName("timeout_seconds").setDescription("Automod timeout (10–3600 seconds)").setMinValue(10).setMaxValue(3600)),
-  new SlashCommandBuilder().setName("play").setDescription("Play a SoundCloud track or search.")
-    .addStringOption((o) => o.setName("query").setDescription("SoundCloud URL or search phrase").setRequired(true).setMaxLength(500)),
+  new SlashCommandBuilder().setName("play").setDescription("Play a track or search with the configured audio source.")
+    .addStringOption((o) => o.setName("query").setDescription("Track URL or search phrase").setRequired(true).setMaxLength(500)),
   new SlashCommandBuilder().setName("skip").setDescription("Skip the current track."),
   new SlashCommandBuilder().setName("warnings").setDescription("View recorded warnings for a member.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
@@ -154,7 +154,7 @@ const commands = [
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable both protections").setRequired(true))
     .addIntegerOption(o=>o.setName("raid_threshold").setDescription("Joins within 15 seconds (3–30)").setMinValue(3).setMaxValue(30))
     .addIntegerOption(o=>o.setName("nuke_threshold").setDescription("Destructive audit events in 10 seconds (2–10)").setMinValue(2).setMaxValue(10)),
-  ...extendedSlashCommands.filter(command => !["textstats", "wordcount", "charcount", "readability"].includes(command.name)),
+  ...extendedSlashCommands.filter(command => !["textstats", "wordcount", "charcount", "readability", "snowflakeinfo"].includes(command.name)),
 ].map((command) => command.toJSON());
 
 const registeredNames = commands.map(command => command.name);
