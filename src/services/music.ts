@@ -12,7 +12,7 @@ import { getAppEmoji, getApplicationEmojiId } from "./emojis.js";
 // Resolve dynamically so the uploaded registry is available after startup synchronization.
 const icon = {
   get warning() { return getAppEmoji("alert_triangle"); },
-  get headphones() { return getAppEmoji("headphones"); },
+  get headphones() { return getAppEmoji("headset"); },
   get success() { return getAppEmoji("check_circle"); },
   get queue() { return getAppEmoji("list_music"); },
   get auto() { return getAppEmoji("infinity"); },
@@ -22,7 +22,7 @@ const icon = {
   get stop() { return getAppEmoji("stop_circle"); },
   get skip() { return getAppEmoji("skip_forward"); },
   get previous() { return getAppEmoji("skip_back"); },
-  get pause() { return getAppEmoji("pause"); },
+  get pause() { return getAppEmoji("circle_pause"); },
   get play() { return getAppEmoji("play"); },
   get track() { return getAppEmoji("music"); }
 } as const;
@@ -151,7 +151,7 @@ function toTrack(raw: any): TrackInfo | null {
   };
 }
 async function resolveTrack(player: Player, query: string): Promise<TrackInfo | null> {
-  const identifier = /^https?:\/\//i.test(query) ? query : "scsearch:" + query;
+  const identifier = /^https?:\/\//i.test(query) ? query : config.MUSIC_SEARCH_PREFIX + ":" + query;
   const resolved = await player.node.rest.resolve(identifier) as any;
   const data = resolved?.data;
   const tracks = Array.isArray(data) ? data : data?.tracks;
@@ -166,7 +166,18 @@ export function createMusic(client: Client): Shoukaku | null {
     secure: config.LAVALINK_SECURE === "true"
   }]);
   shoukaku.on("error", (name, error) => logger.error({ node: name, error }, "Lavalink node error"));
-  shoukaku.on("ready", (name) => logger.info({ node: name }, "Lavalink node ready"));
+  shoukaku.on("ready", (name) => {
+    logger.info({ node: name }, "Audio node ready");
+    const protocol = config.LAVALINK_SECURE === "true" ? "https" : "http";
+    void fetch(`${protocol}://${config.LAVALINK_HOST}:${config.LAVALINK_PORT}/v4/info`, {
+      headers: { Authorization: config.LAVALINK_PASSWORD }, signal: AbortSignal.timeout(5000)
+    }).then(async response => {
+      if (!response.ok) throw new Error(`Audio server info endpoint returned HTTP ${response.status}`);
+      const info = await response.json() as { isNodelink?: boolean; version?: { semver?: string } };
+      if (info.isNodelink) logger.info({ node: name, version: info.version?.semver ?? "unknown" }, "NodeLink server detected; Lavalink v4 compatibility active");
+      else logger.info({ node: name, version: info.version?.semver ?? "unknown" }, "Lavalink-compatible audio server detected");
+    }).catch(error => logger.warn({ node: name, error }, "Could not identify audio server type; standard Lavalink protocol remains in use"));
+  });
 
   // 24/7 sessions reconnect if Discord disconnects the bot from its saved voice channel.
   client.on("voiceStateUpdate", (oldState, newState) => {
@@ -250,7 +261,7 @@ function normalizeArtist(value: string): string {
 }
 async function searchAutoplay(player: Player, query: string): Promise<TrackInfo[]> {
   try {
-    const resolved = await player.node.rest.resolve("scsearch:" + query) as any;
+    const resolved = await player.node.rest.resolve(config.MUSIC_SEARCH_PREFIX + ":" + query) as any;
     const data = resolved?.data;
     const rawTracks = (Array.isArray(data) ? data : data?.tracks) ?? [];
     return rawTracks.map(toTrack).filter((track: TrackInfo | null): track is TrackInfo => !!track);
@@ -341,7 +352,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     }
     await interaction.deferReply();
     const item = await resolveTrack(active, query);
-    if (!item) { await interaction.editReply(`${icon.warning} No playable SoundCloud result was found.`); return; }
+    if (!item) { await interaction.editReply(`${icon.warning} No playable result was found. Check the configured search prefix and enabled audio sources.`); return; }
     if (currentTracks.has(guildId)) {
       const queue = queues.get(guildId) ?? [];
       queue.push(item); queues.set(guildId, queue);
@@ -356,7 +367,7 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
   if (command === "autoplay") {
     const enabled = interaction.options.getBoolean("enabled", true);
     if (enabled) autoPlay.add(guildId); else autoPlay.delete(guildId);
-    await interaction.reply({ content: `${enabled ? `${icon.auto} Autoplay enabled` : `${icon.stop} Autoplay disabled`}. ${enabled ? "When your queue ends, I’ll find another SoundCloud track." : "I’ll stop when your queue is empty."}` }); return;
+    await interaction.reply({ content: `${enabled ? `${icon.auto} Autoplay enabled` : `${icon.stop} Autoplay disabled`}. ${enabled ? "When your queue ends, I’ll search for another track." : "I’ll stop when your queue is empty."}` }); return;
   }
   if (command === "queue") {
     const queue = queues.get(guildId) ?? [];
