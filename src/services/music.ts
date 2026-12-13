@@ -579,10 +579,6 @@ export async function handlePrefixMusicCommand(message: Message, command: string
     }
     const query = args.join(" ").trim();
     if (!query) { await message.reply(`Usage: ${config.PREFIX}play <audio URL or search>`); return true; }
-    if (/^https?:\/\//i.test(query) && !/^https?:\/\/(?:soundcloud\.com|on\.soundcloud\.com)\//i.test(query)) {
-      await message.reply("Use a audio URL or search phrase with this Lavalink source.");
-      return true;
-    }
     const track = await resolveTrack(player, query);
     if (!track) { await message.reply("No playable result was found. Check the configured search prefix and enabled sources."); return true; }
     if (currentTracks.has(guildId)) {
