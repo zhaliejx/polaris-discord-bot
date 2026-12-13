@@ -14,6 +14,7 @@ const schema = z.object({
   LAVALINK_PORT: z.coerce.number().int().positive().default(2333),
   LAVALINK_PASSWORD: z.string().default("change-me"),
   LAVALINK_SECURE: z.string().default("false"),
+  MUSIC_SEARCH_PREFIX: z.string().regex(/^[a-z0-9_]+$/i).default("scsearch"),
   NVIDIA_API_KEY: z.string().optional(),
   AI_BASE_URL: z.string().url().default("https://integrate.api.nvidia.com/v1"),
   NVIDIA_MODEL: z.string().default("meta/llama-3.3-70b-instruct"),
