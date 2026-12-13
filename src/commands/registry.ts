@@ -93,7 +93,7 @@ export async function dispatchRegisteredCommand(interaction: ChatInputCommandInt
   if (interaction.guildId) {
     const feature = featureForCommand(interaction.commandName);
     if (feature && !await isFeatureEnabled(interaction.guildId, feature)) {
-      await interaction.reply({ content: `The **${feature}** feature is disabled in this server. A server administrator can re-enable it with `/features set`.`, ephemeral: true });
+      await interaction.reply({ content: `The **${feature}** feature is disabled in this server. Ask a server administrator to re-enable it with the features command.`, ephemeral: true });
       return true;
     }
   }
