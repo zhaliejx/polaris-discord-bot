@@ -29,10 +29,12 @@ export async function isFeatureEnabled(guildId: string, feature: FeatureKey): Pr
 }
 
 export async function setFeatureEnabled(guildId: string, feature: FeatureKey, enabled: boolean): Promise<void> {
+  const current = await getDisabledFeatures(guildId);
+  const next = enabled ? current.filter(item => item !== feature) : [...new Set([...current, feature])];
   await prisma.guildConfig.upsert({
     where: { id: guildId },
-    create: { id: guildId, disabledFeatures: enabled ? [] : [feature] },
-    update: { disabledFeatures: { [enabled ? "set" : "push"]: feature } }
+    create: { id: guildId, disabledFeatures: next },
+    update: { disabledFeatures: next }
   });
 }
 
