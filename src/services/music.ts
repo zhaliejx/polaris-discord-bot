@@ -78,7 +78,7 @@ function withEmoji(button: ButtonBuilder, name: string): ButtonBuilder {
 function controls(): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     withEmoji(new ButtonBuilder().setCustomId("music:previous").setLabel("Prev").setStyle(ButtonStyle.Secondary), "skip_back"),
-    withEmoji(new ButtonBuilder().setCustomId("music:toggle").setLabel("Pause").setStyle(ButtonStyle.Secondary), "pause"),
+    withEmoji(new ButtonBuilder().setCustomId("music:toggle").setLabel("Pause").setStyle(ButtonStyle.Secondary), "circle_pause"),
     withEmoji(new ButtonBuilder().setCustomId("music:skip").setLabel("Next").setStyle(ButtonStyle.Secondary), "skip_forward"),
     withEmoji(new ButtonBuilder().setCustomId("music:vol_up").setLabel("Vol +").setStyle(ButtonStyle.Secondary), "volume2"),
     withEmoji(new ButtonBuilder().setCustomId("music:stop").setLabel("Stop").setStyle(ButtonStyle.Danger), "stop_circle")
