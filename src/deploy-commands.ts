@@ -3,6 +3,7 @@ import {
 } from "discord.js";
 import { config } from "./config.js";
 import { extendedSlashCommands } from "./services/extended-commands.js";
+import { FEATURE_OPTIONS } from "./services/guild-features.js";
 
 const moderation = (name: string, description: string, permission: bigint) =>
   new SlashCommandBuilder().setName(name).setDescription(description)
@@ -17,6 +18,13 @@ const commands = [
     .addUserOption(o => o.setName("user").setDescription("Who should be rated?").setRequired(true))
     .addStringOption(o => o.setName("category").setDescription("What are we rating?").setRequired(true).addChoices({name:"IQ",value:"iq"},{name:"Cuteness",value:"cuteness"},{name:"Handsome",value:"handsome"},{name:"Femboy",value:"femboy"},{name:"Rizz",value:"rizz"},{name:"Friendship",value:"friendship"},{name:"Chaos",value:"chaos"})),
   new SlashCommandBuilder().setName("help").setDescription("Show available Continue bot features."),
+  new SlashCommandBuilder().setName("features").setDescription("Enable or disable bot feature groups for this server.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s => s.setName("list").setDescription("Show feature status for this server."))
+    .addSubcommand(s => s.setName("set").setDescription("Enable or disable a feature group.")
+      .addStringOption(o => o.setName("feature").setDescription("Feature group").setRequired(true)
+        .addChoices(...FEATURE_OPTIONS.map(feature => ({ name: feature.name, value: feature.value }))))
+      .addBooleanOption(o => o.setName("enabled").setDescription("Whether the feature should be enabled").setRequired(true))),
   new SlashCommandBuilder().setName("suggest").setDescription("Submit a community suggestion.")
     .addStringOption((o) => o.setName("content").setDescription("Your suggestion").setRequired(true).setMaxLength(1500)),
   new SlashCommandBuilder().setName("setwelcome").setDescription("Set the member welcome channel.")
