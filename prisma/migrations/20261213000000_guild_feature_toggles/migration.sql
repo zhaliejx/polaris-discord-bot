@@ -1,0 +1,1 @@
+ALTER TABLE "GuildConfig" ADD COLUMN "disabledFeatures" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
