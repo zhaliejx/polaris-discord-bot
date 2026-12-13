@@ -179,7 +179,7 @@ client.on("interactionCreate", async (interaction) => {
     }
     const feature = featureForCommand(command);
     if (interaction.guildId && feature && !await isFeatureEnabled(interaction.guildId, feature)) {
-      await interaction.reply({ content: `The **${feature}** feature is disabled in this server. A server administrator can re-enable it with `/features set`.`, ephemeral: true }); return;
+      await interaction.reply({ content: `The **${feature}** feature is disabled in this server. Ask a server administrator to re-enable it with the features command.`, ephemeral: true }); return;
     }
     if (command === "restart" || command === "owner") {
       if (!config.OWNER_ID || interaction.user.id !== config.OWNER_ID) {
