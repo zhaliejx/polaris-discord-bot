@@ -1,6 +1,7 @@
 // © Shun - Polaris Dev All rights reserve
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { CommandContext, CommandModule } from "./types.js";
+import { featureForCommand, isFeatureEnabled } from "../services/guild-features.js";
 
 /** Lazy registry for command-specific modules. */
 const routes: Record<string, () => Promise<CommandModule>> = {
@@ -89,5 +90,12 @@ const routes: Record<string, () => Promise<CommandModule>> = {
 export async function dispatchRegisteredCommand(interaction: ChatInputCommandInteraction, context: CommandContext): Promise<boolean> {
   const load = routes[interaction.commandName];
   if (!load) return false;
+  if (interaction.guildId) {
+    const feature = featureForCommand(interaction.commandName);
+    if (feature && !await isFeatureEnabled(interaction.guildId, feature)) {
+      await interaction.reply({ content: `The **${feature}** feature is disabled in this server. A server administrator can re-enable it with `/features set`.`, ephemeral: true });
+      return true;
+    }
+  }
   return (await load()).execute(interaction, context);
 }
