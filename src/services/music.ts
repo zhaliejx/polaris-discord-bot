@@ -303,7 +303,7 @@ async function findAutoplayTrack(guildId: string, player: Player, previous: Trac
     }
   }
 
-  // Last-resort fallback: ask SoundCloud for tracks around the same artist/title context.
+  // Last-resort fallback: ask the configured audio source for tracks around the same artist/title context.
   // This keeps autoplay running when the source does not expose genre metadata.
   const fallback = await searchAutoplay(player, `${previous.author} ${previous.title} similar tracks`);
   const candidate = fallback.find(track => !excluded.has(track.encoded));
@@ -347,9 +347,6 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
       return;
     }
     const query = interaction.options.getString("query", true).trim();
-    if (/^https?:\/\//i.test(query) && !/^https?:\/\/(?:soundcloud\.com|on\.soundcloud\.com)\//i.test(query)) {
-      await interaction.reply({ content: `${icon.warning} Use a SoundCloud URL or a search phrase. This Lavalink setup currently uses SoundCloud search.`, ephemeral: true }); return;
-    }
     await interaction.deferReply();
     const item = await resolveTrack(active, query);
     if (!item) { await interaction.editReply(`${icon.warning} No playable result was found. Check the configured search prefix and enabled audio sources.`); return; }
@@ -581,13 +578,13 @@ export async function handlePrefixMusicCommand(message: Message, command: string
       return true;
     }
     const query = args.join(" ").trim();
-    if (!query) { await message.reply(`Usage: ${config.PREFIX}play <SoundCloud URL or search>`); return true; }
+    if (!query) { await message.reply(`Usage: ${config.PREFIX}play <audio URL or search>`); return true; }
     if (/^https?:\/\//i.test(query) && !/^https?:\/\/(?:soundcloud\.com|on\.soundcloud\.com)\//i.test(query)) {
-      await message.reply("Use a SoundCloud URL or search phrase with this Lavalink source.");
+      await message.reply("Use a audio URL or search phrase with this Lavalink source.");
       return true;
     }
     const track = await resolveTrack(player, query);
-    if (!track) { await message.reply("No playable SoundCloud result was found."); return true; }
+    if (!track) { await message.reply("No playable result was found. Check the configured search prefix and enabled sources."); return true; }
     if (currentTracks.has(guildId)) {
       const queue = queues.get(guildId) ?? [];
       queue.push(track); queues.set(guildId, queue);
