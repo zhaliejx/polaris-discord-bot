@@ -11,6 +11,7 @@ import { polarisPanel } from "./components.js";
 import { createLevelsLeaderboardCard, createRankCard } from "./cards.js";
 import { config } from "../config.js";
 import { getAppEmoji } from "./emojis.js";
+import { isFeatureEnabled } from "./guild-features.js";
 
 const money = (n: bigint) => n.toLocaleString("en-US");
 async function account(guildId: string, userId: string) {
@@ -188,6 +189,7 @@ export async function handleFeatureCommand(i: ChatInputCommandInteraction): Prom
 
 export async function awardMessageXp(message: Message): Promise<void> {
   if (!message.guildId || message.author.bot || message.content.length < 3) return;
+  if (!await isFeatureEnabled(message.guildId, "leveling")) return;
   const previous = await prisma.levelProfile.findUnique({ where: { guildId_userId: { guildId: message.guildId, userId: message.author.id } } });
   if (previous?.lastMessageAt && Date.now()-previous.lastMessageAt.getTime()<60_000) return;
   const gain = 15 + Math.floor(Math.random()*16);
@@ -219,7 +221,7 @@ export async function awardMessageXp(message: Message): Promise<void> {
 export async function handleReactionRole(reaction: MessageReaction | PartialMessageReaction, user: User, add: boolean): Promise<void> {
   if (user.bot) return;
   const r = reaction.partial ? await reaction.fetch().catch(()=>null) : reaction;
-  if (!r?.message.guildId) return;
+  if (!r?.message.guildId || !await isFeatureEnabled(r.message.guildId, "community")) return;
   const emoji = r.emoji.id ? `<:${r.emoji.name}:${r.emoji.id}>` : r.emoji.name;
   if (!emoji) return;
   const mapping = await prisma.reactionRole.findUnique({ where: { messageId_emoji: { messageId: r.message.id, emoji } } });
@@ -259,6 +261,7 @@ async function sendSecurityAlert(guild: import("discord.js").Guild, channelId: s
 }
 
 export async function guardMemberJoin(member: GuildMember): Promise<void> {
+  if (!await isFeatureEnabled(member.guild.id, "security")) return;
   const cfg = await prisma.guildConfig.findUnique({ where: { id: member.guild.id } });
   if (!cfg?.raidProtectionEnabled) return;
 
@@ -297,6 +300,7 @@ export async function guardMemberJoin(member: GuildMember): Promise<void> {
 }
 
 export async function guardAuditAction(entry: GuildAuditLogsEntry, guild: import("discord.js").Guild): Promise<void> {
+  if (!await isFeatureEnabled(guild.id, "security")) return;
   const cfg = await prisma.guildConfig.findUnique({ where: { id: guild.id } });
   if (!cfg?.antiNukeEnabled || !entry.executorId || entry.executorId === guild.client.user.id) return;
   if (!DESTRUCTIVE_AUDIT_ACTIONS.has(entry.action)) return;
