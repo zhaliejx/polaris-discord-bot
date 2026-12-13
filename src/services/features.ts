@@ -201,7 +201,7 @@ export async function awardMessageXp(message: Message): Promise<void> {
     create: { guildId: message.guildId, userId: message.author.id, xp, level: nextLevel, lastMessageAt: new Date() },
     update: { xp: nextLevel>level ? xp-xpFor(level) : xp, level: nextLevel, lastMessageAt: new Date() }
   });
-  if (nextLevel > level && message.channel.isTextBased() && "send" in message.channel) {
+  if (nextLevel > level && await isFeatureEnabled(message.guildId, "levelup") && message.channel.isTextBased() && "send" in message.channel) {
     const card = await createPolarisCard({
       kind: "LEVEL_UP",
       title: `Level ${nextLevel} reached`,
