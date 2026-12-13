@@ -150,12 +150,16 @@ function toTrack(raw: any): TrackInfo | null {
     ...(typeof raw.pluginInfo?.genre === "string" && !info.genre ? { genre: raw.pluginInfo.genre } : {})
   };
 }
-async function resolveTrack(player: Player, query: string): Promise<TrackInfo | null> {
+async function resolveTracks(player: Player, query: string): Promise<{ tracks: TrackInfo[]; playlist: boolean }> {
   const identifier = /^https?:\/\//i.test(query) ? query : config.MUSIC_SEARCH_PREFIX + ":" + query;
   const resolved = await player.node.rest.resolve(identifier) as any;
   const data = resolved?.data;
-  const tracks = Array.isArray(data) ? data : data?.tracks;
-  return toTrack(tracks?.[0]);
+  const rawTracks = Array.isArray(data) ? data : Array.isArray(data?.tracks) ? data.tracks : [];
+  const tracks = rawTracks.map(toTrack).filter((track: TrackInfo | null): track is TrackInfo => !!track);
+  return { tracks, playlist: tracks.length > 1 || String(resolved?.loadType ?? "").toLowerCase().includes("playlist") };
+}
+async function resolveTrack(player: Player, query: string): Promise<TrackInfo | null> {
+  return (await resolveTracks(player, query)).tracks[0] ?? null;
 }
 export function createMusic(client: Client): Shoukaku | null {
   if (!config.LAVALINK_HOST || !config.LAVALINK_PASSWORD || config.LAVALINK_PASSWORD === "change-me") return null;
@@ -249,6 +253,7 @@ async function startTrack(guildId: string, player: Player, track: TrackInfo): Pr
   const current = currentTracks.get(guildId);
   if (current) previousTracks.set(guildId, current);
   currentTracks.set(guildId, track);
+  if (autoPlay.has(guildId)) void fillAutoplayQueue(guildId, player, track).catch(error => logger.warn({ guildId, error }, "Autoplay prefetch failed"));
   trackPositionMs.set(guildId, 0);
   trackStartedAt.set(guildId, Date.now());
   trackPausedAt.delete(guildId);
@@ -269,6 +274,32 @@ async function searchAutoplay(player: Player, query: string): Promise<TrackInfo[
     logger.warn({ query, error }, "Autoplay recommendation search failed");
     return [];
   }
+}
+const autoplayFillLocks = new Map<string, Promise<number>>();
+async function fillAutoplayQueue(guildId: string, player: Player, seed: TrackInfo, target = 20): Promise<number> {
+  if (!autoPlay.has(guildId)) return 0;
+  const running = autoplayFillLocks.get(guildId);
+  if (running) return running;
+  const task = (async () => {
+    const queue = queues.get(guildId) ?? [];
+    const current = currentTracks.get(guildId);
+    const excluded = new Set([seed.encoded, ...(current ? [current.encoded] : []), ...queue.map(track => track.encoded), ...(autoplayHistory.get(guildId) ?? [])]);
+    const queries = [seed.author ? `${seed.author} songs` : "", `${seed.author} ${seed.title} similar songs`, `${seed.title} ${seed.author} radio`].filter(Boolean);
+    const batches = await Promise.all(queries.map(query => searchAutoplay(player, query)));
+    const candidates = new Map<string, TrackInfo>();
+    for (const batch of batches) for (const track of batch) if (!excluded.has(track.encoded)) candidates.set(track.encoded, track);
+    const artistKey = normalizeArtist(seed.author);
+    const ranked = [...candidates.values()].sort((a, b) => Number(normalizeArtist(b.author) === artistKey) - Number(normalizeArtist(a.author) === artistKey));
+    const additions = ranked.slice(0, Math.max(0, target - queue.length));
+    if (additions.length && autoPlay.has(guildId)) {
+      queue.push(...additions);
+      queues.set(guildId, queue);
+      logger.info({ guildId, added: additions.length, seed: seed.title }, "Autoplay recommendation buffer filled");
+    }
+    return additions.length;
+  })().finally(() => autoplayFillLocks.delete(guildId));
+  autoplayFillLocks.set(guildId, task);
+  return task;
 }
 async function findAutoplayTrack(guildId: string, player: Player, previous: TrackInfo): Promise<{ track: TrackInfo; reason: string } | null> {
   const history = autoplayHistory.get(guildId) ?? [];
@@ -348,23 +379,38 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     }
     const query = interaction.options.getString("query", true).trim();
     await interaction.deferReply();
-    const item = await resolveTrack(active, query);
-    if (!item) { await interaction.editReply(`${icon.warning} No playable result was found. Check the configured search prefix and enabled audio sources.`); return; }
+    const result = await resolveTracks(active, query);
+    if (!result.tracks.length) { await interaction.editReply(`${icon.warning} No playable result was found. Check the configured search prefix and enabled audio sources.`); return; }
+    const [first, ...remaining] = result.tracks;
     if (currentTracks.has(guildId)) {
       const queue = queues.get(guildId) ?? [];
-      queue.push(item); queues.set(guildId, queue);
-      await sendTrackCard(interaction, item, true);
+      queue.push(...result.tracks); queues.set(guildId, queue);
+      await interaction.editReply(`${icon.success} Added **${result.tracks.length}** track${result.tracks.length === 1 ? "" : "s"}${result.playlist ? " from the playlist" : ""} to the queue.`);
     } else {
-      await startTrack(guildId, active, item);
-      await sendTrackCard(interaction, item);
+      await startTrack(guildId, active, first!);
+      if (remaining.length) queues.set(guildId, [...remaining, ...(queues.get(guildId) ?? [])]);
+      await sendTrackCard(interaction, first!);
+      if (remaining.length) await interaction.followUp({ content: `${icon.success} Loaded **${result.tracks.length}** playlist tracks; **${remaining.length}** queued after the current track.` });
     }
     return;
   }
 
   if (command === "autoplay") {
     const enabled = interaction.options.getBoolean("enabled", true);
-    if (enabled) autoPlay.add(guildId); else autoPlay.delete(guildId);
-    await interaction.reply({ content: `${enabled ? `${icon.auto} Autoplay enabled` : `${icon.stop} Autoplay disabled`}. ${enabled ? "When your queue ends, I’ll search for another track." : "I’ll stop when your queue is empty."}` }); return;
+    if (enabled) {
+      autoPlay.add(guildId);
+      const current = currentTracks.get(guildId);
+      const player = shoukaku.players.get(guildId) as Player | undefined;
+      if (current && player) {
+        await interaction.deferReply();
+        const added = await fillAutoplayQueue(guildId, player, current);
+        await interaction.editReply(`${icon.auto} Autoplay enabled. Prepared **${added}** recommendations; I’ll keep the 20-track buffer topped up.`);
+      } else await interaction.reply({ content: `${icon.auto} Autoplay enabled. I’ll prepare 20 related tracks as soon as playback starts.` });
+    } else {
+      autoPlay.delete(guildId);
+      await interaction.reply({ content: `${icon.stop} Autoplay disabled. Existing queued tracks will still play.` });
+    }
+    return;
   }
   if (command === "queue") {
     const queue = queues.get(guildId) ?? [];
@@ -579,17 +625,20 @@ export async function handlePrefixMusicCommand(message: Message, command: string
     }
     const query = args.join(" ").trim();
     if (!query) { await message.reply(`Usage: ${config.PREFIX}play <audio URL or search>`); return true; }
-    const track = await resolveTrack(player, query);
-    if (!track) { await message.reply("No playable result was found. Check the configured search prefix and enabled sources."); return true; }
+    const result = await resolveTracks(player, query);
+    if (!result.tracks.length) { await message.reply("No playable result was found. Check the configured search prefix and enabled sources."); return true; }
+    const [first, ...remaining] = result.tracks;
     if (currentTracks.has(guildId)) {
       const queue = queues.get(guildId) ?? [];
-      queue.push(track); queues.set(guildId, queue);
-      await message.reply(`Added to queue: **${track.title}** — ${track.author}`);
+      queue.push(...result.tracks); queues.set(guildId, queue);
+      await message.reply(`Added **${result.tracks.length}** track${result.tracks.length === 1 ? "" : "s"}${result.playlist ? " from the playlist" : ""} to the queue.`);
     } else {
-      await startTrack(guildId, player, track);
-      const card = await buildMusicCard(track, "Now playing", guildId);
+      await startTrack(guildId, player, first!);
+      if (remaining.length) queues.set(guildId, [...remaining, ...(queues.get(guildId) ?? [])]);
+      const card = await buildMusicCard(first!, "Now playing", guildId);
       const sent = await message.reply({ components: [card.container], files: [card.attachment], flags: card.flags });
       activeMusicCards.set(guildId, sent);
+      if (remaining.length) await message.reply(`Loaded **${result.tracks.length}** playlist tracks; **${remaining.length}** queued.`);
     }
     return true;
   }
@@ -649,8 +698,16 @@ export async function handlePrefixMusicCommand(message: Message, command: string
   }
   if (command === "autoplay") {
     const enabled = args[0]?.toLowerCase() !== "off";
-    if (enabled) autoPlay.add(guildId); else autoPlay.delete(guildId);
-    await message.reply(`Autoplay ${enabled ? "enabled" : "disabled"}.`);
+    if (enabled) {
+      autoPlay.add(guildId);
+      const current = currentTracks.get(guildId);
+      const player = playerForGuild();
+      const added = current && player ? await fillAutoplayQueue(guildId, player, current) : 0;
+      await message.reply(`Autoplay enabled. ${current ? `Prepared ${added} recommendations; the 20-track buffer will replenish automatically.` : "I’ll prepare 20 related tracks when playback starts."}`);
+    } else {
+      autoPlay.delete(guildId);
+      await message.reply("Autoplay disabled. Existing queued tracks will still play.");
+    }
     return true;
   }
   if (command === "loop") {
