@@ -53,6 +53,8 @@ export function featureForCommand(command: string): FeatureKey | null {
   if (command === "ticket") return "tickets";
   if (["warn","kick","ban","unban","timeout","warnings","purge","lock","unlock","slowmode"].includes(command)) return "moderation";
   if (command === "safety") return "security";
+  if (command === "ai") return "ai";
+  if (command === "server") return "minecraft";
   if (["memberlookup","memberjoined","accountage","memberroles","memberpermissions","serverstats","serverboosts","serverage","serverowner","channelstats","rolelist","roleinfox","roleusers","emojiinfo","emojilist","guildicon","guildbanner","botlatency","uptime","botinvite","randommember","randomrole","randomchannel","randomemoji","randomquote","quoteadd","quotelist","quoteget","textstats","wordcount","charcount","readability","pollcreate","pollend","pollresults","reminderlist","remindercancel","afkset","afkclear","timestampconvert","serverfeatures","snowflakeinfo"].includes(command)) return "utility";
   return null;
 }
