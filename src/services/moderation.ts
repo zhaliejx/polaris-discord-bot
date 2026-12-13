@@ -2,6 +2,7 @@
 import { PermissionFlagsBits, type ChatInputCommandInteraction, type Message } from "discord.js";
 import { polarisPanel } from "./components.js";
 import { prisma } from "../database/client.js";
+import { isFeatureEnabled } from "./guild-features.js";
 
 const recentMessages = new Map<string, { content: string; count: number; timestamp: number }>();
 
@@ -52,6 +53,7 @@ export async function handleModeration(interaction: ChatInputCommandInteraction)
 }
 
 export async function handleAutomod(message: Message): Promise<void> {
+  if (!message.guildId || !await isFeatureEnabled(message.guildId, "automod")) return;
   if (!message.guild || message.author.bot || !message.member) return;
   if (message.member.permissions.has(PermissionFlagsBits.ManageMessages)) return;
   const settings = await prisma.guildConfig.findUnique({ where: { id: message.guild.id } });
