@@ -237,13 +237,25 @@ client.on("interactionCreate", async (interaction) => {
       try {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 7000);
-        const response = await fetch("https://api.waifu.pics/sfw/" + command, { signal: controller.signal });
-        clearTimeout(timeout);
-        if (!response.ok) throw new Error("GIF service returned " + response.status);
-        const payload = await response.json() as { url?: string };
-        if (!payload.url || !/^https:\/\//.test(payload.url)) throw new Error("GIF service returned no valid URL");
-        const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "defeats" };
-        await interaction.editReply({ content: "**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**.", embeds: [{ image: { url: payload.url } }] });
+        try {
+          // nekos.best does not provide a "kill" category; use its "punch" GIF category.
+          const category = command === "kill" ? "punch" : command;
+          const response = await fetch("https://nekos.best/api/v2/" + category, {
+            signal: controller.signal,
+            headers: {
+              Accept: "application/json",
+              "User-Agent": "Polaris Discord Bot (https://github.com/zhaliejx/polaris-discord-bot)"
+            }
+          });
+          if (!response.ok) throw new Error("nekos.best returned " + response.status);
+          const payload = await response.json() as { results?: Array<{ url?: string; anime_name?: string }> };
+          const imageUrl = payload.results?.[0]?.url;
+          if (!imageUrl || !/^https:\/\//.test(imageUrl)) throw new Error("nekos.best returned no valid image URL");
+          const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "punches" };
+          await interaction.editReply({ content: "**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**.", embeds: [{ image: { url: imageUrl } }] });
+        } finally {
+          clearTimeout(timeout);
+        }
       } catch {
         await interaction.editReply("The anime GIF service is temporarily unavailable. Please try again shortly.");
       }
