@@ -8,6 +8,7 @@ import { prisma } from "../index.js";
 import { getAppEmoji, getApplicationEmojiId } from "./emojis.js";
 
 export async function postWelcome(member: GuildMember): Promise<void> {
+  if (!await isFeatureEnabled(member.guild.id, "welcome")) return;
   const settings = await prisma.guildConfig.findUnique({ where: { id: member.guild.id } });
   if (!settings?.welcomeChannelId) return;
   const channel = await member.guild.channels.fetch(settings.welcomeChannelId).catch(() => null);
