@@ -20,7 +20,7 @@ import { enforceComponentsV2, enforceMessageComponentsV2 } from "./services/comp
 import { createMinecraftStatusCard } from "./services/cards.js";
 import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.js";
 import { handleAfkMessage } from "./services/extended-commands.js";
-import { FEATURE_OPTIONS, getDisabledFeatures, isFeatureEnabled, setFeatureEnabled } from "./services/guild-features.js";
+import { FEATURE_OPTIONS, featureForCommand, getDisabledFeatures, isFeatureEnabled, setFeatureEnabled } from "./services/guild-features.js";
 
 export { logger };
 export { prisma };
@@ -155,7 +155,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (interaction.isButton()) {
-      if (interaction.customId.startsWith("music:")) { await handleMusicButton(interaction, music); return; }
+      if (interaction.customId.startsWith("music:")) { if (interaction.guildId && !await isFeatureEnabled(interaction.guildId, "music")) { await interaction.reply({ content: "Music is disabled in this server.", ephemeral: true }); return; } await handleMusicButton(interaction, music); return; }
       if (interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
       if (await handleSuggestionButton(interaction)) return;
     }
