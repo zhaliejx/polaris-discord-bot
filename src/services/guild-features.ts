@@ -1,0 +1,50 @@
+import { prisma } from "../database/client.js";
+
+export const FEATURE_OPTIONS = [
+  { name: "Leveling", value: "leveling" },
+  { name: "Economy", value: "economy" },
+  { name: "Music", value: "music" },
+  { name: "AI assistant", value: "ai" },
+  { name: "Auto moderation", value: "automod" },
+  { name: "Moderation commands", value: "moderation" },
+  { name: "Community (suggestions and reaction roles)", value: "community" },
+  { name: "Welcome messages", value: "welcome" },
+  { name: "Tickets", value: "tickets" },
+  { name: "Giveaways", value: "giveaways" },
+  { name: "Security (anti-raid and anti-nuke)", value: "security" },
+  { name: "Minecraft status", value: "minecraft" },
+  { name: "Utility commands", value: "utility" }
+] as const;
+
+export type FeatureKey = typeof FEATURE_OPTIONS[number]["value"];
+
+export async function getDisabledFeatures(guildId: string): Promise<FeatureKey[]> {
+  const row = await prisma.guildConfig.findUnique({ where: { id: guildId }, select: { disabledFeatures: true } });
+  return (row?.disabledFeatures ?? []) as FeatureKey[];
+}
+
+export async function isFeatureEnabled(guildId: string, feature: FeatureKey): Promise<boolean> {
+  const disabled = await getDisabledFeatures(guildId);
+  return !disabled.includes(feature);
+}
+
+export async function setFeatureEnabled(guildId: string, feature: FeatureKey, enabled: boolean): Promise<void> {
+  await prisma.guildConfig.upsert({
+    where: { id: guildId },
+    create: { id: guildId, disabledFeatures: enabled ? [] : [feature] },
+    update: { disabledFeatures: { [enabled ? "set" : "push"]: feature } }
+  });
+}
+
+export function featureForCommand(command: string): FeatureKey | null {
+  if (["play","skip","stop","leave","pause","resume","volume","queue","nowplaying","lyrics","album","shuffle","loop","autoplay","stay","join","previous","seek","clearqueue","remove"].includes(command)) return "music";
+  if (["balance","daily","work","pay","deposit","withdraw","leaderboard","eco"].includes(command)) return "economy";
+  if (["rank","levels"].includes(command)) return "leveling";
+  if (command === "giveaway") return "giveaways";
+  if (["reactionrole","suggest"].includes(command)) return "community";
+  if (command === "ticket") return "tickets";
+  if (["warn","kick","ban","unban","timeout","warnings","purge","lock","unlock","slowmode"].includes(command)) return "moderation";
+  if (command === "safety") return "security";
+  if (["memberlookup","memberjoined","accountage","memberroles","memberpermissions","serverstats","serverboosts","serverage","serverowner","channelstats","rolelist","roleinfox","roleusers","emojiinfo","emojilist","guildicon","guildbanner","botlatency","uptime","botinvite","randommember","randomrole","randomchannel","randomemoji","randomquote","quoteadd","quotelist","quoteget","textstats","wordcount","charcount","readability","pollcreate","pollend","pollresults","reminderlist","remindercancel","afkset","afkclear","timestampconvert","serverfeatures","snowflakeinfo"].includes(command)) return "utility";
+  return null;
+}
