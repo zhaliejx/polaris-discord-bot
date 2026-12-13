@@ -10,6 +10,7 @@ import { handlePrefixMusicCommand } from "./music.js";
 import type { Shoukaku } from "shoukaku";
 import { handlePrefixParity } from "./prefix-parity.js";
 import { handleExtendedPrefixCommand } from "./extended-commands.js";
+import { featureForCommand, isFeatureEnabled } from "./guild-features.js";
 
 const commandNames = [
   "help", "ping", "avatar", "userinfo", "serverinfo", "membercount", "botinfo", "invite",
@@ -53,6 +54,8 @@ export async function handlePrefixCommand(message: Message, music: Shoukaku | nu
   const tokens = body.match(/"[^"]*"|\u0027[^\u0027]*\u0027|\S+/g) ?? [];
   const [rawCommand, ...args] = tokens.map(token => token.replace(/^(["\u0027])|(["\u0027])$/g, ""));
   const command = rawCommand!.toLowerCase();
+  const feature = featureForCommand(command);
+  if (feature && !await isFeatureEnabled(message.guild.id, feature)) { await message.reply(`The **${feature}** feature is disabled in this server.`); return true; }
   if (await handlePrefixMusicCommand(message, command, args, music)) return true;
   if (await handleExtendedPrefixCommand(message, command, args)) return true;
   if (await handlePrefixParity(message, command, args)) return true;
