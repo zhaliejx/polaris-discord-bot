@@ -16,6 +16,7 @@ model GuildConfig {
   ticketCategoryId      String?
   staffRoleId           String?
   modRoleIds            String[] @default([])
+  disabledFeatures      String[] @default([])
   aiEnabled             Boolean  @default(true)
   aiSystemPrompt        String?
   automodEnabled        Boolean  @default(true)
