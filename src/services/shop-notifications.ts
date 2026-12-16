@@ -183,7 +183,7 @@ export function startStreamerPolling(client: Client): void {
       for (const row of rows) {
         try {
           const state = row.platform === "youtube" ? await pollYouTube(row.url) : row.platform === "twitch" ? await pollTwitch(row.url) : await pollTikTok(row.url);
-          const newUpload = !!state.contentId && state.contentId !== row.lastContentId;
+          const newUpload = row.platform !== "twitch" && !!row.lastContentId && !!state.contentId && state.contentId !== row.lastContentId;
           const wentLive = !!state.live && !row.isLive;
           if (newUpload || wentLive) {
             const channel = await client.channels.fetch(row.channelId).catch(() => null);
