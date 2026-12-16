@@ -36,7 +36,7 @@ export async function handleShopNotifyCommand(i: ChatInputCommandInteraction): P
     if (action === "browse") {
       const page = Math.max(0, (i.options.getInteger("page") ?? 1) - 1);
       const selected = items.slice(page * 20, page * 20 + 20);
-      await i.reply({ content: "## Polaris Shop · " + (page + 1) + "/5\n" + selected.map(x => "**" + x.emoji + " " + x.name + "** · `" + x.id + "` — " + fmt(x.price) + " coins\n-# " + x.description).join("\n"), ephemeral: true });
+      await i.reply({ content: "## Polaris Shop · " + (page + 1) + "/5\n" + selected.map(x => x.emoji + " **" + x.name + "** · `" + x.id + "` — " + fmt(x.price) + " coins").join("\n"), ephemeral: true });
       return true;
     }
     if (action === "buy") {
@@ -56,7 +56,7 @@ export async function handleShopNotifyCommand(i: ChatInputCommandInteraction): P
     if (action === "inventory") {
       const rows = await prisma.userInventory.findMany({ where: { guildId: i.guildId, userId: i.user.id, quantity: { gt: 0 } }, orderBy: { updatedAt: "desc" } });
       const content = rows.slice(0, 40).map(row => { const item = items.find(x => x.id === row.itemId); return item ? item.emoji + " **" + item.name + "** ×" + row.quantity + " · `" + item.id + "`" : null; }).filter(Boolean);
-      await i.reply({ content: content.length ? "## Your Polaris Inventory\n" + content.join("\n") : "Your inventory is empty. Visit `/shop browse` to get started.", ephemeral: true });
+      await i.reply({ content: content.length ? "## Your Polaris Inventory\n" + content.join("\n") + (rows.length > 40 ? "\n-# Showing the first 40 entries." : "") : "Your inventory is empty. Visit `/shop browse` to get started.", ephemeral: true });
       return true;
     }
     if (action === "use") {
