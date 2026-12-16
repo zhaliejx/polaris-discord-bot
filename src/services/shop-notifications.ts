@@ -34,7 +34,7 @@ export async function handleShopNotifyCommand(i: ChatInputCommandInteraction): P
   if (i.commandName === "shop") {
     const action = i.options.getSubcommand();
     if (action === "browse") {
-      const page = Math.max(0, i.options.getInteger("page") ?? 0);
+      const page = Math.max(0, (i.options.getInteger("page") ?? 1) - 1);
       const selected = items.slice(page * 20, page * 20 + 20);
       await i.reply({ content: "## Polaris Shop · " + (page + 1) + "/5\n" + selected.map(x => "**" + x.emoji + " " + x.name + "** · `" + x.id + "` — " + fmt(x.price) + " coins\n-# " + x.description).join("\n"), ephemeral: true });
       return true;
