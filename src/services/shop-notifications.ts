@@ -202,7 +202,7 @@ export function startStreamerPolling(client: Client): void {
     } catch (error) { logger.error({ error }, "Streamer polling cycle failed"); }
     finally { pollBusy = false; }
   };
-  const timer = setInterval(() => void tick(), 60_000);
+  const timer = setInterval(() => void tick(), 5_000);
   timer.unref();
   void tick();
 }
