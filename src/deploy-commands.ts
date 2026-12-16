@@ -13,6 +13,26 @@ const moderation = (name: string, description: string, permission: bigint) =>
 
 const commands = [
   new SlashCommandBuilder().setName("ping").setDescription("Check bot latency."),
+  new SlashCommandBuilder().setName("shop").setDescription("Browse the 100-item Polaris shop and manage your inventory.")
+    .addSubcommand(s=>s.setName("browse").setDescription("Browse the shop catalog.")
+      .addIntegerOption(o=>o.setName("page").setDescription("Catalog page (1–5)").setMinValue(1).setMaxValue(5)))
+    .addSubcommand(s=>s.setName("buy").setDescription("Purchase an item.")
+      .addStringOption(o=>o.setName("item").setDescription("Item name or ID from /shop browse").setRequired(true).setMaxLength(100))
+      .addIntegerOption(o=>o.setName("quantity").setDescription("Quantity (1–25)").setMinValue(1).setMaxValue(25)))
+    .addSubcommand(s=>s.setName("inventory").setDescription("View your purchased items."))
+    .addSubcommand(s=>s.setName("use").setDescription("Consume a coin pouch or XP token.")
+      .addStringOption(o=>o.setName("item").setDescription("Consumable item name or ID").setRequired(true).setMaxLength(100))),
+  new SlashCommandBuilder().setName("notify").setDescription("Manage YouTube, TikTok and Twitch streamer alerts.")
+    .addSubcommand(s=>s.setName("add").setDescription("Subscribe to a public streamer profile or channel URL.")
+      .addStringOption(o=>o.setName("platform").setDescription("Streaming platform").setRequired(true).addChoices({name:"YouTube",value:"youtube"},{name:"TikTok",value:"tiktok"},{name:"Twitch",value:"twitch"}))
+      .addStringOption(o=>o.setName("url").setDescription("Public channel/profile URL").setRequired(true).setMaxLength(500))
+      .addChannelOption(o=>o.setName("channel").setDescription("Notification channel (defaults to this channel)").addChannelTypes(ChannelType.GuildText))),
+    .addSubcommand(s=>s.setName("remove").setDescription("Remove a streamer subscription by ID.")
+      .addStringOption(o=>o.setName("id").setDescription("Subscription ID from /notify list").setRequired(true).setMaxLength(100)))
+    .addSubcommand(s=>s.setName("list").setDescription("List this server's streamer subscriptions."))
+    .addSubcommand(s=>s.setName("channel").setDescription("Set the notification channel for all subscriptions.")
+      .addChannelOption(o=>o.setName("channel").setDescription("Notification text channel").addChannelTypes(ChannelType.GuildText).setRequired(true))),
+
   ...["hug", "slap", "kiss", "kill"].map((name) => new SlashCommandBuilder().setName(name).setDescription("Send a playful anime GIF.").addUserOption(o => o.setName("user").setDescription("Who is it for?").setRequired(true))),
   new SlashCommandBuilder().setName("rate").setDescription("Give someone a totally scientific rating.")
     .addUserOption(o => o.setName("user").setDescription("Who should be rated?").setRequired(true))
@@ -154,7 +174,7 @@ const commands = [
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable both protections").setRequired(true))
     .addIntegerOption(o=>o.setName("raid_threshold").setDescription("Joins within 15 seconds (3–30)").setMinValue(3).setMaxValue(30))
     .addIntegerOption(o=>o.setName("nuke_threshold").setDescription("Destructive audit events in 10 seconds (2–10)").setMinValue(2).setMaxValue(10)),
-  ...extendedSlashCommands.filter(command => !["textstats", "wordcount", "charcount", "readability", "snowflakeinfo"].includes(command.name)),
+  ...extendedSlashCommands.filter(command => !["textstats", "wordcount", "charcount", "readability", "snowflakeinfo", "memberpermissions", "randomrole", "randomchannel", "randomemoji", "guildbanner", "serverfeatures"].includes(command.name)),
 ].map((command) => command.toJSON());
 
 const registeredNames = commands.map(command => command.name);
