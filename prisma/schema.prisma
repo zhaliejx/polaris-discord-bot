@@ -166,3 +166,33 @@ model TicketTranscript {
   createdAt DateTime @default(now())
   @@index([guildId, createdAt])
 }
+
+model UserInventory {
+  id        String   @id @default(cuid())
+  guildId   String
+  userId    String
+  itemId    String
+  quantity  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([guildId, userId, itemId])
+  @@index([guildId, userId])
+}
+model StreamSubscription {
+  id            String   @id @default(cuid())
+  guildId       String
+  channelId     String
+  platform      String
+  streamer      String
+  url           String
+  createdBy     String
+  enabled       Boolean  @default(true)
+  isLive        Boolean  @default(false)
+  lastContentId String?
+  lastCheckedAt DateTime?
+  lastError     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@unique([guildId, platform, url])
+  @@index([enabled, platform])
+}
