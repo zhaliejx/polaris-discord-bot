@@ -222,7 +222,7 @@ The bot also includes the following modules:
 ## Shop and streamer notifications
 
 - **Shop:** `/shop browse` displays 100 items over five pages. Members can buy items with wallet coins, inspect their persistent inventory, and consume coin pouches or XP tokens with `/shop use`. Other items are collectibles.
-- **Streamer alerts:** `/notify add` supports public YouTube, TikTok, and Twitch profile URLs; `/notify list` shows subscription IDs; `/notify remove` removes one; `/notify channel` changes the alert channel for all subscriptions. Polling runs every 60 seconds.
+- **Streamer alerts:** `/notify add` supports public YouTube, TikTok, and Twitch profile URLs; `/notify list` shows subscription IDs; `/notify remove` removes one; `/notify channel` changes the alert channel for all subscriptions. Polling runs every 5 seconds.
 - **Twitch:** set `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` for Helix live-status checks.
 - **YouTube:** upload notifications use the public channel Atom feed. Use a channel URL in the form `youtube.com/channel/UC...` for the most reliable setup.
 - **TikTok:** public profile HTML is polled for live-state and video changes. This is best-effort: TikTok may block automated requests or change its page markup, and notifications can be delayed or temporarily unavailable.
