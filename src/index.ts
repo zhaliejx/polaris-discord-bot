@@ -20,6 +20,7 @@ import { enforceComponentsV2, enforceMessageComponentsV2 } from "./services/comp
 import { createMinecraftStatusCard } from "./services/cards.js";
 import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.js";
 import { handleAfkMessage } from "./services/extended-commands.js";
+import { handleShopNotifyCommand, startStreamerPolling } from "./services/shop-notifications.js";
 import { FEATURE_OPTIONS, featureForCommand, getDisabledFeatures, isFeatureEnabled, setFeatureEnabled } from "./services/guild-features.js";
 
 export { logger };
@@ -89,6 +90,7 @@ client.once("ready", (readyClient) => {
   readyClient.user.setStatus("online");
   readyClient.user.setActivity("Discord communities", { type: ActivityType.Watching });
   startDashboard(readyClient);
+  startStreamerPolling(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
   if (readyClient.guilds.cache.has("1412296761355014156")) void refreshServerStatusMessages().catch(error => logger.error({ error }, "Initial Minecraft status check failed"));
@@ -194,6 +196,7 @@ client.on("interactionCreate", async (interaction) => {
       }
       return;
     }
+    if (command === "shop" || command === "notify") { await handleShopNotifyCommand(interaction); return; }
     if (await dispatchRegisteredCommand(interaction, { music })) return;
     if (command === "ping") {
       const startedAt = Date.now();
