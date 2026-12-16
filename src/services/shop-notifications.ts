@@ -55,7 +55,7 @@ export async function handleShopNotifyCommand(i: ChatInputCommandInteraction): P
     }
     if (action === "inventory") {
       const rows = await prisma.userInventory.findMany({ where: { guildId: i.guildId, userId: i.user.id, quantity: { gt: 0 } }, orderBy: { updatedAt: "desc" } });
-      const content = rows.map(row => { const item = items.find(x => x.id === row.itemId); return item ? item.emoji + " **" + item.name + "** ×" + row.quantity + " · `" + item.id + "`" : null; }).filter(Boolean);
+      const content = rows.slice(0, 40).map(row => { const item = items.find(x => x.id === row.itemId); return item ? item.emoji + " **" + item.name + "** ×" + row.quantity + " · `" + item.id + "`" : null; }).filter(Boolean);
       await i.reply({ content: content.length ? "## Your Polaris Inventory\n" + content.join("\n") : "Your inventory is empty. Visit `/shop browse` to get started.", ephemeral: true });
       return true;
     }
