@@ -139,7 +139,7 @@ async function pollTikTok(url: string): Promise<{ live: boolean; contentId?: str
   const title = html.match(/"desc"\s*:\s*"([^"\\]{1,180})"/)?.[1];
   return { live, ...(contentId ? { contentId } : {}), ...(title ? { title } : {}) };
 }
-async function pollYouTube(url: string): Promise<{ contentId?: string; title?: string }> {
+async function pollYouTube(url: string): Promise<{ live: boolean; contentId?: string; title?: string }> {
   let channelId = url.match(/youtube\.com\/channel\/(UC[A-Za-z0-9_-]+)/i)?.[1];
   if (!channelId) {
     const page = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(10000) });
