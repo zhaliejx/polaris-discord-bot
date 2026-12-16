@@ -217,3 +217,12 @@ The bot also includes the following modules:
 - **Anti-nuke:** deduplicates audit-log events by Discord audit entry ID, tracks destructive actions per actor in a configurable rolling window, and applies a persistent trigger cooldown. Actions monitored include channel/role deletion and modification, webhook changes, bot additions, bans/kicks, member role changes, guild changes, and bulk message deletion. At threshold, it attempts to remove the actor's assignable roles containing dangerous permissions and apply a one-hour timeout. The server owner is exempt because Discord does not allow the bot to moderate the owner.
 - The bot needs **View Audit Log**, **Manage Roles**, **Moderate Members**, and a role higher than the suspected actor's roles for full anti-nuke response. Missing permissions or a higher actor role prevent automatic quarantine; the incident is still logged when possible.
 - These safeguards are defense-in-depth. They cannot reverse deleted channels/roles, prevent actions by the server owner, or guarantee protection when the bot is offline or lacks permissions. Keep Discord's own security controls and backups enabled.
+
+
+## Shop and streamer notifications
+
+- **Shop:** `/shop browse` displays 100 items over five pages. Members can buy items with wallet coins, inspect their persistent inventory, and consume coin pouches or XP tokens with `/shop use`. Other items are collectibles.
+- **Streamer alerts:** `/notify add` supports public YouTube, TikTok, and Twitch profile URLs; `/notify list` shows subscription IDs; `/notify remove` removes one; `/notify channel` changes the alert channel for all subscriptions. Polling runs every 60 seconds.
+- **Twitch:** set `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` for Helix live-status checks.
+- **YouTube:** upload notifications use the public channel Atom feed. Use a channel URL in the form `youtube.com/channel/UC...` for the most reliable setup.
+- **TikTok:** public profile HTML is polled for live-state and video changes. This is best-effort: TikTok may block automated requests or change its page markup, and notifications can be delayed or temporarily unavailable.
