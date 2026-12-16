@@ -150,8 +150,8 @@ async function pollYouTube(url: string): Promise<{ live: boolean; contentId?: st
   const feed = await fetch("https://www.youtube.com/feeds/videos.xml?channel_id=" + channelId, { signal: AbortSignal.timeout(10000) });
   if (!feed.ok) throw new Error("YouTube feed returned HTTP " + feed.status);
   const xml = await feed.text();
-  const contentId = xml.match(/<yt:videoId>([^<]+)<\\/yt:videoId>/)?.[1];
-  const title = xml.match(/<title>([^<]+)<\\/title>/)?.[1];
+  const contentId = xml.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1];
+  const title = xml.match(/<title>([^<]+)<\/title>/)?.[1];
   return { live: false, ...(contentId ? { contentId } : {}), ...(title ? { title } : {}) };
 }
 let twitchToken: { value: string; expiresAt: number } | undefined;
