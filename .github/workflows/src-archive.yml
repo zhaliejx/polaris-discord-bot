@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/**"\n      - "startup.js"
+      - "src/**"
+      - "startup.js"
       - "prisma/**"
       - "package.json"
       - "tsconfig.json"
@@ -24,7 +25,7 @@ jobs:
       - name: Package deployment files
         run: |
           zip -r polaris-discord-bot-deploy.zip \
-            src prisma package.json tsconfig.json .env.example README.md \
+            src prisma package.json tsconfig.json startup.js .env.example README.md \
             Dockerfile compose.yaml .gitignore lavalink
       - uses: actions/upload-artifact@v4
         with:
