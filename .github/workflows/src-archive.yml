@@ -1,10 +1,19 @@
-name: Source Archive
+name: Deployment Bundle
 
 on:
   push:
     branches: [main]
     paths:
       - "src/**"
+      - "prisma/**"
+      - "package.json"
+      - "tsconfig.json"
+      - ".env.example"
+      - "README.md"
+      - "Dockerfile"
+      - "compose.yaml"
+      - ".gitignore"
+      - "lavalink/**"
       - ".github/workflows/src-archive.yml"
 
 jobs:
@@ -12,11 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package src folder
-        run: zip -r continue-src.zip src
+      - name: Package deployment files
+        run: |
+          zip -r polaris-discord-bot-deploy.zip \
+            src prisma package.json tsconfig.json .env.example README.md \
+            Dockerfile compose.yaml .gitignore lavalink
       - uses: actions/upload-artifact@v4
         with:
-          name: continue-src
-          path: continue-src.zip
+          name: polaris-discord-bot-deploy
+          path: polaris-discord-bot-deploy.zip
           if-no-files-found: error
           retention-days: 7
