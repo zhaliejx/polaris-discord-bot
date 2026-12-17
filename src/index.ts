@@ -384,7 +384,7 @@ try {
   await client.login(config.DISCORD_TOKEN);
   logger.info("Discord login request completed; waiting for the Ready event.");
 } catch (error) {
-  logger.fatal({ error }, "Discord login failed. Check DISCORD_TOKEN, network access to Discord, and bot configuration.");
+  logger.error({ error }, "Discord login failed. Check DISCORD_TOKEN, network access to Discord, and bot configuration.");
   await prisma.$disconnect().catch(() => undefined);
   process.exit(1);
 }
