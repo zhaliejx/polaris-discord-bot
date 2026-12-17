@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/**"
+      - "src/**"\n      - "startup.js"
       - "prisma/**"
       - "package.json"
       - "tsconfig.json"
