@@ -360,6 +360,12 @@ client.on("interactionCreate", async (interaction) => {
   }
 });
 client.on("error", (error) => logger.error({ error }, "Discord client error"));
+client.on("warn", (message) => logger.warn({ message }, "Discord.js warning"));
+client.on("shardConnecting", (shardId) => logger.info({ shardId }, "Connecting to Discord Gateway"));
+client.on("shardReady", (shardId) => logger.info({ shardId }, "Discord Gateway shard ready"));
+client.on("shardDisconnect", (event, shardId) => logger.warn({ shardId, code: event.code, reason: event.reason }, "Discord Gateway shard disconnected"));
+client.on("shardError", (error, shardId) => logger.error({ shardId, error }, "Discord Gateway shard error"));
+client.on("shardReconnecting", (shardId) => logger.warn({ shardId }, "Discord Gateway reconnecting"));
 
 async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, "Shutting down");
@@ -372,4 +378,13 @@ process.once("SIGTERM", () => void shutdown("SIGTERM"));
 
 await prisma.$connect();
 logger.info({ database: "connected", node: process.version, runtime: process.platform }, "Health check passed");
-await client.login(config.DISCORD_TOKEN);
+
+logger.info("Starting Discord authentication and Gateway connection...");
+try {
+  await client.login(config.DISCORD_TOKEN);
+  logger.info("Discord login request completed; waiting for the Ready event.");
+} catch (error) {
+  logger.fatal({ error }, "Discord login failed. Check DISCORD_TOKEN, network access to Discord, and bot configuration.");
+  await prisma.$disconnect().catch(() => undefined);
+  process.exit(1);
+}
