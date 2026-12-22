@@ -206,3 +206,75 @@ export async function deleteTicket(interaction: ButtonInteraction): Promise<void
   await interaction.editReply("Deleting this ticket channel.");
   await interaction.channel.delete("Support ticket deleted by " + interaction.user.tag);
 }
+
+
+async function currentTicket(interaction: ChatInputCommandInteraction) {
+  if (!interaction.guildId) return null;
+  return prisma.ticket.findUnique({ where: { channelId: interaction.channelId } });
+}
+
+export async function addTicketMember(interaction: ChatInputCommandInteraction): Promise<void> {
+  const ticket = await currentTicket(interaction);
+  if (!ticket || ticket.status !== "OPEN" || !interaction.channel || interaction.channel.type !== ChannelType.GuildText) {
+    await interaction.reply({ content: "Use this command inside an open ticket.", ephemeral: true }); return;
+  }
+  if (!await isTicketStaff(interaction as unknown as ButtonInteraction, ticket.guildId)) {
+    await interaction.reply({ content: "Only configured support staff can manage ticket members.", ephemeral: true }); return;
+  }
+  const user = interaction.options.getUser("user", true);
+  await interaction.channel.permissionOverwrites.edit(user.id, {
+    ViewChannel: true, SendMessages: true, ReadMessageHistory: true, AttachFiles: true
+  });
+  await interaction.reply({ content: "<@" + user.id + "> has been added to this ticket." });
+}
+
+export async function removeTicketMember(interaction: ChatInputCommandInteraction): Promise<void> {
+  const ticket = await currentTicket(interaction);
+  if (!ticket || ticket.status !== "OPEN" || !interaction.channel || interaction.channel.type !== ChannelType.GuildText) {
+    await interaction.reply({ content: "Use this command inside an open ticket.", ephemeral: true }); return;
+  }
+  if (!await isTicketStaff(interaction as unknown as ButtonInteraction, ticket.guildId)) {
+    await interaction.reply({ content: "Only configured support staff can manage ticket members.", ephemeral: true }); return;
+  }
+  const user = interaction.options.getUser("user", true);
+  if (user.id === ticket.openerId || user.id === interaction.client.user?.id) {
+    await interaction.reply({ content: "The ticket opener and bot cannot be removed.", ephemeral: true }); return;
+  }
+  await interaction.channel.permissionOverwrites.delete(user.id).catch(() => undefined);
+  await interaction.reply({ content: "<@" + user.id + "> has been removed from this ticket." });
+}
+
+export async function sendTicketTranscript(interaction: ChatInputCommandInteraction): Promise<void> {
+  const ticket = await currentTicket(interaction);
+  if (!ticket || !interaction.guild || !interaction.channel || interaction.channel.type !== ChannelType.GuildText) {
+    await interaction.reply({ content: "Use this command inside a ticket channel.", ephemeral: true }); return;
+  }
+  if (!await isTicketStaff(interaction as unknown as ButtonInteraction, ticket.guildId)) {
+    await interaction.reply({ content: "Only configured support staff can generate ticket transcripts.", ephemeral: true }); return;
+  }
+  await interaction.deferReply({ ephemeral: true });
+  const messages = await interaction.channel.messages.fetch({ limit: 100 });
+  const transcript = [...messages.values()].sort((a,b)=>a.createdTimestamp-b.createdTimestamp).map(m =>
+    "[" + new Date(m.createdTimestamp).toISOString() + "] " + m.author.tag + ": " + m.content +
+    (m.attachments.size ? " | Attachments: " + [...m.attachments.values()].map(a=>a.url).join(", ") : "")
+  ).join("\n");
+  const file = new AttachmentBuilder(Buffer.from(transcript || "No messages.", "utf8"), { name: "solara-ticket-" + ticket.id + ".txt" });
+  await interaction.editReply({ content: "Ticket transcript generated.", files: [file] });
+}
+
+export async function showTicketInfo(interaction: ChatInputCommandInteraction): Promise<void> {
+  const ticket = await currentTicket(interaction);
+  if (!ticket) { await interaction.reply({ content: "This channel is not a registered ticket.", ephemeral: true }); return; }
+  if (!await isTicketStaff(interaction as unknown as ButtonInteraction, ticket.guildId) && interaction.user.id !== ticket.openerId) {
+    await interaction.reply({ content: "You cannot view this ticket's details.", ephemeral: true }); return;
+  }
+  await interaction.reply({ content: [
+    "## Ticket details",
+    "**Ticket ID:** " + ticket.id,
+    "**Opener:** <@" + ticket.openerId + ">",
+    "**Status:** " + ticket.status,
+    "**Subject:** " + (ticket.subject || "Not provided"),
+    "**Created:** <t:" + Math.floor(ticket.createdAt.getTime() / 1000) + ":F>",
+    ticket.closedAt ? "**Closed:** <t:" + Math.floor(ticket.closedAt.getTime() / 1000) + ":F>" : ""
+  ].filter(Boolean).join("\n"), ephemeral: true });
+}
