@@ -107,6 +107,7 @@ export async function handleSetupPanelInteraction(interaction: SetupInteraction)
     return true;
   }
   const [, kindRaw, action] = interaction.customId.split(":");
+  if (!kindRaw || !action) return false;
   const kind = kindRaw as SetupKind;
   if (!(kind in titles)) return false;
   const guildId = interaction.guildId;
@@ -114,9 +115,9 @@ export async function handleSetupPanelInteraction(interaction: SetupInteraction)
 
   if (interaction.isChannelSelectMenu()) {
     const channelId = interaction.values[0];
+    if (!channelId) { await interaction.reply({ content: "No selection was received.", ephemeral: true }); return true; }
     if (kind === "ticket" && action === "category") await prisma.guildConfig.update({ where: { id: guildId }, data: { ticketCategoryId: channelId } });
     else if (kind === "j2c" && action === "trigger") {
-      const current = await prisma.tempVoiceConfig.findUnique({ where: { guildId } });
       await prisma.tempVoiceConfig.upsert({ where: { guildId }, create: { guildId, channelId, categoryId: null }, update: { channelId } });
     } else if (kind === "j2c" && action === "category") {
       const current = await prisma.tempVoiceConfig.findUnique({ where: { guildId } });
@@ -128,7 +129,9 @@ export async function handleSetupPanelInteraction(interaction: SetupInteraction)
     else return false;
   } else if (interaction.isRoleSelectMenu()) {
     if (kind !== "ticket" || action !== "staff") return false;
-    await prisma.guildConfig.update({ where: { id: guildId }, data: { staffRoleId: interaction.values[0] } });
+    const roleId = interaction.values[0];
+    if (!roleId) { await interaction.reply({ content: "No role was selected.", ephemeral: true }); return true; }
+    await prisma.guildConfig.update({ where: { id: guildId }, data: { staffRoleId: roleId } });
   } else if (interaction.isButton()) {
     if (kind === "j2c" && action === "disable") {
       await prisma.tempVoiceConfig.deleteMany({ where: { guildId } });
