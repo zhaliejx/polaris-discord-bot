@@ -42,7 +42,7 @@ async function runShared(c:Ctx,cmd:string,input:string):Promise<boolean>{
  else if(cmd==="guildicon")await c.send(c.guild.iconURL({size:2048})??"No server icon.");
  else if(cmd==="guildbanner")await c.send(c.guild.bannerURL({size:2048})??"No server banner.");
  else if(cmd==="botlatency")await c.send("Gateway latency: "+c.client.ws.ping+" ms.");
- else if(cmd==="uptime")await c.send("Continue uptime: "+duration(c.client.uptime??0)+".");
+ else if(cmd==="uptime")await c.send("Solara uptime: "+duration(c.client.uptime??0)+".");
  else if(cmd==="botinvite")await c.send("https://discord.com/oauth2/authorize?client_id="+c.client.user.id+"&permissions=8&scope=bot%20applications.commands");
  else if(cmd==="randommember"){const ms=await c.guild.members.fetch(),a=[...ms.values()].filter(x=>!x.user.bot);await c.send(a.length?a[Math.floor(Math.random()*a.length)]!.toString():"No human members.");}
  else if(cmd==="randomrole"){const a=c.guild.roles.cache.filter(x=>x.id!==c.guild.id).map(x=>x);await c.send(a.length?a[Math.floor(Math.random()*a.length)]!.toString():"No roles.");}
