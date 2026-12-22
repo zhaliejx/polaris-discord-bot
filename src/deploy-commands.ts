@@ -55,6 +55,9 @@ const commands = [
     .addChannelOption((o) => o.setName("channel").setDescription("Suggestion channel").addChannelTypes(ChannelType.GuildText).setRequired(true)),
   new SlashCommandBuilder().setName("ticket").setDescription("Open a private support ticket.")
     .addStringOption((o) => o.setName("subject").setDescription("Brief ticket subject").setMaxLength(100)),
+  new SlashCommandBuilder().setName("ticket-panel").setDescription("Publish a persistent support ticket panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addChannelOption(o => o.setName("channel").setDescription("Channel where the panel should be posted").addChannelTypes(ChannelType.GuildText).setRequired(true)),
   moderation("warn", "Record a warning for a member.", PermissionFlagsBits.ModerateMembers),
   moderation("kick", "Kick a member.", PermissionFlagsBits.KickMembers),
   moderation("ban", "Ban a user.", PermissionFlagsBits.BanMembers),
