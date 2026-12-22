@@ -1,6 +1,6 @@
 // © Shun - Polaris Dev All rights reserve
 import {
-  ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, MessageFlags, type TextChannel, type Message
+  ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, MessageFlags, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorBuilder, SeparatorSpacingSize, TextDisplayBuilder, type TextChannel, type Message
 } from "discord.js";
 import { logger } from "./services/logger.js";
 import { syncApplicationEmojis, getAppEmoji } from "./services/emojis.js";
@@ -237,30 +237,31 @@ client.on("interactionCreate", async (interaction) => {
         return;
       }
       await interaction.deferReply();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 7000);
       try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 7000);
-        try {
-          // nekos.best does not provide a "kill" category; use its "punch" GIF category.
-          const category = command === "kill" ? "punch" : command;
-          const response = await fetch("https://nekos.best/api/v2/" + category, {
-            signal: controller.signal,
-            headers: {
-              Accept: "application/json",
-              "User-Agent": "Polaris Discord Bot (https://github.com/zhaliejx/polaris-discord-bot)"
-            }
-          });
-          if (!response.ok) throw new Error("nekos.best returned " + response.status);
-          const payload = await response.json() as { results?: Array<{ url?: string; anime_name?: string }> };
-          const imageUrl = payload.results?.[0]?.url;
-          if (!imageUrl || !/^https:\/\//.test(imageUrl)) throw new Error("nekos.best returned no valid image URL");
-          const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "punches" };
-          await interaction.editReply({ content: "**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**.", embeds: [{ image: { url: imageUrl } }] });
-        } finally {
-          clearTimeout(timeout);
-        }
-      } catch {
+        const category = command === "kill" ? "punch" : command;
+        const response = await fetch("https://nekos.best/api/v2/" + category, {
+          signal: controller.signal,
+          headers: { Accept: "application/json", "User-Agent": "Continue Discord Bot" }
+        });
+        if (!response.ok) throw new Error("GIF provider returned HTTP " + response.status);
+        const payload = await response.json() as { results?: Array<{ url?: string; anime_name?: string }> };
+        const imageUrl = payload.results?.[0]?.url;
+        if (!imageUrl || !/^https:\\/\\//.test(imageUrl)) throw new Error("GIF provider returned no valid image URL");
+        const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "punches" };
+        const headings: Record<string, string> = { hug: "A warm hug", slap: "A playful slap", kiss: "A kiss", kill: "A dramatic punch" };
+        const container = new ContainerBuilder().setAccentColor(0xff8a4c)
+          .addTextDisplayComponents(new TextDisplayBuilder().setContent("## " + headings[command]!))
+          .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
+          .addMediaGalleryComponents(new MediaGalleryBuilder().addItems([{ media: { url: imageUrl } }]))
+          .addTextDisplayComponents(new TextDisplayBuilder().setContent("**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**."));
+        await interaction.editReply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+      } catch (error) {
+        logger.warn({ error, command }, "Roleplay GIF request failed");
         await interaction.editReply("The anime GIF service is temporarily unavailable. Please try again shortly.");
+      } finally {
+        clearTimeout(timeout);
       }
       return;
     }
