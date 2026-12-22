@@ -42,7 +42,7 @@ async function provisionTicket(guild: Guild, opener: User, subject: string | nul
   const controls = new ActionRowBuilder<ButtonBuilder>().addComponents(closeButton);
   const panel = new ContainerBuilder().setAccentColor(SUNSET)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `## ${getAppEmoji("ticket", "🎫")} Continue Support\nHello <@${opener.id}>. A support team member will be with you shortly.\n\n**Subject:** ${subject ? subject.replace(/@/g, "@\\u200b") : "Not provided"}\n${settings?.staffRoleId ? `**Support team:** <@${settings.staffRoleId}>\n` : ""}Please describe your issue below. Use the button when your ticket is resolved.`
+      `## ${getAppEmoji("ticket", "🎫")} Solara Support\nHello <@${opener.id}>. A support team member will be with you shortly.\n\n**Subject:** ${subject ? subject.replace(/@/g, "@\\u200b") : "Not provided"}\n${settings?.staffRoleId ? `**Support team:** <@${settings.staffRoleId}>\n` : ""}Please describe your issue below. Use the button when your ticket is resolved.`
     ));
   await channel.send({ components: [panel, controls], flags: MessageFlags.IsComponentsV2 });
   return channel;
@@ -71,7 +71,7 @@ export async function postTicketPanel(interaction: ChatInputCommandInteraction):
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(button);
   const panel = new ContainerBuilder().setAccentColor(SUNSET)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `## ${getAppEmoji("ticket", "🎫")} Continue Support Center\nNeed help from the team? Open a private support ticket using the button below.\n\nPlease include a clear subject and explain your issue after the channel is created. A staff member will respond as soon as possible.`
+      `## ${getAppEmoji("ticket", "🎫")} Solara Support Center\nNeed help from the team? Open a private support ticket using the button below.\n\nPlease include a clear subject and explain your issue after the channel is created. A staff member will respond as soon as possible.`
     ));
   const posted = await target.send({ components: [panel, row], flags: MessageFlags.IsComponentsV2 });
   await interaction.reply({ content: `Ticket panel published in <#${posted.channelId}>.`, ephemeral: true });
