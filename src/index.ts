@@ -85,7 +85,7 @@ async function refreshServerStatusMessages(): Promise<void> {
 
 client.once("ready", (readyClient) => {
   logger.banner();
-  logger.info({ tag: readyClient.user.tag, node: process.version }, "Continue is online");
+  logger.info({ tag: readyClient.user.tag, node: process.version }, "Solara is online");
   void syncApplicationEmojis().catch(error => logger.error({ error }, "Application emoji synchronization failed"));
   readyClient.user.setStatus("online");
   readyClient.user.setActivity("Discord communities", { type: ActivityType.Watching });
@@ -190,7 +190,7 @@ client.on("interactionCreate", async (interaction) => {
         return;
       }
       if (command === "restart" || interaction.options.getSubcommand() === "restart") {
-        await interaction.reply({ content: "Restart requested. Continue is shutting down and will restart if the host restart policy is enabled.", ephemeral: true });
+        await interaction.reply({ content: "Restart requested. Solara is shutting down and will restart if the host restart policy is enabled.", ephemeral: true });
         logger.warn({ requestedBy: interaction.user.id }, "Owner requested bot restart");
         await prisma.$disconnect();
         process.exit(1);
