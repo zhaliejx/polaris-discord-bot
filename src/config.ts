@@ -18,7 +18,7 @@ const schema = z.object({
   NVIDIA_API_KEY: z.string().optional(),
   AI_BASE_URL: z.string().url().default("https://integrate.api.nvidia.com/v1"),
   NVIDIA_MODEL: z.string().default("meta/llama-3.3-70b-instruct"),
-  AI_SYSTEM_PROMPT: z.string().default("You are the official Continue Discord assistant."),
+  AI_SYSTEM_PROMPT: z.string().default("You are the official Solara Discord assistant."),
   TAVILY_API_KEY: z.string().optional(),
   MINECRAFT_JAVA_HOST: z.string().optional(),
   MINECRAFT_JAVA_PORT: z.coerce.number().int().positive().default(25565),
