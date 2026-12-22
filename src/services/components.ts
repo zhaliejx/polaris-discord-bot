@@ -41,7 +41,7 @@ function normalizeMarkdownHeadings(content: string): string {
   }).join("\n");
 }
 /** Build a Discord Components V2 text surface with a feature-matched application emoji. */
-export function polarisPanel(content: string, _accent = 0xff3030): ContainerBuilder {
+export function polarisPanel(content: string, _accent = 0xff8a4c): ContainerBuilder {
   const safe = normalizeMarkdownHeadings((content || " ").slice(0, 3900));
   const icon = panelEmoji(safe);
   // Discord only parses ATX headings when the marker is at the start of a line.
@@ -53,7 +53,7 @@ export function polarisPanel(content: string, _accent = 0xff3030): ContainerBuil
       ? `${heading[1]}${icon} ${heading[2]}`
       : `${icon} ${safe}`;
   return new ContainerBuilder()
-    .setAccentColor(0xff3030)
+    .setAccentColor(0xff8a4c)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(decorated.slice(0, 3900)));
 }
 
