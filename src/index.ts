@@ -346,6 +346,35 @@ client.on("interactionCreate", async (interaction) => {
     if (command === "ticket-remove") { await removeTicketMember(interaction); return; }
     if (command === "ticket-transcript") { await sendTicketTranscript(interaction); return; }
     if (command === "ticket-info") { await showTicketInfo(interaction); return; }
+
+    if (command === "voice") {
+      if (!interaction.guild) { await interaction.reply({ content: "Use this command inside a server.", ephemeral: true }); return; }
+      const action = interaction.options.getSubcommand();
+      const requiredPermission = ["mute", "unmute"].includes(action) ? PermissionFlagsBits.MuteMembers
+        : ["deafen", "undeafen"].includes(action) ? PermissionFlagsBits.DeafenMembers
+        : PermissionFlagsBits.MoveMembers;
+      if (!interaction.memberPermissions?.has(requiredPermission)) {
+        await interaction.reply({ content: "You do not have permission to perform this voice action.", ephemeral: true }); return;
+      }
+      const user = interaction.options.getUser("user", true);
+      const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+      if (!member) { await interaction.reply({ content: "Member not found.", ephemeral: true }); return; }
+      if (!member.voice.channel) { await interaction.reply({ content: "That member is not connected to a voice channel.", ephemeral: true }); return; }
+      if (action === "mute") await member.voice.setMute(true, "Voice moderation by " + interaction.user.tag);
+      else if (action === "unmute") await member.voice.setMute(false, "Voice moderation by " + interaction.user.tag);
+      else if (action === "deafen") await member.voice.setDeaf(true, "Voice moderation by " + interaction.user.tag);
+      else if (action === "undeafen") await member.voice.setDeaf(false, "Voice moderation by " + interaction.user.tag);
+      else if (action === "disconnect") await member.voice.disconnect("Voice moderation by " + interaction.user.tag);
+      else if (action === "move") {
+        const destination = interaction.options.getChannel("channel", true);
+        if (![ChannelType.GuildVoice, ChannelType.GuildStageVoice].includes(destination.type)) {
+          await interaction.reply({ content: "Choose a voice or stage channel.", ephemeral: true }); return;
+        }
+        await member.voice.setChannel(destination.id, "Voice moderation by " + interaction.user.tag);
+      }
+      await interaction.reply({ content: "Voice action **" + action + "** applied to <@" + user.id + ">." });
+      return;
+    }
     if (command === "suggest") { await createSuggestion(interaction); return; }
 
     if (command === "warnings") {
