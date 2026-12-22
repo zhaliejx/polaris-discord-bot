@@ -85,7 +85,7 @@ export async function createLevelsLeaderboardCard(entries: LevelsLeaderboardEntr
     .setAccentColor(0xff3030)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${getAppEmoji("trophy")} Level Leaderboard\nTop members ranked by level and XP.`))
     .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
-      new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Continue level leaderboard")
+      new MediaGalleryItemBuilder().setURL(`attachment://${filename}`).setDescription("Solara level leaderboard")
     ));
   return { attachment, container, flags: "IsComponentsV2" as const };
 }
