@@ -64,6 +64,31 @@ const commands = [
     .addUserOption(o => o.setName("user").setDescription("Member to remove").setRequired(true)),
   new SlashCommandBuilder().setName("ticket-transcript").setDescription("Generate a transcript of the current support ticket."),
   new SlashCommandBuilder().setName("ticket-info").setDescription("View details about the current support ticket."),
+  new SlashCommandBuilder().setName("join2create").setDescription("Configure temporary voice rooms.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+    .addChannelOption(o=>o.setName("channel").setDescription("Join-to-create trigger voice channel").addChannelTypes(ChannelType.GuildVoice).setRequired(true))
+    .addChannelOption(o=>o.setName("category").setDescription("Optional category for created rooms").addChannelTypes(ChannelType.GuildCategory)),
+  new SlashCommandBuilder().setName("autopost").setDescription("Schedule recurring community posts.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s=>s.setName("add").setDescription("Create a recurring post.")
+      .addChannelOption(o=>o.setName("channel").setDescription("Destination channel").addChannelTypes(ChannelType.GuildText).setRequired(true))
+      .addStringOption(o=>o.setName("content").setDescription("Message content").setMaxLength(1800).setRequired(true))
+      .addIntegerOption(o=>o.setName("interval").setDescription("Minutes between posts (30–10080)").setMinValue(30).setMaxValue(10080).setRequired(true)))
+    .addSubcommand(s=>s.setName("remove").setDescription("Remove a scheduled post.")
+      .addStringOption(o=>o.setName("id").setDescription("Scheduled post ID").setRequired(true)))
+    .addSubcommand(s=>s.setName("list").setDescription("List scheduled posts.")),
+  new SlashCommandBuilder().setName("bumpreminder").setDescription("Configure server listing bump reminders.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addChannelOption(o=>o.setName("channel").setDescription("Reminder channel").addChannelTypes(ChannelType.GuildText).setRequired(true))
+    .addIntegerOption(o=>o.setName("interval").setDescription("Minutes between reminders (60–10080)").setMinValue(60).setMaxValue(10080).setRequired(true)),
+  new SlashCommandBuilder().setName("vanityrole").setDescription("Configure a role for vanity URL joins.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s=>s.setName("set").setDescription("Assign a role to vanity URL joins.")
+      .addStringOption(o=>o.setName("code").setDescription("Vanity invite code").setRequired(true).setMaxLength(32))
+      .addRoleOption(o=>o.setName("role").setDescription("Role to assign").setRequired(true)))
+    .addSubcommand(s=>s.setName("reset").setDescription("Remove vanity role configuration.")),
+  new SlashCommandBuilder().setName("invites").setDescription("View tracked invite statistics.")
+    .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
   new SlashCommandBuilder().setName("voice").setDescription("Moderate members in voice channels.")
     .addSubcommand(s=>s.setName("mute").setDescription("Server-mute a member.")
       .addUserOption(o=>o.setName("user").setDescription("Member to mute").setRequired(true)))
