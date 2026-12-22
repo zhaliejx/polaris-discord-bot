@@ -86,9 +86,9 @@ Each configurable area has its own setup command and dedicated panel:
 - `/automod-setup` — Toggle protection and invite filtering; optionally set mention thresholds and timeout duration.
 - `/ai-setup [system_prompt]` — Toggle the assistant and optionally save custom instructions.
 - `/safety-setup` — Toggle anti-raid and anti-nuke safeguards; use `/safety` for detailed thresholds.
-- `/autopost-setup add|list|remove` — Manage recurring community posts.
-- `/bumpreminder-setup channel interval` — Configure server-listing reminders.
-- `/vanityrole-setup set|reset` — Configure vanity URL role assignment.
+- `/autopost-setup panel` — Open the recurring-post panel; use `add|list|remove` to manage posts.
+- `/bumpreminder-setup` — Open the reminder panel; add a channel and interval to save changes.
+- `/vanityrole-setup panel` — Open the vanity-role panel; use `set|reset` to manage the role.
 
 Configuration panels require Manage Server permission. The join-to-create panel also requires the bot to have Manage Channels and Move Members permissions.
 ## Security notes
