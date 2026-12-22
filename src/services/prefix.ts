@@ -137,7 +137,7 @@ export async function handlePrefixCommand(message: Message, music: Shoukaku | nu
       case "botinfo":
       case "botstats": {
         const client = message.client;
-        await message.reply(`**Continue**\nServers: ${client.guilds.cache.size}\nUsers (cached): ${client.guilds.cache.reduce((sum, guild) => sum + guild.memberCount, 0)}\nUptime: ${Math.floor((client.uptime ?? 0) / 3600000)}h ${Math.floor(((client.uptime ?? 0) % 3600000) / 60000)}m\nNode: ${process.version}`); return true;
+        await message.reply(`**Solara**\nServers: ${client.guilds.cache.size}\nUsers (cached): ${client.guilds.cache.reduce((sum, guild) => sum + guild.memberCount, 0)}\nUptime: ${Math.floor((client.uptime ?? 0) / 3600000)}h ${Math.floor(((client.uptime ?? 0) % 3600000) / 60000)}m\nNode: ${process.version}`); return true;
       }
       case "invite":
         await message.reply(`https://discord.com/oauth2/authorize?client_id=${message.client.user!.id}&permissions=8&scope=bot%20applications.commands`); return true;
