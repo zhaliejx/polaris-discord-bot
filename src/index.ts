@@ -349,9 +349,20 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "j2c-setup") { await showSetupPanel(interaction, "j2c"); return; }
-    if (command === "autopost-setup") { await configureAutoPost(interaction); return; }
-    if (command === "bumpreminder-setup") { await configureBumpReminder(interaction); return; }
-    if (command === "vanityrole-setup") { await configureVanityRole(interaction); return; }
+    if (command === "autopost-setup") {
+      if (interaction.options.getSubcommand() === "panel") { await showSetupPanel(interaction, "autopost"); return; }
+      await configureAutoPost(interaction); return;
+    }
+    if (command === "bumpreminder-setup") {
+      const channel = interaction.options.getChannel("channel");
+      const interval = interaction.options.getInteger("interval");
+      if (!channel && interval === null) { await showSetupPanel(interaction, "bump"); return; }
+      await configureBumpReminder(interaction); return;
+    }
+    if (command === "vanityrole-setup") {
+      if (interaction.options.getSubcommand() === "panel") { await showSetupPanel(interaction, "vanity"); return; }
+      await configureVanityRole(interaction); return;
+    }
     if (command === "welcome-setup") { await showSetupPanel(interaction, "welcome"); return; }
     if (command === "suggestions-setup") { await showSetupPanel(interaction, "suggestions"); return; }
     if (command === "logs-setup") { await showSetupPanel(interaction, "logs"); return; }
