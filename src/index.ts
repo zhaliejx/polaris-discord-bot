@@ -237,7 +237,7 @@ client.on("interactionCreate", async (interaction) => {
         await interaction.reply({ content: "Choose someone else for this one.", ephemeral: true });
         return;
       }
-      await interaction.deferReply();
+      await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 });
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 7000);
       try {
