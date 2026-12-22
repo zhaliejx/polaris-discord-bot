@@ -222,7 +222,12 @@ const commands = [
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable both protections").setRequired(true))
     .addIntegerOption(o=>o.setName("raid_threshold").setDescription("Joins within 15 seconds (3–30)").setMinValue(3).setMaxValue(30))
     .addIntegerOption(o=>o.setName("nuke_threshold").setDescription("Destructive audit events in 10 seconds (2–10)").setMinValue(2).setMaxValue(10)),
-  ...extendedSlashCommands.filter(command => !["textstats", "wordcount", "charcount", "readability", "snowflakeinfo", "memberpermissions", "randomrole", "randomchannel", "randomemoji", "guildbanner", "serverfeatures"].includes(command.name)),
+  // Random utilities stay prefix-only so they never consume Discord's global slash-command quota.
+  ...extendedSlashCommands.filter(command => ![
+    "textstats", "wordcount", "charcount", "readability", "snowflakeinfo",
+    "memberpermissions", "randommember", "randomrole", "randomchannel",
+    "randomemoji", "randomquote", "guildbanner", "serverfeatures"
+  ].includes(command.name)),
 ].map((command) => command.toJSON());
 
 const registeredNames = commands.map(command => command.name);
