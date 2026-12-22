@@ -5,7 +5,7 @@ import {
 } from "discord.js";
 import { prisma } from "../database/client.js";
 
-type SetupKind = "ticket" | "j2c" | "welcome" | "suggestions" | "logs" | "automod" | "ai";
+type SetupKind = "ticket" | "j2c" | "welcome" | "suggestions" | "logs" | "automod" | "ai" | "safety";
 type SetupInteraction = ButtonInteraction | ChannelSelectMenuInteraction | RoleSelectMenuInteraction;
 
 const accent = 0xff8a4c;
@@ -16,7 +16,8 @@ const titles: Record<SetupKind, string> = {
   suggestions: "Community suggestions",
   logs: "Server logs",
   automod: "Auto moderation",
-  ai: "AI assistant"
+  ai: "AI assistant",
+  safety: "Server security"
 };
 
 async function ensureConfig(guildId: string) {
@@ -51,6 +52,14 @@ async function panelEmbed(guildId: string, kind: SetupKind): Promise<ContainerBu
     "**System prompt:** " + (config.aiSystemPrompt ? "Custom prompt saved" : "Using default prompt"),
     "",
     "Use /ai-setup system_prompt:<instructions> to update the assistant's instructions."
+  );
+  if (kind === "safety") lines.push(
+    "**Anti-raid:** " + (config.raidProtectionEnabled ? "Enabled" : "Disabled"),
+    "**Raid join threshold:** " + config.raidJoinThreshold + " joins / " + config.raidWindowSeconds + " seconds",
+    "**Anti-nuke:** " + (config.antiNukeEnabled ? "Enabled" : "Disabled"),
+    "**Anti-nuke threshold:** " + config.antiNukeThreshold + " actions / " + config.antiNukeWindowSeconds + " seconds",
+    "",
+    "Use /safety for detailed threshold configuration."
   );
   return new ContainerBuilder().setAccentColor(accent)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join("\n")));
@@ -88,6 +97,10 @@ function panelRows(kind: SetupKind) {
   ));
   if (kind === "ai") rows.push(new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder().setCustomId("setup:ai:toggle").setLabel("Enable / disable assistant").setStyle(ButtonStyle.Primary)
+  ));
+  if (kind === "safety") rows.push(new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder().setCustomId("setup:safety:raid").setLabel("Toggle anti-raid").setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId("setup:safety:nuke").setLabel("Toggle anti-nuke").setStyle(ButtonStyle.Secondary)
   ));
   return rows;
 }
@@ -141,6 +154,10 @@ export async function handleSetupPanelInteraction(interaction: SetupInteraction)
       await prisma.guildConfig.update({ where: { id: guildId }, data: { automodBlockInvites: !config.automodBlockInvites } });
     } else if (kind === "ai" && action === "toggle") {
       await prisma.guildConfig.update({ where: { id: guildId }, data: { aiEnabled: !config.aiEnabled } });
+    } else if (kind === "safety" && action === "raid") {
+      await prisma.guildConfig.update({ where: { id: guildId }, data: { raidProtectionEnabled: !config.raidProtectionEnabled } });
+    } else if (kind === "safety" && action === "nuke") {
+      await prisma.guildConfig.update({ where: { id: guildId }, data: { antiNukeEnabled: !config.antiNukeEnabled } });
     } else return false;
   } else return false;
 
