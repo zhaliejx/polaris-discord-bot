@@ -5,7 +5,7 @@ import {
 } from "discord.js";
 import { prisma } from "../database/client.js";
 
-type SetupKind = "ticket" | "j2c" | "welcome" | "suggestions" | "logs" | "automod" | "ai" | "safety";
+type SetupKind = "ticket" | "j2c" | "welcome" | "suggestions" | "logs" | "automod" | "ai" | "safety" | "autopost" | "bump" | "vanity";
 type SetupInteraction = ButtonInteraction | ChannelSelectMenuInteraction | RoleSelectMenuInteraction;
 
 const accent = 0xff8a4c;
@@ -17,7 +17,10 @@ const titles: Record<SetupKind, string> = {
   logs: "Server logs",
   automod: "Auto moderation",
   ai: "AI assistant",
-  safety: "Server security"
+  safety: "Server security",
+  autopost: "Recurring posts",
+  bump: "Bump reminders",
+  vanity: "Vanity role"
 };
 
 async function ensureConfig(guildId: string) {
@@ -27,6 +30,9 @@ async function ensureConfig(guildId: string) {
 async function panelEmbed(guildId: string, kind: SetupKind): Promise<ContainerBuilder> {
   const config = await ensureConfig(guildId);
   const j2c = kind === "j2c" ? await prisma.tempVoiceConfig.findUnique({ where: { guildId } }) : null;
+  const posts = kind === "autopost" ? await prisma.scheduledPost.findMany({ where: { guildId }, orderBy: { createdAt: "desc" }, take: 5 }) : [];
+  const bump = kind === "bump" ? await prisma.bumpReminder.findUnique({ where: { guildId } }) : null;
+  const vanity = kind === "vanity" ? await prisma.vanityRoleConfig.findUnique({ where: { guildId } }) : null;
   const lines: string[] = ["## " + titles[kind], "Manage this feature independently. Changes are saved as soon as you make a selection.", ""];
   if (kind === "ticket") lines.push(
     "**Ticket category:** " + (config.ticketCategoryId ? "<#" + config.ticketCategoryId + ">" : "Not configured"),
@@ -60,6 +66,26 @@ async function panelEmbed(guildId: string, kind: SetupKind): Promise<ContainerBu
     "**Anti-nuke threshold:** " + config.antiNukeThreshold + " actions / " + config.antiNukeWindowSeconds + " seconds",
     "",
     "Use /safety for detailed threshold configuration."
+  );
+  if (kind === "autopost") lines.push(
+    "**Scheduled posts:** " + posts.length + (posts.length === 5 ? " (showing latest five)" : ""),
+    ...(posts.length ? posts.map(post => "<#" + post.channelId + "> · every " + post.intervalMinutes + " minutes · " + (post.enabled ? "Active" : "Paused")) : ["No recurring posts configured."]),
+    "",
+    "Use /autopost-setup add, list, or remove to manage scheduled posts."
+  );
+  if (kind === "bump") lines.push(
+    "**Status:** " + (bump?.enabled ? "Enabled" : "Not configured"),
+    "**Channel:** " + (bump ? "<#" + bump.channelId + ">" : "Not configured"),
+    "**Interval:** " + (bump ? bump.intervalMinutes + " minutes" : "Not configured"),
+    "",
+    "Run /bumpreminder-setup with a channel and interval to save changes."
+  );
+  if (kind === "vanity") lines.push(
+    "**Status:** " + (vanity ? "Configured" : "Not configured"),
+    "**Invite code:** " + (vanity ? "discord.gg/" + vanity.code : "Not configured"),
+    "**Assigned role:** " + (vanity ? "<@&" + vanity.roleId + ">" : "Not configured"),
+    "",
+    "Use /vanityrole-setup set or reset to manage this role."
   );
   return new ContainerBuilder().setAccentColor(accent)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join("\n")));
