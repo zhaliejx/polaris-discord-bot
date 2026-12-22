@@ -234,7 +234,7 @@ client.on("interactionCreate", async (interaction) => {
       for (const chunk of chunks.slice(1)) await interaction.followUp({ content: chunk });
       return;
     }
-    if (["hug", "slap", "kiss", "kill", "pat", "lick", "poke", "tickle", "deathstare"].includes(command)) {
+    if (["hug", "slap", "kiss", "kill", "pat", "lick", "poke", "tickle", "deathstare", "blush", "bored", "cry", "cuddle", "dance", "facepalm", "eat", "happy", "highfive", "laugh", "pout", "smug", "think", "thumbsup", "wave", "wink"].includes(command)) {
       const target = interaction.options.getUser("user", true);
       if (target.id === interaction.user.id && command !== "hug") {
         await interaction.reply({ content: "Choose someone else for this one.", ephemeral: true });
@@ -244,7 +244,7 @@ client.on("interactionCreate", async (interaction) => {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 7000);
       try {
-        const category = command === "kill" ? "punch" : command === "deathstare" ? "stare" : command;
+        const category = ({ kill: "shoot", deathstare: "stare", eat: "feed" } as Record<string, string>)[command] ?? command;
         const response = await fetch("https://nekos.best/api/v2/" + category, {
           signal: controller.signal,
           headers: { Accept: "application/json", "User-Agent": "Solara Discord Bot" }
@@ -253,8 +253,8 @@ client.on("interactionCreate", async (interaction) => {
         const payload = await response.json() as { results?: Array<{ url?: string; anime_name?: string }> };
         const imageUrl = payload.results?.[0]?.url;
         if (!imageUrl || !imageUrl.startsWith("https://")) throw new Error("GIF provider returned no valid image URL");
-        const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "punches", pat: "pats", lick: "licks", poke: "pokes", tickle: "tickles", deathstare: "gives a death stare to" };
-        const headings: Record<string, string> = { hug: "A warm hug", slap: "A playful slap", kiss: "A kiss", kill: "A dramatic punch", pat: "A gentle pat", lick: "A playful lick", poke: "A poke", tickle: "A tickle", deathstare: "The death stare" };
+        const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "dramatically shoots", pat: "pats", lick: "licks", poke: "pokes", tickle: "tickles", deathstare: "gives a death stare to", blush: "blushes at", bored: "looks bored with", cry: "cries with", cuddle: "cuddles", dance: "dances with", facepalm: "facepalms at", eat: "feeds", happy: "celebrates with", highfive: "high-fives", laugh: "laughs with", pout: "pouts at", smug: "smirks at", think: "thinks about", thumbsup: "gives a thumbs-up to", wave: "waves at", wink: "winks at" };
+        const headings: Record<string, string> = { hug: "A warm hug", slap: "A playful slap", kiss: "A kiss", kill: "A dramatic moment", pat: "A gentle pat", lick: "A playful lick", poke: "A poke", tickle: "A tickle", deathstare: "The death stare", blush: "A little blush", bored: "Feeling bored", cry: "A sad moment", cuddle: "A cozy cuddle", dance: "Dance time", facepalm: "A facepalm", eat: "A little treat", happy: "A happy moment", highfive: "A high five", laugh: "A good laugh", pout: "A pout", smug: "A smug moment", think: "Thinking", thumbsup: "Thumbs up", wave: "A friendly wave", wink: "A wink" };
         await interaction.editReply({ embeds: [{ color: 0xff8a4c, title: headings[command]!, description: "**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**.", image: { url: imageUrl } }] });
       } catch (error) {
         logger.warn({ error, command }, "Roleplay GIF request failed");
