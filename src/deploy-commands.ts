@@ -72,17 +72,19 @@ const commands = [
       .addIntegerOption(o=>o.setName("interval").setDescription("Minutes between posts (30–10080)").setMinValue(30).setMaxValue(10080).setRequired(true)))
     .addSubcommand(s=>s.setName("remove").setDescription("Remove a scheduled post.")
       .addStringOption(o=>o.setName("id").setDescription("Scheduled post ID").setRequired(true)))
-    .addSubcommand(s=>s.setName("list").setDescription("List scheduled posts.")),
-  new SlashCommandBuilder().setName("bumpreminder-setup").setDescription("Configure server listing bump reminders.")
+    .addSubcommand(s=>s.setName("list").setDescription("List scheduled posts."))
+    .addSubcommand(s=>s.setName("panel").setDescription("Open the recurring-post configuration panel.")),
+  new SlashCommandBuilder().setName("bumpreminder-setup").setDescription("Open the bump reminder panel or save a reminder configuration.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption(o=>o.setName("channel").setDescription("Reminder channel").addChannelTypes(ChannelType.GuildText).setRequired(true))
-    .addIntegerOption(o=>o.setName("interval").setDescription("Minutes between reminders (60–10080)").setMinValue(60).setMaxValue(10080).setRequired(true)),
+    .addChannelOption(o=>o.setName("channel").setDescription("Reminder channel").addChannelTypes(ChannelType.GuildText))
+    .addIntegerOption(o=>o.setName("interval").setDescription("Minutes between reminders (60–10080)").setMinValue(60).setMaxValue(10080)),
   new SlashCommandBuilder().setName("vanityrole-setup").setDescription("Configure a role for vanity URL joins.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s=>s.setName("set").setDescription("Assign a role to vanity URL joins.")
       .addStringOption(o=>o.setName("code").setDescription("Vanity invite code").setRequired(true).setMaxLength(32))
       .addRoleOption(o=>o.setName("role").setDescription("Role to assign").setRequired(true)))
-    .addSubcommand(s=>s.setName("reset").setDescription("Remove vanity role configuration.")),
+    .addSubcommand(s=>s.setName("reset").setDescription("Remove vanity role configuration."))
+    .addSubcommand(s=>s.setName("panel").setDescription("Open the vanity role configuration panel.")),
   new SlashCommandBuilder().setName("invites").setDescription("View tracked invite statistics.")
     .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
   new SlashCommandBuilder().setName("voice").setDescription("Moderate members in voice channels.")
