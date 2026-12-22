@@ -76,14 +76,20 @@ npm run dev
 
 ## Server setup commands
 
-- `/setlogs #channel`
-- `/setwelcome #channel`
-- `/setsuggestions #channel`
-- `/setticketcategory category`
-- `/setticketstaffrole @role`
-- `/aisettings enabled system_prompt`
-- `/automod enabled block_invites mention_limit timeout_seconds`
+Each configurable area has its own setup command and dedicated panel:
 
+- `/ticket-setup-panel` — Choose the ticket category and support staff role. Publish the public entry panel with `/ticket-panel channel`.
+- `/j2c-setup` — Configure the join-to-create voice trigger and destination category.
+- `/welcome-setup` — Choose the welcome-message channel.
+- `/suggestions-setup` — Choose the suggestions channel.
+- `/logs-setup` — Choose the moderation and automod log channel.
+- `/automod-setup` — Toggle protection and invite filtering; optionally set mention thresholds and timeout duration.
+- `/ai-setup [system_prompt]` — Toggle the assistant and optionally save custom instructions.
+- `/autopost-setup add|list|remove` — Manage recurring community posts.
+- `/bumpreminder-setup channel interval` — Configure server-listing reminders.
+- `/vanityrole-setup set|reset` — Configure vanity URL role assignment.
+
+Configuration panels require Manage Server permission. The join-to-create panel also requires the bot to have Manage Channels and Move Members permissions.
 ## Security notes
 
 Never commit `.env`, bot tokens, API keys, or database passwords. Use host secrets or GitHub Actions secrets. The bot only uses the SoundCloud source enabled in the supplied Lavalink configuration; add and review additional Lavalink source plugins separately if you want more providers.
