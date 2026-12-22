@@ -1,8 +1,9 @@
 // © Shun - Polaris Dev All rights reserve
 import {
-  ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, MessageFlags, type TextChannel, type Message
+  ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, MessageFlags, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorBuilder, SeparatorSpacingSize, TextDisplayBuilder, type TextChannel, type Message
 } from "discord.js";
 import { logger } from "./services/logger.js";
+import { handleSetupPanelInteraction, showSetupPanel } from "./services/setup-panels.js";
 import { syncApplicationEmojis, getAppEmoji } from "./services/emojis.js";
 import { prisma } from "./database/client.js";
 import { dispatchRegisteredCommand } from "./commands/registry.js";
@@ -11,7 +12,7 @@ import { config } from "./config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
 import { handleAutomod } from "./services/moderation.js";
-import { closeTicket, createTicket } from "./services/tickets.js";
+import { addTicketMember, claimTicket, closeTicket, createTicket, createTicketFromPanel, deleteTicket, postTicketPanel, reopenTicket, sendTicketTranscript, showTicketInfo, removeTicketMember } from "./services/tickets.js";
 import { createMusic, handleMusicButton } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleReactionRole } from "./services/features.js";
@@ -22,6 +23,7 @@ import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.
 import { handleAfkMessage } from "./services/extended-commands.js";
 import { handleShopNotifyCommand, startStreamerPolling } from "./services/shop-notifications.js";
 import { FEATURE_OPTIONS, featureForCommand, getDisabledFeatures, isFeatureEnabled, setFeatureEnabled } from "./services/guild-features.js";
+import { cacheGuildInvites, configureAutoPost, configureBumpReminder, configureVanityRole, handleTempVoiceState, runAutomationSchedulers, showInviteStats, trackInviteJoin } from "./services/automation.js";
 
 export { logger };
 export { prisma };
@@ -29,7 +31,7 @@ export { prisma };
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildModeration,
-    GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildInvites,
     GatewayIntentBits.GuildMessageReactions
   ],
   partials: [Partials.Channel, Partials.Message, Partials.User]
@@ -85,11 +87,14 @@ async function refreshServerStatusMessages(): Promise<void> {
 
 client.once("ready", (readyClient) => {
   logger.banner();
-  logger.info({ tag: readyClient.user.tag, node: process.version }, "Continue is online");
+  logger.info({ tag: readyClient.user.tag, node: process.version }, "Solara is online");
   void syncApplicationEmojis().catch(error => logger.error({ error }, "Application emoji synchronization failed"));
   readyClient.user.setStatus("online");
   readyClient.user.setActivity("Discord communities", { type: ActivityType.Watching });
   startDashboard(readyClient);
+  void cacheGuildInvites(readyClient).catch(error => logger.warn({ error }, "Invite cache initialization failed"));
+  const automationTimer = setInterval(() => void runAutomationSchedulers(readyClient).catch(error => logger.error({ error }, "Community automation scheduler failed")), 30_000);
+  automationTimer.unref();
   startStreamerPolling(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
@@ -100,8 +105,75 @@ client.once("ready", (readyClient) => {
   minecraftTimer.unref();
 });
 client.on("guildMemberAdd", (member) => {
+  void trackInviteJoin(member).catch(error => logger.warn({ error, guildId: member.guild.id }, "Invite and vanity tracking failed"));
   void postWelcome(member).catch((error) => logger.error({ error }, "Welcome handler failed"));
   void guardMemberJoin(member).catch((error) => logger.error({ error }, "Anti-raid handler failed"));
+});
+
+client.on("guildMemberRemove", (member) => {
+  void (async () => {
+    const settings = await prisma.guildConfig.findUnique({ where: { id: member.guild.id } });
+    const farewellChannelId = settings?.welcomeChannelId;
+    if (farewellChannelId) {
+      const channel = await member.guild.channels.fetch(farewellChannelId).catch(() => null);
+      if (channel?.isTextBased() && "send" in channel) {
+        await channel.send({ content: "👋 **" + member.user.tag + "** has left the server. We hope to see them again." }).catch(() => undefined);
+      }
+    }
+    if (settings?.logChannelId) {
+      const channel = await member.guild.channels.fetch(settings.logChannelId).catch(() => null);
+      if (channel?.isTextBased() && "send" in channel) {
+        await channel.send({ content: "## Member left\n" + member.user.tag + " (" + member.id + ") left the server." }).catch(() => undefined);
+      }
+    }
+  })().catch(error => logger.warn({ error, guildId: member.guild.id }, "Farewell handler failed"));
+});
+
+client.on("messageDelete", (message) => {
+  if (!message.guildId || message.author?.bot) return;
+  void (async () => {
+    const settings = await prisma.guildConfig.findUnique({ where: { id: message.guildId! } });
+    if (!settings?.logChannelId) return;
+    const guild = message.guild;
+    const channel = guild ? await guild.channels.fetch(settings.logChannelId).catch(() => null) : null;
+    if (channel?.isTextBased() && "send" in channel) {
+      const content = message.content?.slice(0, 1200) || "[Content unavailable; message may have been uncached]";
+      await channel.send({ content: "## Message deleted\n**Channel:** <#" + message.channelId + ">\n**Author:** " + (message.author?.tag ?? "Unknown") + "\n**Content:** " + content }).catch(() => undefined);
+    }
+  })().catch(error => logger.warn({ error }, "Message deletion log failed"));
+});
+
+client.on("messageUpdate", (oldMessage, newMessage) => {
+  if (!newMessage.guildId || newMessage.author?.bot || oldMessage.content === newMessage.content) return;
+  void (async () => {
+    const settings = await prisma.guildConfig.findUnique({ where: { id: newMessage.guildId! } });
+    if (!settings?.logChannelId) return;
+    const guild = newMessage.guild;
+    const channel = guild ? await guild.channels.fetch(settings.logChannelId).catch(() => null) : null;
+    if (channel?.isTextBased() && "send" in channel) {
+      await channel.send({ content: "## Message edited\n**Channel:** <#" + newMessage.channelId + ">\n**Author:** " + (newMessage.author?.tag ?? "Unknown") + "\n**Before:** " + (oldMessage.content?.slice(0, 900) || "[Unavailable]") + "\n**After:** " + (newMessage.content?.slice(0, 900) || "[Unavailable]") }).catch(() => undefined);
+    }
+  })().catch(error => logger.warn({ error }, "Message edit log failed"));
+});
+
+client.on("voiceStateUpdate", (oldState, newState) => {
+  void handleTempVoiceState(oldState, newState).catch(error => logger.error({ error, guildId: newState.guild.id }, "Join-to-create voice room handler failed"));
+  const guild = newState.guild;
+  void (async () => {
+    const settings = await prisma.guildConfig.findUnique({ where: { id: guild.id } });
+    if (!settings?.logChannelId) return;
+    const channel = await guild.channels.fetch(settings.logChannelId).catch(() => null);
+    if (!channel?.isTextBased() || !("send" in channel)) return;
+    const member = newState.member ?? oldState.member;
+    const user = member?.user.tag ?? newState.id;
+    let action = "";
+    if (!oldState.channelId && newState.channelId) action = "joined <#" + newState.channelId + ">";
+    else if (oldState.channelId && !newState.channelId) action = "left <#" + oldState.channelId + ">";
+    else if (oldState.channelId !== newState.channelId) action = "moved from <#" + oldState.channelId + "> to <#" + newState.channelId + ">";
+    else if (oldState.serverMute !== newState.serverMute) action = newState.serverMute ? "was server-muted" : "was server-unmuted";
+    else if (oldState.serverDeaf !== newState.serverDeaf) action = newState.serverDeaf ? "was server-deafened" : "was server-undeafened";
+    if (action) await channel.send({ content: "## Voice activity\n**" + user + "** " + action + "." }).catch(() => undefined);
+  })().catch(error => logger.warn({ error, guildId: guild.id }, "Voice state log failed"));
 });
 client.on("messageCreate", (message) => {
   enforceMessageComponentsV2(message);
@@ -117,7 +189,7 @@ async function handleAiMessage(message: Message): Promise<void> {
   if (!await isFeatureEnabled(message.guildId, "ai")) return;
 
   const botMentioned = message.mentions.users.has(client.user.id);
-  const nameMentioned = /\bcontinue\b/i.test(message.content);
+  const nameMentioned = /\bsolara\b/i.test(message.content);
   let replyToBot = false;
   let repliedContext = "";
 
@@ -153,13 +225,18 @@ client.on("guildAuditLogEntryCreate", (entry, guild) => void guardAuditAction(en
 client.on("interactionCreate", async (interaction) => {
   enforceComponentsV2(interaction);
   try {
+    if ((interaction.isButton() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu()) && await handleSetupPanelInteraction(interaction)) return;
     if (interaction.isStringSelectMenu() && interaction.customId === "help:category") {
       await interaction.update({ components: [buildHelpPanel((client.user?.displayAvatarURL() ?? ""), interaction.values[0], interaction.guildId ?? undefined)], flags: HELP_COMPONENT_FLAGS });
       return;
     }
     if (interaction.isButton()) {
       if (interaction.customId.startsWith("music:")) { if (interaction.guildId && !await isFeatureEnabled(interaction.guildId, "music")) { await interaction.reply({ content: "Music is disabled in this server.", ephemeral: true }); return; } await handleMusicButton(interaction, music); return; }
+      if (interaction.customId === "ticket:create") { await createTicketFromPanel(interaction); return; }
+      if (interaction.customId === "ticket:claim") { await claimTicket(interaction); return; }
       if (interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
+      if (interaction.customId === "ticket:reopen") { await reopenTicket(interaction); return; }
+      if (interaction.customId === "ticket:delete") { await deleteTicket(interaction); return; }
       if (await handleSuggestionButton(interaction)) return;
     }
     if (!interaction.isChatInputCommand()) return;
@@ -189,7 +266,7 @@ client.on("interactionCreate", async (interaction) => {
         return;
       }
       if (command === "restart" || interaction.options.getSubcommand() === "restart") {
-        await interaction.reply({ content: "Restart requested. Continue is shutting down and will restart if the host restart policy is enabled.", ephemeral: true });
+        await interaction.reply({ content: "Restart requested. Solara is shutting down and will restart if the host restart policy is enabled.", ephemeral: true });
         logger.warn({ requestedBy: interaction.user.id }, "Owner requested bot restart");
         await prisma.$disconnect();
         process.exit(1);
@@ -230,37 +307,33 @@ client.on("interactionCreate", async (interaction) => {
       for (const chunk of chunks.slice(1)) await interaction.followUp({ content: chunk });
       return;
     }
-    if (["hug", "slap", "kiss", "kill"].includes(command)) {
+    if (["hug", "slap", "kiss", "kill", "pat", "lick", "poke", "tickle", "deathstare", "blush", "bored", "cry", "cuddle", "dance", "facepalm", "eat", "happy", "highfive", "laugh", "pout", "smug", "think", "thumbsup", "wave", "wink"].includes(command)) {
       const target = interaction.options.getUser("user", true);
       if (target.id === interaction.user.id && command !== "hug") {
         await interaction.reply({ content: "Choose someone else for this one.", ephemeral: true });
         return;
       }
       await interaction.deferReply();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 7000);
       try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 7000);
-        try {
-          // nekos.best does not provide a "kill" category; use its "punch" GIF category.
-          const category = command === "kill" ? "punch" : command;
-          const response = await fetch("https://nekos.best/api/v2/" + category, {
-            signal: controller.signal,
-            headers: {
-              Accept: "application/json",
-              "User-Agent": "Polaris Discord Bot (https://github.com/zhaliejx/polaris-discord-bot)"
-            }
-          });
-          if (!response.ok) throw new Error("nekos.best returned " + response.status);
-          const payload = await response.json() as { results?: Array<{ url?: string; anime_name?: string }> };
-          const imageUrl = payload.results?.[0]?.url;
-          if (!imageUrl || !/^https:\/\//.test(imageUrl)) throw new Error("nekos.best returned no valid image URL");
-          const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "punches" };
-          await interaction.editReply({ content: "**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**.", embeds: [{ image: { url: imageUrl } }] });
-        } finally {
-          clearTimeout(timeout);
-        }
-      } catch {
+        const category = ({ kill: "shoot", deathstare: "stare", eat: "feed" } as Record<string, string>)[command] ?? command;
+        const response = await fetch("https://nekos.best/api/v2/" + category, {
+          signal: controller.signal,
+          headers: { Accept: "application/json", "User-Agent": "Solara Discord Bot" }
+        });
+        if (!response.ok) throw new Error("GIF provider returned HTTP " + response.status);
+        const payload = await response.json() as { results?: Array<{ url?: string; anime_name?: string }> };
+        const imageUrl = payload.results?.[0]?.url;
+        if (!imageUrl || !imageUrl.startsWith("https://")) throw new Error("GIF provider returned no valid image URL");
+        const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "dramatically shoots", pat: "pats", lick: "licks", poke: "pokes", tickle: "tickles", deathstare: "gives a death stare to", blush: "blushes at", bored: "looks bored with", cry: "cries with", cuddle: "cuddles", dance: "dances with", facepalm: "facepalms at", eat: "feeds", happy: "celebrates with", highfive: "high-fives", laugh: "laughs with", pout: "pouts at", smug: "smirks at", think: "thinks about", thumbsup: "gives a thumbs-up to", wave: "waves at", wink: "winks at" };
+        const headings: Record<string, string> = { hug: "A warm hug", slap: "A playful slap", kiss: "A kiss", kill: "A dramatic moment", pat: "A gentle pat", lick: "A playful lick", poke: "A poke", tickle: "A tickle", deathstare: "The death stare", blush: "A little blush", bored: "Feeling bored", cry: "A sad moment", cuddle: "A cozy cuddle", dance: "Dance time", facepalm: "A facepalm", eat: "A little treat", happy: "A happy moment", highfive: "A high five", laugh: "A good laugh", pout: "A pout", smug: "A smug moment", think: "Thinking", thumbsup: "Thumbs up", wave: "A friendly wave", wink: "A wink" };
+        await interaction.editReply({ embeds: [{ color: 0xff8a4c, title: headings[command]!, description: "**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**.", image: { url: imageUrl } }] });
+      } catch (error) {
+        logger.warn({ error, command }, "Roleplay GIF request failed");
         await interaction.editReply("The anime GIF service is temporarily unavailable. Please try again shortly.");
+      } finally {
+        clearTimeout(timeout);
       }
       return;
     }
@@ -275,7 +348,92 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.reply({ content: "## " + label + " rating\n**" + target.username + "** scores **" + score + "/100**.\n" + verdict });
       return;
     }
+    if (command === "j2c-setup") { await showSetupPanel(interaction, "j2c"); return; }
+    if (command === "autopost-setup") {
+      if (interaction.options.getSubcommand() === "panel") { await showSetupPanel(interaction, "autopost"); return; }
+      await configureAutoPost(interaction); return;
+    }
+    if (command === "bumpreminder-setup") {
+      const channel = interaction.options.getChannel("channel");
+      const interval = interaction.options.getInteger("interval");
+      if (!channel && interval === null) { await showSetupPanel(interaction, "bump"); return; }
+      await configureBumpReminder(interaction); return;
+    }
+    if (command === "vanityrole-setup") {
+      if (interaction.options.getSubcommand() === "panel") { await showSetupPanel(interaction, "vanity"); return; }
+      await configureVanityRole(interaction); return;
+    }
+    if (command === "welcome-setup") { await showSetupPanel(interaction, "welcome"); return; }
+    if (command === "suggestions-setup") { await showSetupPanel(interaction, "suggestions"); return; }
+    if (command === "logs-setup") { await showSetupPanel(interaction, "logs"); return; }
+    if (command === "ticket-setup-panel") { await showSetupPanel(interaction, "ticket"); return; }
+    if (command === "safety-setup") { await showSetupPanel(interaction, "safety"); return; }
+    if (command === "automod-setup") {
+      const enabled = interaction.options.getBoolean("enabled");
+      const blockInvites = interaction.options.getBoolean("block_invites");
+      const mentionLimit = interaction.options.getInteger("mention_limit");
+      const timeoutSeconds = interaction.options.getInteger("timeout_seconds");
+      if (enabled !== null || blockInvites !== null || mentionLimit !== null || timeoutSeconds !== null) {
+        if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
+        }
+        await prisma.guildConfig.upsert({ where: { id: interaction.guildId }, create: { id: interaction.guildId }, update: {} });
+        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: {
+          ...(enabled === null ? {} : { automodEnabled: enabled }),
+          ...(blockInvites === null ? {} : { automodBlockInvites: blockInvites }),
+          ...(mentionLimit === null ? {} : { automodMentionLimit: mentionLimit }),
+          ...(timeoutSeconds === null ? {} : { automodTimeoutSeconds: timeoutSeconds })
+        } });
+      }
+      await showSetupPanel(interaction, "automod"); return;
+    }
+    if (command === "ai-setup") {
+      const prompt = interaction.options.getString("system_prompt");
+      if (prompt && interaction.guildId) {
+        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
+        }
+        await prisma.guildConfig.upsert({ where: { id: interaction.guildId }, create: { id: interaction.guildId }, update: {} });
+        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { aiSystemPrompt: prompt } });
+      }
+      await showSetupPanel(interaction, "ai"); return;
+    }
+    if (command === "invites") { await showInviteStats(interaction); return; }
     if (command === "ticket") { await createTicket(interaction); return; }
+    if (command === "ticket-panel") { await postTicketPanel(interaction); return; }
+    if (command === "ticket-add") { await addTicketMember(interaction); return; }
+    if (command === "ticket-remove") { await removeTicketMember(interaction); return; }
+    if (command === "ticket-transcript") { await sendTicketTranscript(interaction); return; }
+    if (command === "ticket-info") { await showTicketInfo(interaction); return; }
+
+    if (command === "voice") {
+      if (!interaction.guild) { await interaction.reply({ content: "Use this command inside a server.", ephemeral: true }); return; }
+      const action = interaction.options.getSubcommand();
+      const requiredPermission = ["mute", "unmute"].includes(action) ? PermissionFlagsBits.MuteMembers
+        : ["deafen", "undeafen"].includes(action) ? PermissionFlagsBits.DeafenMembers
+        : PermissionFlagsBits.MoveMembers;
+      if (!interaction.memberPermissions?.has(requiredPermission)) {
+        await interaction.reply({ content: "You do not have permission to perform this voice action.", ephemeral: true }); return;
+      }
+      const user = interaction.options.getUser("user", true);
+      const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+      if (!member) { await interaction.reply({ content: "Member not found.", ephemeral: true }); return; }
+      if (!member.voice.channel) { await interaction.reply({ content: "That member is not connected to a voice channel.", ephemeral: true }); return; }
+      if (action === "mute") await member.voice.setMute(true, "Voice moderation by " + interaction.user.tag);
+      else if (action === "unmute") await member.voice.setMute(false, "Voice moderation by " + interaction.user.tag);
+      else if (action === "deafen") await member.voice.setDeaf(true, "Voice moderation by " + interaction.user.tag);
+      else if (action === "undeafen") await member.voice.setDeaf(false, "Voice moderation by " + interaction.user.tag);
+      else if (action === "disconnect") await member.voice.disconnect("Voice moderation by " + interaction.user.tag);
+      else if (action === "move") {
+        const destination = interaction.options.getChannel("channel", true);
+        if (![ChannelType.GuildVoice, ChannelType.GuildStageVoice].includes(destination.type)) {
+          await interaction.reply({ content: "Choose a voice or stage channel.", ephemeral: true }); return;
+        }
+        await member.voice.setChannel(destination.id, "Voice moderation by " + interaction.user.tag);
+      }
+      await interaction.reply({ content: "Voice action **" + action + "** applied to <@" + user.id + ">." });
+      return;
+    }
     if (command === "suggest") { await createSuggestion(interaction); return; }
 
     if (command === "warnings") {
@@ -305,50 +463,6 @@ client.on("interactionCreate", async (interaction) => {
       const seconds = interaction.options.getInteger("seconds", true);
       await channel.setRateLimitPerUser(seconds);
       await interaction.reply({ content: `Slowmode set to ${seconds} seconds.` }); return;
-    }
-    if (["setlogs", "setwelcome", "setsuggestions", "setticketcategory", "setticketstaffrole", "aisettings", "automod"].includes(command)) {
-      if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-        await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
-      }
-      await prisma.guildConfig.upsert({ where: { id: interaction.guildId }, create: { id: interaction.guildId }, update: {} });
-      if (command === "setlogs") {
-        const channel = interaction.options.getChannel("channel", true);
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { logChannelId: channel.id } });
-        await interaction.reply({ content: `Moderation logs will be sent to <#${channel.id}>.` });
-      } else if (command === "setwelcome" || command === "setsuggestions") {
-        const channel = interaction.options.getChannel("channel", true);
-        if (command === "setwelcome") {
-          await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { welcomeChannelId: channel.id } });
-        } else {
-          await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { suggestionChannelId: channel.id } });
-        }
-        await interaction.reply({ content: `${command === "setwelcome" ? "Welcome" : "Suggestion"} channel set to <#${channel.id}>.` });
-      } else if (command === "setticketcategory") {
-        const category = interaction.options.getChannel("category", true);
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { ticketCategoryId: category.id } });
-        await interaction.reply({ content: `New tickets will be created in **${category.name}**.` });
-      } else if (command === "setticketstaffrole") {
-        const role = interaction.options.getRole("role", true);
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { staffRoleId: role.id } });
-        await interaction.reply({ content: `Ticket staff role set to <@&${role.id}>.` });
-      } else if (command === "aisettings") {
-        const enabled = interaction.options.getBoolean("enabled", true);
-        const prompt = interaction.options.getString("system_prompt");
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { aiEnabled: enabled, ...(prompt ? { aiSystemPrompt: prompt } : {}) } });
-        await interaction.reply({ content: `AI assistant ${enabled ? "enabled" : "disabled"}.${prompt ? " Custom system prompt saved." : ""}`, ephemeral: true });
-      } else {
-        const enabled = interaction.options.getBoolean("enabled", true);
-        const blockInvites = interaction.options.getBoolean("block_invites");
-        const mentionLimit = interaction.options.getInteger("mention_limit");
-        const timeoutSeconds = interaction.options.getInteger("timeout_seconds");
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: {
-          automodEnabled: enabled,
-          ...(blockInvites === null ? {} : { automodBlockInvites: blockInvites }),
-          ...(mentionLimit === null ? {} : { automodMentionLimit: mentionLimit }),
-          ...(timeoutSeconds === null ? {} : { automodTimeoutSeconds: timeoutSeconds })
-        } });
-        await interaction.reply({ content: `Automod ${enabled ? "enabled" : "disabled"}.${blockInvites === null ? "" : ` Invite filter ${blockInvites ? "on" : "off"}.`}${mentionLimit === null ? "" : ` Mention threshold: ${mentionLimit}.`}${timeoutSeconds === null ? "" : ` Timeout: ${timeoutSeconds}s.`}`, ephemeral: true });
-      }
     }
   } catch (error) {
     logger.error({ error }, "Interaction handler failed");

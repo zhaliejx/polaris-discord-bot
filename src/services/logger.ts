@@ -28,7 +28,7 @@ function write(level: Level, ...args: any[]): void {
 }
 function banner(): void {
   const rule = "─".repeat(58);
-  console.log(paint(`╭${rule}\n│ POLARIS // DISCORD BOT\n│ node ${process.version} · ${process.platform} ${process.arch} · pid ${process.pid}\n╰${rule}`, colors.cyan));
+  console.log(paint(`╭${rule}\n│ SOLARA // DISCORD BOT\n│ node ${process.version} · ${process.platform} ${process.arch} · pid ${process.pid}\n╰${rule}`, colors.cyan));
 }
 export const logger = {
   info: (...args: any[]) => write("INFO", ...args),

@@ -33,11 +33,11 @@ const commands = [
     .addSubcommand(s=>s.setName("channel").setDescription("Set the notification channel for all subscriptions.")
       .addChannelOption(o=>o.setName("channel").setDescription("Notification text channel").addChannelTypes(ChannelType.GuildText).setRequired(true))),
 
-  ...["hug", "slap", "kiss", "kill"].map((name) => new SlashCommandBuilder().setName(name).setDescription("Send a playful anime GIF.").addUserOption(o => o.setName("user").setDescription("Who is it for?").setRequired(true))),
+  ...["hug", "slap", "kiss", "kill", "pat", "lick", "poke", "tickle", "deathstare", "blush", "bored", "cry", "cuddle", "dance", "facepalm", "eat", "happy", "highfive", "laugh", "pout", "smug", "think", "thumbsup", "wave", "wink"].map((name) => new SlashCommandBuilder().setName(name).setDescription("Send a playful anime GIF.").addUserOption(o => o.setName("user").setDescription("Who is it for?").setRequired(true))),
   new SlashCommandBuilder().setName("rate").setDescription("Give someone a totally scientific rating.")
     .addUserOption(o => o.setName("user").setDescription("Who should be rated?").setRequired(true))
     .addStringOption(o => o.setName("category").setDescription("What are we rating?").setRequired(true).addChoices({name:"IQ",value:"iq"},{name:"Cuteness",value:"cuteness"},{name:"Handsome",value:"handsome"},{name:"Femboy",value:"femboy"},{name:"Rizz",value:"rizz"},{name:"Friendship",value:"friendship"},{name:"Chaos",value:"chaos"})),
-  new SlashCommandBuilder().setName("help").setDescription("Show available Continue bot features."),
+  new SlashCommandBuilder().setName("help").setDescription("Show available Solara bot features."),
   new SlashCommandBuilder().setName("features").setDescription("Enable or disable bot feature groups for this server.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName("list").setDescription("Show feature status for this server."))
@@ -47,14 +47,60 @@ const commands = [
       .addBooleanOption(o => o.setName("enabled").setDescription("Whether the feature should be enabled").setRequired(true))),
   new SlashCommandBuilder().setName("suggest").setDescription("Submit a community suggestion.")
     .addStringOption((o) => o.setName("content").setDescription("Your suggestion").setRequired(true).setMaxLength(1500)),
-  new SlashCommandBuilder().setName("setwelcome").setDescription("Set the member welcome channel.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption((o) => o.setName("channel").setDescription("Welcome channel").addChannelTypes(ChannelType.GuildText).setRequired(true)),
-  new SlashCommandBuilder().setName("setsuggestions").setDescription("Set the community suggestions channel.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption((o) => o.setName("channel").setDescription("Suggestion channel").addChannelTypes(ChannelType.GuildText).setRequired(true)),
+  new SlashCommandBuilder().setName("welcome-setup").setDescription("Open the welcome-message configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("suggestions-setup").setDescription("Open the suggestions configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("ticket").setDescription("Open a private support ticket.")
     .addStringOption((o) => o.setName("subject").setDescription("Brief ticket subject").setMaxLength(100)),
+  new SlashCommandBuilder().setName("ticket-panel").setDescription("Publish a persistent support ticket panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addChannelOption(o => o.setName("channel").setDescription("Channel where the panel should be posted").addChannelTypes(ChannelType.GuildText).setRequired(true)),
+  new SlashCommandBuilder().setName("ticket-add").setDescription("Add a member to the current support ticket.")
+    .addUserOption(o => o.setName("user").setDescription("Member to add").setRequired(true)),
+  new SlashCommandBuilder().setName("ticket-remove").setDescription("Remove a member from the current support ticket.")
+    .addUserOption(o => o.setName("user").setDescription("Member to remove").setRequired(true)),
+  new SlashCommandBuilder().setName("ticket-transcript").setDescription("Generate a transcript of the current support ticket."),
+  new SlashCommandBuilder().setName("ticket-info").setDescription("View details about the current support ticket."),
+  new SlashCommandBuilder().setName("j2c-setup").setDescription("Open the join-to-create voice configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("autopost-setup").setDescription("Schedule recurring community posts.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s=>s.setName("add").setDescription("Create a recurring post.")
+      .addChannelOption(o=>o.setName("channel").setDescription("Destination channel").addChannelTypes(ChannelType.GuildText).setRequired(true))
+      .addStringOption(o=>o.setName("content").setDescription("Message content").setMaxLength(1800).setRequired(true))
+      .addIntegerOption(o=>o.setName("interval").setDescription("Minutes between posts (30–10080)").setMinValue(30).setMaxValue(10080).setRequired(true)))
+    .addSubcommand(s=>s.setName("remove").setDescription("Remove a scheduled post.")
+      .addStringOption(o=>o.setName("id").setDescription("Scheduled post ID").setRequired(true)))
+    .addSubcommand(s=>s.setName("list").setDescription("List scheduled posts."))
+    .addSubcommand(s=>s.setName("panel").setDescription("Open the recurring-post configuration panel.")),
+  new SlashCommandBuilder().setName("bumpreminder-setup").setDescription("Open the bump reminder panel or save a reminder configuration.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addChannelOption(o=>o.setName("channel").setDescription("Reminder channel").addChannelTypes(ChannelType.GuildText))
+    .addIntegerOption(o=>o.setName("interval").setDescription("Minutes between reminders (60–10080)").setMinValue(60).setMaxValue(10080)),
+  new SlashCommandBuilder().setName("vanityrole-setup").setDescription("Configure a role for vanity URL joins.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s=>s.setName("set").setDescription("Assign a role to vanity URL joins.")
+      .addStringOption(o=>o.setName("code").setDescription("Vanity invite code").setRequired(true).setMaxLength(32))
+      .addRoleOption(o=>o.setName("role").setDescription("Role to assign").setRequired(true)))
+    .addSubcommand(s=>s.setName("reset").setDescription("Remove vanity role configuration."))
+    .addSubcommand(s=>s.setName("panel").setDescription("Open the vanity role configuration panel.")),
+  new SlashCommandBuilder().setName("invites").setDescription("View tracked invite statistics.")
+    .addUserOption(o=>o.setName("user").setDescription("Member to inspect")),
+  new SlashCommandBuilder().setName("voice").setDescription("Moderate members in voice channels.")
+    .addSubcommand(s=>s.setName("mute").setDescription("Server-mute a member.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to mute").setRequired(true)))
+    .addSubcommand(s=>s.setName("unmute").setDescription("Remove a server mute.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to unmute").setRequired(true)))
+    .addSubcommand(s=>s.setName("deafen").setDescription("Server-deafen a member.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to deafen").setRequired(true)))
+    .addSubcommand(s=>s.setName("undeafen").setDescription("Remove a server deafen.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to undeafen").setRequired(true)))
+    .addSubcommand(s=>s.setName("disconnect").setDescription("Disconnect a member from voice.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to disconnect").setRequired(true)))
+    .addSubcommand(s=>s.setName("move").setDescription("Move a member to another voice channel.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to move").setRequired(true))
+      .addChannelOption(o=>o.setName("channel").setDescription("Destination voice channel").addChannelTypes(ChannelType.GuildVoice, ChannelType.GuildStageVoice).setRequired(true))),
   moderation("warn", "Record a warning for a member.", PermissionFlagsBits.ModerateMembers),
   moderation("kick", "Kick a member.", PermissionFlagsBits.KickMembers),
   moderation("ban", "Ban a user.", PermissionFlagsBits.BanMembers),
@@ -64,25 +110,21 @@ const commands = [
     .addUserOption((o) => o.setName("user").setDescription("Target member").setRequired(true))
     .addIntegerOption((o) => o.setName("minutes").setDescription("Timeout duration (1–40320 minutes)").setMinValue(1).setMaxValue(40320).setRequired(true))
     .addStringOption((o) => o.setName("reason").setDescription("Reason").setMaxLength(500)),
-  new SlashCommandBuilder().setName("setlogs").setDescription("Set the moderation and automod log channel.")
+  new SlashCommandBuilder().setName("logs-setup").setDescription("Open the server logging configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("ticket-setup-panel").setDescription("Open the ticket system configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("ai-setup").setDescription("Open the AI assistant configuration panel.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption((o) => o.setName("channel").setDescription("Text channel for logs").addChannelTypes(ChannelType.GuildText).setRequired(true)),
-  new SlashCommandBuilder().setName("setticketstaffrole").setDescription("Set the role that can view support tickets.")
+    .addStringOption((o) => o.setName("system_prompt").setDescription("Optional custom system prompt").setMaxLength(3000)),
+  new SlashCommandBuilder().setName("automod-setup").setDescription("Open the auto-moderation configuration panel.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addRoleOption((o) => o.setName("role").setDescription("Support staff role").setRequired(true)),
-  new SlashCommandBuilder().setName("setticketcategory").setDescription("Set the category used for new tickets.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption((o) => o.setName("category").setDescription("Ticket category").addChannelTypes(ChannelType.GuildCategory).setRequired(true)),
-  new SlashCommandBuilder().setName("aisettings").setDescription("Configure the Continue AI assistant.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addBooleanOption((o) => o.setName("enabled").setDescription("Enable or disable AI").setRequired(true))
-    .addStringOption((o) => o.setName("system_prompt").setDescription("Custom system prompt").setMaxLength(3000)),
-  new SlashCommandBuilder().setName("automod").setDescription("Configure the server automod filters.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addBooleanOption((o) => o.setName("enabled").setDescription("Enable automod").setRequired(true))
-    .addBooleanOption((o) => o.setName("block_invites").setDescription("Delete Discord invite links"))
+    .addBooleanOption((o) => o.setName("enabled").setDescription("Set protection on or off"))
+    .addBooleanOption((o) => o.setName("block_invites").setDescription("Set invite filtering on or off"))
     .addIntegerOption((o) => o.setName("mention_limit").setDescription("Mention spam threshold (2–20)").setMinValue(2).setMaxValue(20))
     .addIntegerOption((o) => o.setName("timeout_seconds").setDescription("Automod timeout (10–3600 seconds)").setMinValue(10).setMaxValue(3600)),
+  new SlashCommandBuilder().setName("safety-setup").setDescription("Open the anti-raid and anti-nuke configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("play").setDescription("Play a track or search with the configured audio source.")
     .addStringOption((o) => o.setName("query").setDescription("Track URL or search phrase").setRequired(true).setMaxLength(500)),
   new SlashCommandBuilder().setName("skip").setDescription("Skip the current track."),
@@ -114,7 +156,7 @@ const commands = [
       .addChoices({name:"Off",value:"off"},{name:"Current track",value:"track"},{name:"Entire queue",value:"queue"})),
   new SlashCommandBuilder().setName("autoplay").setDescription("Automatically find another track when the queue ends.")
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable or disable autoplay").setRequired(true)),
-  new SlashCommandBuilder().setName("stay").setDescription("Keep Continue connected to your current voice channel 24/7.")
+  new SlashCommandBuilder().setName("stay").setDescription("Keep Solara connected to your current voice channel 24/7.")
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable or disable 24/7 mode").setRequired(true)),
   new SlashCommandBuilder().setName("join").setDescription("Join your current voice channel."),
   new SlashCommandBuilder().setName("leave").setDescription("Stop music and leave your voice channel."),
@@ -154,9 +196,9 @@ const commands = [
       .addIntegerOption(o=>o.setName("amount").setDescription("XP to grant").setMinValue(1).setMaxValue(10000000).setRequired(true)))
     .addSubcommand(s=>s.setName("reset").setDescription("Reset a member's level and XP (owner only).")
       .addUserOption(o=>o.setName("user").setDescription("Member").setRequired(true))),
-  new SlashCommandBuilder().setName("restart").setDescription("Restart Continue (bot owner only)."),
+  new SlashCommandBuilder().setName("restart").setDescription("Restart Solara (bot owner only)."),
   new SlashCommandBuilder().setName("owner").setDescription("Bot owner controls.")
-    .addSubcommand(s=>s.setName("restart").setDescription("Restart Continue (owner only).")),
+    .addSubcommand(s=>s.setName("restart").setDescription("Restart Solara (owner only).")),
   new SlashCommandBuilder().setName("giveaway").setDescription("Start a giveaway.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(o=>o.setName("prize").setDescription("Giveaway prize").setRequired(true).setMaxLength(150))
@@ -174,11 +216,31 @@ const commands = [
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable both protections").setRequired(true))
     .addIntegerOption(o=>o.setName("raid_threshold").setDescription("Joins within 15 seconds (3–30)").setMinValue(3).setMaxValue(30))
     .addIntegerOption(o=>o.setName("nuke_threshold").setDescription("Destructive audit events in 10 seconds (2–10)").setMinValue(2).setMaxValue(10)),
-  ...extendedSlashCommands.filter(command => !["textstats", "wordcount", "charcount", "readability", "snowflakeinfo", "memberpermissions", "randomrole", "randomchannel", "randomemoji", "guildbanner", "serverfeatures"].includes(command.name)),
+  // Random utilities stay prefix-only so they never consume Discord's global slash-command quota.
+  ...extendedSlashCommands.filter(command => ![
+    "textstats", "wordcount", "charcount", "readability", "snowflakeinfo",
+    "memberpermissions", "randommember", "randomrole", "randomchannel",
+    "randomemoji", "randomquote", "guildbanner", "serverfeatures"
+  ].includes(command.name)),
 ].map((command) => command.toJSON());
 
-const registeredNames = commands.map(command => command.name);
-if (commands.length > 100) throw new Error("Discord allows at most 100 global slash commands; found " + commands.length + ".");
+// Keep the global command registry within Discord's 100-command limit.
+// These commands remain fully available through the prefix router; this only
+// removes their duplicate slash entry points. Random utilities are separately
+// prefix-only in the extended command filter above.
+const prefixOnlySlashCommands = new Set([
+  // Music controls (all have prefix equivalents in services/music.ts).
+  "play", "skip", "stop", "pause", "resume", "volume", "queue", "nowplaying",
+  "lyrics", "album", "shuffle", "loop", "autoplay", "stay", "join", "leave",
+  "previous", "seek", "clearqueue", "remove",
+  // Economy and progression shortcuts (handled by prefix parity).
+  "balance", "daily", "work", "pay", "deposit", "withdraw", "leaderboard", "rank"
+]);
+const slashCommandsBeforePrefixFallback = commands.length;
+const deployableCommands = commands.filter(command => !prefixOnlySlashCommands.has(command.name));
+
+const registeredNames = deployableCommands.map(command => command.name);
+if (deployableCommands.length > 100) throw new Error("Discord allows at most 100 global slash commands; found " + deployableCommands.length + ".");
 if (new Set(registeredNames).size !== registeredNames.length) throw new Error("Duplicate slash command names detected.");
 
 const polarisGuildCommands = [
@@ -193,8 +255,8 @@ const POLARIS_GUILD_ID = "1412296761355014156";
 // Keep the shared command set global (maximum 100). Polaris-only commands
 // are registered separately in the Polaris guild and never consume the
 // shared global command quota.
-await rest.put(Routes.applicationCommands(config.DISCORD_CLIENT_ID), { body: commands });
-console.log(`Global commands deployed: ${commands.length}/100.`);
+await rest.put(Routes.applicationCommands(config.DISCORD_CLIENT_ID), { body: deployableCommands });
+console.log(`Global commands deployed: ${deployableCommands.length}/100 (${slashCommandsBeforePrefixFallback - deployableCommands.length} prefix-only fallbacks).`);
 
 // PUT replaces the guild's existing command set, which also removes any
 // stale copies of the shared commands previously deployed to this guild.

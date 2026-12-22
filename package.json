@@ -1,9 +1,9 @@
 {
-  "name": "continue-discord-bot",
+  "name": "solara-discord-bot",
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Continue Discord bot for Polaris SMP",
+  "description": "Solara Discord bot for Polaris SMP",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

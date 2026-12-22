@@ -219,7 +219,7 @@ async function connect(interaction: ChatInputCommandInteraction, shoukaku: Shouk
   let player = shoukaku.players.get(interaction.guildId!) as Player | undefined;
   const existingChannel = voiceChannels.get(interaction.guildId!);
   if (player && existingChannel && existingChannel !== voice.id) {
-    await interaction.reply({ content: `${icon.warning} Continue is already playing in another voice channel.`, ephemeral: true });
+    await interaction.reply({ content: `${icon.warning} Solara is already playing in another voice channel.`, ephemeral: true });
     return null;
   }
   if (!player) {
@@ -483,14 +483,14 @@ export async function handleMusic(interaction: ChatInputCommandInteraction, shou
     if (command === "stop" && stay247.has(guildId) && player) {
       await player.stopTrack();
       await updateVoiceStatus(guildId, "silently waiting...");
-      await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps Continue connected.` });
+      await interaction.reply({ content: `${icon.stop} Playback stopped. 24/7 mode keeps Solara connected.` });
       return;
     }
     stay247.delete(guildId);
     await updateVoiceStatus(guildId, null);
     if (player) await shoukaku.leaveVoiceChannel(guildId);
     voiceChannels.delete(guildId);
-    await interaction.reply({ content: `${icon.stop} Playback stopped. Continue left the voice channel and cleared the session.` }); return;
+    await interaction.reply({ content: `${icon.stop} Playback stopped. Solara left the voice channel and cleared the session.` }); return;
   }
   if (!player) { await interaction.reply({ content: `${icon.warning} Nothing is playing. Use the /play command first.`, ephemeral: true }); return; }
   if (command === "skip") {
@@ -591,7 +591,7 @@ export async function handlePrefixMusicCommand(message: Message, command: string
     let player = playerForGuild();
     const existingChannel = voiceChannels.get(guildId);
     if (player && existingChannel && existingChannel !== voice.id) {
-      await message.reply("Continue is already active in another voice channel."); return null;
+      await message.reply("Solara is already active in another voice channel."); return null;
     }
     if (!player) {
       const joined = await activeShoukaku.joinVoiceChannel({ guildId, channelId: voice.id, shardId: guild.shardId, deaf: true });

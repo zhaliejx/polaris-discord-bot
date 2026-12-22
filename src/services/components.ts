@@ -1,4 +1,4 @@
-import { ContainerBuilder, MessageFlags, TextDisplayBuilder } from "discord.js";
+import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags, TextDisplayBuilder } from "discord.js";
 import { getAppEmoji } from "./emojis.js";
 
 /** Build a Discord Components V2 text surface for all user-facing bot output. */
@@ -41,7 +41,7 @@ function normalizeMarkdownHeadings(content: string): string {
   }).join("\n");
 }
 /** Build a Discord Components V2 text surface with a feature-matched application emoji. */
-export function polarisPanel(content: string, _accent = 0xff3030): ContainerBuilder {
+export function polarisPanel(content: string, _accent = 0xff8a4c): ContainerBuilder {
   const safe = normalizeMarkdownHeadings((content || " ").slice(0, 3900));
   const icon = panelEmoji(safe);
   // Discord only parses ATX headings when the marker is at the start of a line.
@@ -53,7 +53,7 @@ export function polarisPanel(content: string, _accent = 0xff3030): ContainerBuil
       ? `${heading[1]}${icon} ${heading[2]}`
       : `${icon} ${safe}`;
   return new ContainerBuilder()
-    .setAccentColor(0xff3030)
+    .setAccentColor(0xff8a4c)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(decorated.slice(0, 3900)));
 }
 
@@ -64,6 +64,7 @@ export function componentsV2Payload(payload: any): any {
   const flags = Number(payload.flags ?? 0);
   if ((flags & MessageFlags.IsComponentsV2) !== 0) return payload;
   const parts: string[] = [];
+  const mediaUrls: string[] = [];
   if (typeof payload.content === "string" && payload.content.length) parts.push(payload.content);
   if (Array.isArray(payload.embeds)) {
     for (const embed of payload.embeds) {
@@ -72,15 +73,19 @@ export function componentsV2Payload(payload: any): any {
       if (data?.description) parts.push(data.description);
       for (const field of data?.fields ?? []) parts.push("**" + field.name + "**\n" + field.value);
       if (data?.footer?.text) parts.push("-# " + data.footer.text);
+      const imageUrl = data?.image?.url;
+      if (typeof imageUrl === "string" && imageUrl.startsWith("https://")) mediaUrls.push(imageUrl);
     }
   }
   if (!parts.length) return payload;
-  const panel = polarisPanel(parts.join("\n\n"), 0xff3030);
+  const panel = polarisPanel(parts.join("\n\n"), 0xff8a4c);
+  const components = [panel];
+  if (mediaUrls.length) components.push(new ContainerBuilder().setAccentColor(0xff8a4c).addMediaGalleryComponents(new MediaGalleryBuilder().addItems(mediaUrls.slice(0, 10).map(url => new MediaGalleryItemBuilder().setURL(url)))) as any);
   return {
     ...payload,
     content: undefined,
     embeds: undefined,
-    components: [panel, ...(Array.isArray(payload.components) ? payload.components : [])],
+    components: [...components, ...(Array.isArray(payload.components) ? payload.components : [])],
     flags: flags | MessageFlags.IsComponentsV2
   };
 }
