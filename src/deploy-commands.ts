@@ -47,12 +47,10 @@ const commands = [
       .addBooleanOption(o => o.setName("enabled").setDescription("Whether the feature should be enabled").setRequired(true))),
   new SlashCommandBuilder().setName("suggest").setDescription("Submit a community suggestion.")
     .addStringOption((o) => o.setName("content").setDescription("Your suggestion").setRequired(true).setMaxLength(1500)),
-  new SlashCommandBuilder().setName("setwelcome").setDescription("Set the member welcome channel.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption((o) => o.setName("channel").setDescription("Welcome channel").addChannelTypes(ChannelType.GuildText).setRequired(true)),
-  new SlashCommandBuilder().setName("setsuggestions").setDescription("Set the community suggestions channel.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption((o) => o.setName("channel").setDescription("Suggestion channel").addChannelTypes(ChannelType.GuildText).setRequired(true)),
+  new SlashCommandBuilder().setName("welcome-setup").setDescription("Open the welcome-message configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("suggestions-setup").setDescription("Open the suggestions configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("ticket").setDescription("Open a private support ticket.")
     .addStringOption((o) => o.setName("subject").setDescription("Brief ticket subject").setMaxLength(100)),
   new SlashCommandBuilder().setName("ticket-panel").setDescription("Publish a persistent support ticket panel.")
@@ -64,11 +62,9 @@ const commands = [
     .addUserOption(o => o.setName("user").setDescription("Member to remove").setRequired(true)),
   new SlashCommandBuilder().setName("ticket-transcript").setDescription("Generate a transcript of the current support ticket."),
   new SlashCommandBuilder().setName("ticket-info").setDescription("View details about the current support ticket."),
-  new SlashCommandBuilder().setName("join2create").setDescription("Configure temporary voice rooms.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
-    .addChannelOption(o=>o.setName("channel").setDescription("Join-to-create trigger voice channel").addChannelTypes(ChannelType.GuildVoice).setRequired(true))
-    .addChannelOption(o=>o.setName("category").setDescription("Optional category for created rooms").addChannelTypes(ChannelType.GuildCategory)),
-  new SlashCommandBuilder().setName("autopost").setDescription("Schedule recurring community posts.")
+  new SlashCommandBuilder().setName("j2c-setup").setDescription("Open the join-to-create voice configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("autopost-setup").setDescription("Schedule recurring community posts.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s=>s.setName("add").setDescription("Create a recurring post.")
       .addChannelOption(o=>o.setName("channel").setDescription("Destination channel").addChannelTypes(ChannelType.GuildText).setRequired(true))
@@ -77,11 +73,11 @@ const commands = [
     .addSubcommand(s=>s.setName("remove").setDescription("Remove a scheduled post.")
       .addStringOption(o=>o.setName("id").setDescription("Scheduled post ID").setRequired(true)))
     .addSubcommand(s=>s.setName("list").setDescription("List scheduled posts.")),
-  new SlashCommandBuilder().setName("bumpreminder").setDescription("Configure server listing bump reminders.")
+  new SlashCommandBuilder().setName("bumpreminder-setup").setDescription("Configure server listing bump reminders.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption(o=>o.setName("channel").setDescription("Reminder channel").addChannelTypes(ChannelType.GuildText).setRequired(true))
     .addIntegerOption(o=>o.setName("interval").setDescription("Minutes between reminders (60–10080)").setMinValue(60).setMaxValue(10080).setRequired(true)),
-  new SlashCommandBuilder().setName("vanityrole").setDescription("Configure a role for vanity URL joins.")
+  new SlashCommandBuilder().setName("vanityrole-setup").setDescription("Configure a role for vanity URL joins.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s=>s.setName("set").setDescription("Assign a role to vanity URL joins.")
       .addStringOption(o=>o.setName("code").setDescription("Vanity invite code").setRequired(true).setMaxLength(32))
@@ -112,23 +108,17 @@ const commands = [
     .addUserOption((o) => o.setName("user").setDescription("Target member").setRequired(true))
     .addIntegerOption((o) => o.setName("minutes").setDescription("Timeout duration (1–40320 minutes)").setMinValue(1).setMaxValue(40320).setRequired(true))
     .addStringOption((o) => o.setName("reason").setDescription("Reason").setMaxLength(500)),
-  new SlashCommandBuilder().setName("setlogs").setDescription("Set the moderation and automod log channel.")
+  new SlashCommandBuilder().setName("logs-setup").setDescription("Open the server logging configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("ticket-setup-panel").setDescription("Open the ticket system configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("ai-setup").setDescription("Open the AI assistant configuration panel.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption((o) => o.setName("channel").setDescription("Text channel for logs").addChannelTypes(ChannelType.GuildText).setRequired(true)),
-  new SlashCommandBuilder().setName("setticketstaffrole").setDescription("Set the role that can view support tickets.")
+    .addStringOption((o) => o.setName("system_prompt").setDescription("Optional custom system prompt").setMaxLength(3000)),
+  new SlashCommandBuilder().setName("automod-setup").setDescription("Open the auto-moderation configuration panel.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addRoleOption((o) => o.setName("role").setDescription("Support staff role").setRequired(true)),
-  new SlashCommandBuilder().setName("setticketcategory").setDescription("Set the category used for new tickets.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption((o) => o.setName("category").setDescription("Ticket category").addChannelTypes(ChannelType.GuildCategory).setRequired(true)),
-  new SlashCommandBuilder().setName("aisettings").setDescription("Configure the Solara AI assistant.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addBooleanOption((o) => o.setName("enabled").setDescription("Enable or disable AI").setRequired(true))
-    .addStringOption((o) => o.setName("system_prompt").setDescription("Custom system prompt").setMaxLength(3000)),
-  new SlashCommandBuilder().setName("automod").setDescription("Configure the server automod filters.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addBooleanOption((o) => o.setName("enabled").setDescription("Enable automod").setRequired(true))
-    .addBooleanOption((o) => o.setName("block_invites").setDescription("Delete Discord invite links"))
+    .addBooleanOption((o) => o.setName("enabled").setDescription("Set protection on or off"))
+    .addBooleanOption((o) => o.setName("block_invites").setDescription("Set invite filtering on or off"))
     .addIntegerOption((o) => o.setName("mention_limit").setDescription("Mention spam threshold (2–20)").setMinValue(2).setMaxValue(20))
     .addIntegerOption((o) => o.setName("timeout_seconds").setDescription("Automod timeout (10–3600 seconds)").setMinValue(10).setMaxValue(3600)),
   new SlashCommandBuilder().setName("play").setDescription("Play a track or search with the configured audio source.")
