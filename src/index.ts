@@ -249,7 +249,7 @@ client.on("interactionCreate", async (interaction) => {
         if (!response.ok) throw new Error("GIF provider returned HTTP " + response.status);
         const payload = await response.json() as { results?: Array<{ url?: string; anime_name?: string }> };
         const imageUrl = payload.results?.[0]?.url;
-        if (!imageUrl || !/^https:\\/\\//.test(imageUrl)) throw new Error("GIF provider returned no valid image URL");
+        if (!imageUrl || !imageUrl.startsWith("https://")) throw new Error("GIF provider returned no valid image URL");
         const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "punches", pat: "pats", lick: "licks", poke: "pokes", tickle: "tickles", deathstare: "gives a death stare to" };
         const headings: Record<string, string> = { hug: "A warm hug", slap: "A playful slap", kiss: "A kiss", kill: "A dramatic punch", pat: "A gentle pat", lick: "A playful lick", poke: "A poke", tickle: "A tickle", deathstare: "The death stare" };
         const container = new ContainerBuilder().setAccentColor(0xff8a4c)
