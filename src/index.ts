@@ -252,12 +252,7 @@ client.on("interactionCreate", async (interaction) => {
         if (!imageUrl || !imageUrl.startsWith("https://")) throw new Error("GIF provider returned no valid image URL");
         const verbs: Record<string, string> = { hug: "hugs", slap: "slaps", kiss: "kisses", kill: "punches", pat: "pats", lick: "licks", poke: "pokes", tickle: "tickles", deathstare: "gives a death stare to" };
         const headings: Record<string, string> = { hug: "A warm hug", slap: "A playful slap", kiss: "A kiss", kill: "A dramatic punch", pat: "A gentle pat", lick: "A playful lick", poke: "A poke", tickle: "A tickle", deathstare: "The death stare" };
-        const container = new ContainerBuilder().setAccentColor(0xff8a4c)
-          .addTextDisplayComponents(new TextDisplayBuilder().setContent("## " + headings[command]!))
-          .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
-          .addMediaGalleryComponents(new MediaGalleryBuilder().addItems([new MediaGalleryItemBuilder().setURL(imageUrl)]))
-          .addTextDisplayComponents(new TextDisplayBuilder().setContent("**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**."));
-        await interaction.editReply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+        await interaction.editReply({ embeds: [{ color: 0xff8a4c, title: headings[command]!, description: "**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**.", image: { url: imageUrl } }] });
       } catch (error) {
         logger.warn({ error, command }, "Roleplay GIF request failed");
         await interaction.editReply("The anime GIF service is temporarily unavailable. Please try again shortly.");
