@@ -23,7 +23,7 @@ import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.
 import { handleAfkMessage } from "./services/extended-commands.js";
 import { handleShopNotifyCommand, startStreamerPolling } from "./services/shop-notifications.js";
 import { FEATURE_OPTIONS, featureForCommand, getDisabledFeatures, isFeatureEnabled, setFeatureEnabled } from "./services/guild-features.js";
-import { cacheGuildInvites, configureAutoPost, configureBumpReminder, configureTempVoice, configureVanityRole, handleTempVoiceState, runAutomationSchedulers, showInviteStats, trackInviteJoin } from "./services/automation.js";
+import { cacheGuildInvites, configureAutoPost, configureBumpReminder, configureVanityRole, handleTempVoiceState, runAutomationSchedulers, showInviteStats, trackInviteJoin } from "./services/automation.js";
 
 export { logger };
 export { prisma };
