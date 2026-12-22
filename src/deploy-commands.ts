@@ -64,6 +64,20 @@ const commands = [
     .addUserOption(o => o.setName("user").setDescription("Member to remove").setRequired(true)),
   new SlashCommandBuilder().setName("ticket-transcript").setDescription("Generate a transcript of the current support ticket."),
   new SlashCommandBuilder().setName("ticket-info").setDescription("View details about the current support ticket."),
+  new SlashCommandBuilder().setName("voice").setDescription("Moderate members in voice channels.")
+    .addSubcommand(s=>s.setName("mute").setDescription("Server-mute a member.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to mute").setRequired(true)))
+    .addSubcommand(s=>s.setName("unmute").setDescription("Remove a server mute.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to unmute").setRequired(true)))
+    .addSubcommand(s=>s.setName("deafen").setDescription("Server-deafen a member.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to deafen").setRequired(true)))
+    .addSubcommand(s=>s.setName("undeafen").setDescription("Remove a server deafen.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to undeafen").setRequired(true)))
+    .addSubcommand(s=>s.setName("disconnect").setDescription("Disconnect a member from voice.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to disconnect").setRequired(true)))
+    .addSubcommand(s=>s.setName("move").setDescription("Move a member to another voice channel.")
+      .addUserOption(o=>o.setName("user").setDescription("Member to move").setRequired(true))
+      .addChannelOption(o=>o.setName("channel").setDescription("Destination voice channel").addChannelTypes(ChannelType.GuildVoice, ChannelType.GuildStageVoice).setRequired(true))),
   moderation("warn", "Record a warning for a member.", PermissionFlagsBits.ModerateMembers),
   moderation("kick", "Kick a member.", PermissionFlagsBits.KickMembers),
   moderation("ban", "Ban a user.", PermissionFlagsBits.BanMembers),
