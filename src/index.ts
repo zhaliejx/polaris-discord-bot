@@ -356,6 +356,7 @@ client.on("interactionCreate", async (interaction) => {
     if (command === "suggestions-setup") { await showSetupPanel(interaction, "suggestions"); return; }
     if (command === "logs-setup") { await showSetupPanel(interaction, "logs"); return; }
     if (command === "ticket-setup-panel") { await showSetupPanel(interaction, "ticket"); return; }
+    if (command === "safety-setup") { await showSetupPanel(interaction, "safety"); return; }
     if (command === "automod-setup") {
       const enabled = interaction.options.getBoolean("enabled");
       const blockInvites = interaction.options.getBoolean("block_invites");
