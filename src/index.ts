@@ -117,7 +117,7 @@ async function handleAiMessage(message: Message): Promise<void> {
   if (!await isFeatureEnabled(message.guildId, "ai")) return;
 
   const botMentioned = message.mentions.users.has(client.user.id);
-  const nameMentioned = /\bcontinue\b/i.test(message.content);
+  const nameMentioned = /\bsolara\b/i.test(message.content);
   let replyToBot = false;
   let repliedContext = "";
 
@@ -237,7 +237,7 @@ client.on("interactionCreate", async (interaction) => {
         await interaction.reply({ content: "Choose someone else for this one.", ephemeral: true });
         return;
       }
-      await interaction.deferReply({ flags: MessageFlags.IsComponentsV2 });
+      await interaction.deferReply();
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 7000);
       try {
