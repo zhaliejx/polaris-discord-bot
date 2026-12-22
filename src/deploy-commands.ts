@@ -33,7 +33,7 @@ const commands = [
     .addSubcommand(s=>s.setName("channel").setDescription("Set the notification channel for all subscriptions.")
       .addChannelOption(o=>o.setName("channel").setDescription("Notification text channel").addChannelTypes(ChannelType.GuildText).setRequired(true))),
 
-  ...["hug", "slap", "kiss", "kill"].map((name) => new SlashCommandBuilder().setName(name).setDescription("Send a playful anime GIF.").addUserOption(o => o.setName("user").setDescription("Who is it for?").setRequired(true))),
+  ...["hug", "slap", "kiss", "kill", "pat", "lick", "poke", "tickle", "deathstare"].map((name) => new SlashCommandBuilder().setName(name).setDescription("Send a playful anime GIF.").addUserOption(o => o.setName("user").setDescription("Who is it for?").setRequired(true))),
   new SlashCommandBuilder().setName("rate").setDescription("Give someone a totally scientific rating.")
     .addUserOption(o => o.setName("user").setDescription("Who should be rated?").setRequired(true))
     .addStringOption(o => o.setName("category").setDescription("What are we rating?").setRequired(true).addChoices({name:"IQ",value:"iq"},{name:"Cuteness",value:"cuteness"},{name:"Handsome",value:"handsome"},{name:"Femboy",value:"femboy"},{name:"Rizz",value:"rizz"},{name:"Friendship",value:"friendship"},{name:"Chaos",value:"chaos"})),
