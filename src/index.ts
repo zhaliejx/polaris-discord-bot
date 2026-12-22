@@ -22,6 +22,7 @@ import { handlePrefixCommand, updatePrefixStatusCards } from "./services/prefix.
 import { handleAfkMessage } from "./services/extended-commands.js";
 import { handleShopNotifyCommand, startStreamerPolling } from "./services/shop-notifications.js";
 import { FEATURE_OPTIONS, featureForCommand, getDisabledFeatures, isFeatureEnabled, setFeatureEnabled } from "./services/guild-features.js";
+import { cacheGuildInvites, configureAutoPost, configureBumpReminder, configureTempVoice, configureVanityRole, handleTempVoiceState, runAutomationSchedulers, showInviteStats, trackInviteJoin } from "./services/automation.js";
 
 export { logger };
 export { prisma };
@@ -90,6 +91,9 @@ client.once("ready", (readyClient) => {
   readyClient.user.setStatus("online");
   readyClient.user.setActivity("Discord communities", { type: ActivityType.Watching });
   startDashboard(readyClient);
+  void cacheGuildInvites(readyClient).catch(error => logger.warn({ error }, "Invite cache initialization failed"));
+  const automationTimer = setInterval(() => void runAutomationSchedulers(readyClient).catch(error => logger.error({ error }, "Community automation scheduler failed")), 30_000);
+  automationTimer.unref();
   startStreamerPolling(readyClient);
   const giveawayTimer = setInterval(() => void finishGiveaways(readyClient).catch(error => logger.error({ error }, "Giveaway scheduler failed")), 15_000);
   giveawayTimer.unref();
@@ -100,6 +104,7 @@ client.once("ready", (readyClient) => {
   minecraftTimer.unref();
 });
 client.on("guildMemberAdd", (member) => {
+  void trackInviteJoin(member).catch(error => logger.warn({ error, guildId: member.guild.id }, "Invite and vanity tracking failed"));
   void postWelcome(member).catch((error) => logger.error({ error }, "Welcome handler failed"));
   void guardMemberJoin(member).catch((error) => logger.error({ error }, "Anti-raid handler failed"));
 });
@@ -151,6 +156,7 @@ client.on("messageUpdate", (oldMessage, newMessage) => {
 });
 
 client.on("voiceStateUpdate", (oldState, newState) => {
+  void handleTempVoiceState(oldState, newState).catch(error => logger.error({ error, guildId: newState.guild.id }, "Join-to-create voice room handler failed"));
   const guild = newState.guild;
   void (async () => {
     const settings = await prisma.guildConfig.findUnique({ where: { id: guild.id } });
@@ -340,6 +346,11 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.reply({ content: "## " + label + " rating\n**" + target.username + "** scores **" + score + "/100**.\n" + verdict });
       return;
     }
+    if (command === "join2create") { await configureTempVoice(interaction); return; }
+    if (command === "autopost") { await configureAutoPost(interaction); return; }
+    if (command === "bumpreminder") { await configureBumpReminder(interaction); return; }
+    if (command === "vanityrole") { await configureVanityRole(interaction); return; }
+    if (command === "invites") { await showInviteStats(interaction); return; }
     if (command === "ticket") { await createTicket(interaction); return; }
     if (command === "ticket-panel") { await postTicketPanel(interaction); return; }
     if (command === "ticket-add") { await addTicketMember(interaction); return; }
