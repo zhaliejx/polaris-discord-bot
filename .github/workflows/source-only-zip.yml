@@ -1,0 +1,33 @@
+name: Source-only ZIP
+
+on:
+  push:
+    branches:
+      - feature/sunset-ticket-melon-overhaul
+    paths:
+      - "src/**"
+      - "prisma/**"
+      - ".github/workflows/source-only-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Create ZIP containing only prisma and src
+        run: |
+          zip -r solara-prisma-src.zip prisma src
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: solara-prisma-src
+          path: solara-prisma-src.zip
+          if-no-files-found: error
+          retention-days: 7
