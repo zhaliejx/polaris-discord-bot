@@ -50,7 +50,9 @@ export async function configureAutoPost(interaction: ChatInputCommandInteraction
 
 export async function configureBumpReminder(interaction: ChatInputCommandInteraction): Promise<void> {
   if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) { await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return; }
-  const channel = interaction.options.getChannel("channel", true), interval = interaction.options.getInteger("interval", true);
+  const channel = interaction.options.getChannel("channel"), interval = interaction.options.getInteger("interval");
+  if (!channel && interval === null) { await interaction.reply({ content: "Open the bump reminder panel with /bumpreminder-setup, then provide both a channel and interval here to save changes.", ephemeral: true }); return; }
+  if (!channel || interval === null) { await interaction.reply({ content: "Choose both a reminder channel and an interval.", ephemeral: true }); return; }
   await prisma.bumpReminder.upsert({ where: { guildId: interaction.guildId }, create: { guildId: interaction.guildId, channelId: channel.id, intervalMinutes: interval, nextReminderAt: new Date(Date.now() + interval*60000), enabled: true }, update: { channelId: channel.id, intervalMinutes: interval, nextReminderAt: new Date(Date.now() + interval*60000), enabled: true } });
   await interaction.reply({ content: "Bump reminders enabled in <#" + channel.id + "> every " + interval + " minutes. Solara sends reminders only; it does not automate third-party bump commands." });
 }
