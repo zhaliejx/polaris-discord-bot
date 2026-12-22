@@ -1,6 +1,6 @@
-# Continue Discord Bot for Polaris SMP
+# Solara Discord Bot for Polaris SMP
 
-Continue is a modular Discord bot for Polaris SMP built with TypeScript, discord.js, PostgreSQL, Prisma, and Lavalink.
+Solara is a modular Discord bot for Polaris SMP built with TypeScript, discord.js, PostgreSQL, Prisma, and Lavalink.
 
 ## Included modules
 
@@ -38,7 +38,7 @@ Invite the application with the OAuth2 scopes `bot` and `applications.commands`.
 
 Install command: `npm install`
 
-Startup command (runs Prisma generation and migrations, compiles TypeScript, deploys slash commands, then starts Continue):
+Startup command (runs Prisma generation and migrations, compiles TypeScript, deploys slash commands, then starts Solara):
 
 ```bash
 npm run start:panel
@@ -90,9 +90,9 @@ Never commit `.env`, bot tokens, API keys, or database passwords. Use host secre
 
 ## Command catalog
 
-Continue registers **100 top-level slash commands** and supports **250 unique prefix command names** with the configurable `PREFIX` value (default `# Continue Discord Bot for Polaris SMP
+Solara registers **100 top-level slash commands** and supports **250 unique prefix command names** with the configurable `PREFIX` value (default `# Solara Discord Bot for Polaris SMP
 
-Continue is a modular Discord bot for Polaris SMP built with TypeScript, discord.js, PostgreSQL, Prisma, and Lavalink.
+Solara is a modular Discord bot for Polaris SMP built with TypeScript, discord.js, PostgreSQL, Prisma, and Lavalink.
 
 ## Included modules
 
@@ -130,7 +130,7 @@ Invite the application with the OAuth2 scopes `bot` and `applications.commands`.
 
 Install command: `npm install`
 
-Startup command (runs Prisma generation and migrations, compiles TypeScript, deploys slash commands, then starts Continue):
+Startup command (runs Prisma generation and migrations, compiles TypeScript, deploys slash commands, then starts Solara):
 
 ```bash
 npm run start:panel
