@@ -121,6 +121,8 @@ const commands = [
     .addBooleanOption((o) => o.setName("block_invites").setDescription("Set invite filtering on or off"))
     .addIntegerOption((o) => o.setName("mention_limit").setDescription("Mention spam threshold (2–20)").setMinValue(2).setMaxValue(20))
     .addIntegerOption((o) => o.setName("timeout_seconds").setDescription("Automod timeout (10–3600 seconds)").setMinValue(10).setMaxValue(3600)),
+  new SlashCommandBuilder().setName("safety-setup").setDescription("Open the anti-raid and anti-nuke configuration panel.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("play").setDescription("Play a track or search with the configured audio source.")
     .addStringOption((o) => o.setName("query").setDescription("Track URL or search phrase").setRequired(true).setMaxLength(500)),
   new SlashCommandBuilder().setName("skip").setDescription("Skip the current track."),
