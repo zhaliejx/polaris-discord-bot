@@ -1,6 +1,6 @@
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelSelectMenuBuilder, ChannelType,
-  EmbedBuilder, PermissionFlagsBits, RoleSelectMenuBuilder, type ChatInputCommandInteraction,
+  ContainerBuilder, MessageFlags, PermissionFlagsBits, RoleSelectMenuBuilder, TextDisplayBuilder, type ChatInputCommandInteraction,
   type ButtonInteraction, type ChannelSelectMenuInteraction, type RoleSelectMenuInteraction
 } from "discord.js";
 import { prisma } from "../database/client.js";
@@ -23,36 +23,38 @@ async function ensureConfig(guildId: string) {
   return prisma.guildConfig.upsert({ where: { id: guildId }, create: { id: guildId }, update: {} });
 }
 
-async function panelEmbed(guildId: string, kind: SetupKind): Promise<EmbedBuilder> {
+async function panelEmbed(guildId: string, kind: SetupKind): Promise<ContainerBuilder> {
   const config = await ensureConfig(guildId);
   const j2c = kind === "j2c" ? await prisma.tempVoiceConfig.findUnique({ where: { guildId } }) : null;
-  const embed = new EmbedBuilder().setColor(accent).setTitle(titles[kind])
-    .setDescription("Manage this feature independently. Changes are saved as soon as you make a selection.");
-  if (kind === "ticket") embed.addFields(
-    { name: "Ticket category", value: config.ticketCategoryId ? "<#" + config.ticketCategoryId + ">" : "Not configured", inline: true },
-    { name: "Support staff", value: config.staffRoleId ? "<@&" + config.staffRoleId + ">" : "Not configured", inline: true },
-    { name: "Publish", value: "Use /ticket-panel to publish the public ticket entry panel in a channel.", inline: false }
+  const lines: string[] = ["## " + titles[kind], "Manage this feature independently. Changes are saved as soon as you make a selection.", ""];
+  if (kind === "ticket") lines.push(
+    "**Ticket category:** " + (config.ticketCategoryId ? "<#" + config.ticketCategoryId + ">" : "Not configured"),
+    "**Support staff:** " + (config.staffRoleId ? "<@&" + config.staffRoleId + ">" : "Not configured"),
+    "",
+    "Publish the public entry point with /ticket-panel after choosing a destination channel."
   );
-  if (kind === "j2c") embed.addFields(
-    { name: "Trigger voice channel", value: j2c ? "<#" + j2c.channelId + ">" : "Not configured", inline: true },
-    { name: "Room category", value: j2c?.categoryId ? "<#" + j2c.categoryId + ">" : "Server default", inline: true }
+  if (kind === "j2c") lines.push(
+    "**Trigger voice channel:** " + (j2c ? "<#" + j2c.channelId + ">" : "Not configured"),
+    "**Room category:** " + (j2c?.categoryId ? "<#" + j2c.categoryId + ">" : "Server default")
   );
-  if (kind === "welcome") embed.addFields({ name: "Destination", value: config.welcomeChannelId ? "<#" + config.welcomeChannelId + ">" : "Not configured" });
-  if (kind === "suggestions") embed.addFields({ name: "Destination", value: config.suggestionChannelId ? "<#" + config.suggestionChannelId + ">" : "Not configured" });
-  if (kind === "logs") embed.addFields({ name: "Log channel", value: config.logChannelId ? "<#" + config.logChannelId + ">" : "Not configured" });
-  if (kind === "automod") embed.addFields(
-    { name: "Protection", value: config.automodEnabled ? "Enabled" : "Disabled", inline: true },
-    { name: "Invite filter", value: config.automodBlockInvites ? "Enabled" : "Disabled", inline: true },
-    { name: "Mention threshold", value: String(config.automodMentionLimit), inline: true },
-    { name: "Timeout", value: config.automodTimeoutSeconds + " seconds", inline: true }
+  if (kind === "welcome") lines.push("**Destination:** " + (config.welcomeChannelId ? "<#" + config.welcomeChannelId + ">" : "Not configured"));
+  if (kind === "suggestions") lines.push("**Destination:** " + (config.suggestionChannelId ? "<#" + config.suggestionChannelId + ">" : "Not configured"));
+  if (kind === "logs") lines.push("**Log channel:** " + (config.logChannelId ? "<#" + config.logChannelId + ">" : "Not configured"));
+  if (kind === "automod") lines.push(
+    "**Protection:** " + (config.automodEnabled ? "Enabled" : "Disabled"),
+    "**Invite filter:** " + (config.automodBlockInvites ? "Enabled" : "Disabled"),
+    "**Mention threshold:** " + config.automodMentionLimit,
+    "**Timeout:** " + config.automodTimeoutSeconds + " seconds"
   );
-  if (kind === "ai") embed.addFields(
-    { name: "Assistant", value: config.aiEnabled ? "Enabled" : "Disabled", inline: true },
-    { name: "System prompt", value: config.aiSystemPrompt ? "Custom prompt saved" : "Using default prompt", inline: true }
-  ).setFooter({ text: "Use /ai-setup with the system_prompt option to update the assistant's instructions." });
-  return embed;
+  if (kind === "ai") lines.push(
+    "**Assistant:** " + (config.aiEnabled ? "Enabled" : "Disabled"),
+    "**System prompt:** " + (config.aiSystemPrompt ? "Custom prompt saved" : "Using default prompt"),
+    "",
+    "Use /ai-setup system_prompt:<instructions> to update the assistant's instructions."
+  );
+  return new ContainerBuilder().setAccentColor(accent)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join("\n")));
 }
-
 function panelRows(kind: SetupKind) {
   const rows: any[] = [];
   if (kind === "ticket") {
@@ -95,7 +97,7 @@ export async function showSetupPanel(interaction: ChatInputCommandInteraction, k
     await interaction.reply({ content: "Manage Server permission is required to open this configuration panel.", ephemeral: true });
     return;
   }
-  await interaction.reply({ embeds: [await panelEmbed(interaction.guildId, kind)], components: panelRows(kind), ephemeral: true });
+  await interaction.reply({ components: [await panelEmbed(interaction.guildId, kind), ...panelRows(kind)], flags: MessageFlags.IsComponentsV2, ephemeral: true });
 }
 
 export async function handleSetupPanelInteraction(interaction: SetupInteraction): Promise<boolean> {
@@ -139,6 +141,6 @@ export async function handleSetupPanelInteraction(interaction: SetupInteraction)
     } else return false;
   } else return false;
 
-  await interaction.update({ embeds: [await panelEmbed(guildId, kind)], components: panelRows(kind) });
+  await interaction.update({ components: [await panelEmbed(guildId, kind), ...panelRows(kind)], flags: MessageFlags.IsComponentsV2 });
   return true;
 }
