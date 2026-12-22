@@ -3,6 +3,7 @@ import {
   ActivityType, Client, GatewayIntentBits, Partials, PermissionFlagsBits, ChannelType, MessageFlags, ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorBuilder, SeparatorSpacingSize, TextDisplayBuilder, type TextChannel, type Message
 } from "discord.js";
 import { logger } from "./services/logger.js";
+import { handleSetupPanelInteraction, showSetupPanel } from "./services/setup-panels.js";
 import { syncApplicationEmojis, getAppEmoji } from "./services/emojis.js";
 import { prisma } from "./database/client.js";
 import { dispatchRegisteredCommand } from "./commands/registry.js";
@@ -224,6 +225,7 @@ client.on("guildAuditLogEntryCreate", (entry, guild) => void guardAuditAction(en
 client.on("interactionCreate", async (interaction) => {
   enforceComponentsV2(interaction);
   try {
+    if ((interaction.isButton() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu()) && await handleSetupPanelInteraction(interaction)) return;
     if (interaction.isStringSelectMenu() && interaction.customId === "help:category") {
       await interaction.update({ components: [buildHelpPanel((client.user?.displayAvatarURL() ?? ""), interaction.values[0], interaction.guildId ?? undefined)], flags: HELP_COMPONENT_FLAGS });
       return;
@@ -346,10 +348,44 @@ client.on("interactionCreate", async (interaction) => {
       await interaction.reply({ content: "## " + label + " rating\n**" + target.username + "** scores **" + score + "/100**.\n" + verdict });
       return;
     }
-    if (command === "join2create") { await configureTempVoice(interaction); return; }
-    if (command === "autopost") { await configureAutoPost(interaction); return; }
-    if (command === "bumpreminder") { await configureBumpReminder(interaction); return; }
-    if (command === "vanityrole") { await configureVanityRole(interaction); return; }
+    if (command === "j2c-setup") { await showSetupPanel(interaction, "j2c"); return; }
+    if (command === "autopost-setup") { await configureAutoPost(interaction); return; }
+    if (command === "bumpreminder-setup") { await configureBumpReminder(interaction); return; }
+    if (command === "vanityrole-setup") { await configureVanityRole(interaction); return; }
+    if (command === "welcome-setup") { await showSetupPanel(interaction, "welcome"); return; }
+    if (command === "suggestions-setup") { await showSetupPanel(interaction, "suggestions"); return; }
+    if (command === "logs-setup") { await showSetupPanel(interaction, "logs"); return; }
+    if (command === "ticket-setup-panel") { await showSetupPanel(interaction, "ticket"); return; }
+    if (command === "automod-setup") {
+      const enabled = interaction.options.getBoolean("enabled");
+      const blockInvites = interaction.options.getBoolean("block_invites");
+      const mentionLimit = interaction.options.getInteger("mention_limit");
+      const timeoutSeconds = interaction.options.getInteger("timeout_seconds");
+      if (enabled !== null || blockInvites !== null || mentionLimit !== null || timeoutSeconds !== null) {
+        if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
+        }
+        await prisma.guildConfig.upsert({ where: { id: interaction.guildId }, create: { id: interaction.guildId }, update: {} });
+        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: {
+          ...(enabled === null ? {} : { automodEnabled: enabled }),
+          ...(blockInvites === null ? {} : { automodBlockInvites: blockInvites }),
+          ...(mentionLimit === null ? {} : { automodMentionLimit: mentionLimit }),
+          ...(timeoutSeconds === null ? {} : { automodTimeoutSeconds: timeoutSeconds })
+        } });
+      }
+      await showSetupPanel(interaction, "automod"); return;
+    }
+    if (command === "ai-setup") {
+      const prompt = interaction.options.getString("system_prompt");
+      if (prompt && interaction.guildId) {
+        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
+        }
+        await prisma.guildConfig.upsert({ where: { id: interaction.guildId }, create: { id: interaction.guildId }, update: {} });
+        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { aiSystemPrompt: prompt } });
+      }
+      await showSetupPanel(interaction, "ai"); return;
+    }
     if (command === "invites") { await showInviteStats(interaction); return; }
     if (command === "ticket") { await createTicket(interaction); return; }
     if (command === "ticket-panel") { await postTicketPanel(interaction); return; }
@@ -415,50 +451,6 @@ client.on("interactionCreate", async (interaction) => {
       const seconds = interaction.options.getInteger("seconds", true);
       await channel.setRateLimitPerUser(seconds);
       await interaction.reply({ content: `Slowmode set to ${seconds} seconds.` }); return;
-    }
-    if (["setlogs", "setwelcome", "setsuggestions", "setticketcategory", "setticketstaffrole", "aisettings", "automod"].includes(command)) {
-      if (!interaction.guildId || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-        await interaction.reply({ content: "Manage Server permission is required.", ephemeral: true }); return;
-      }
-      await prisma.guildConfig.upsert({ where: { id: interaction.guildId }, create: { id: interaction.guildId }, update: {} });
-      if (command === "setlogs") {
-        const channel = interaction.options.getChannel("channel", true);
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { logChannelId: channel.id } });
-        await interaction.reply({ content: `Moderation logs will be sent to <#${channel.id}>.` });
-      } else if (command === "setwelcome" || command === "setsuggestions") {
-        const channel = interaction.options.getChannel("channel", true);
-        if (command === "setwelcome") {
-          await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { welcomeChannelId: channel.id } });
-        } else {
-          await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { suggestionChannelId: channel.id } });
-        }
-        await interaction.reply({ content: `${command === "setwelcome" ? "Welcome" : "Suggestion"} channel set to <#${channel.id}>.` });
-      } else if (command === "setticketcategory") {
-        const category = interaction.options.getChannel("category", true);
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { ticketCategoryId: category.id } });
-        await interaction.reply({ content: `New tickets will be created in **${category.name}**.` });
-      } else if (command === "setticketstaffrole") {
-        const role = interaction.options.getRole("role", true);
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { staffRoleId: role.id } });
-        await interaction.reply({ content: `Ticket staff role set to <@&${role.id}>.` });
-      } else if (command === "aisettings") {
-        const enabled = interaction.options.getBoolean("enabled", true);
-        const prompt = interaction.options.getString("system_prompt");
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: { aiEnabled: enabled, ...(prompt ? { aiSystemPrompt: prompt } : {}) } });
-        await interaction.reply({ content: `AI assistant ${enabled ? "enabled" : "disabled"}.${prompt ? " Custom system prompt saved." : ""}`, ephemeral: true });
-      } else {
-        const enabled = interaction.options.getBoolean("enabled", true);
-        const blockInvites = interaction.options.getBoolean("block_invites");
-        const mentionLimit = interaction.options.getInteger("mention_limit");
-        const timeoutSeconds = interaction.options.getInteger("timeout_seconds");
-        await prisma.guildConfig.update({ where: { id: interaction.guildId }, data: {
-          automodEnabled: enabled,
-          ...(blockInvites === null ? {} : { automodBlockInvites: blockInvites }),
-          ...(mentionLimit === null ? {} : { automodMentionLimit: mentionLimit }),
-          ...(timeoutSeconds === null ? {} : { automodTimeoutSeconds: timeoutSeconds })
-        } });
-        await interaction.reply({ content: `Automod ${enabled ? "enabled" : "disabled"}.${blockInvites === null ? "" : ` Invite filter ${blockInvites ? "on" : "off"}.`}${mentionLimit === null ? "" : ` Mention threshold: ${mentionLimit}.`}${timeoutSeconds === null ? "" : ` Timeout: ${timeoutSeconds}s.`}`, ephemeral: true });
-      }
     }
   } catch (error) {
     logger.error({ error }, "Interaction handler failed");
