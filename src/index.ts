@@ -103,6 +103,71 @@ client.on("guildMemberAdd", (member) => {
   void postWelcome(member).catch((error) => logger.error({ error }, "Welcome handler failed"));
   void guardMemberJoin(member).catch((error) => logger.error({ error }, "Anti-raid handler failed"));
 });
+
+client.on("guildMemberRemove", (member) => {
+  void (async () => {
+    const settings = await prisma.guildConfig.findUnique({ where: { id: member.guild.id } });
+    const farewellChannelId = settings?.welcomeChannelId;
+    if (farewellChannelId) {
+      const channel = await member.guild.channels.fetch(farewellChannelId).catch(() => null);
+      if (channel?.isTextBased() && "send" in channel) {
+        await channel.send({ content: "👋 **" + member.user.tag + "** has left the server. We hope to see them again." }).catch(() => undefined);
+      }
+    }
+    if (settings?.logChannelId) {
+      const channel = await member.guild.channels.fetch(settings.logChannelId).catch(() => null);
+      if (channel?.isTextBased() && "send" in channel) {
+        await channel.send({ content: "## Member left\n" + member.user.tag + " (" + member.id + ") left the server." }).catch(() => undefined);
+      }
+    }
+  })().catch(error => logger.warn({ error, guildId: member.guild.id }, "Farewell handler failed"));
+});
+
+client.on("messageDelete", (message) => {
+  if (!message.guildId || message.author?.bot) return;
+  void (async () => {
+    const settings = await prisma.guildConfig.findUnique({ where: { id: message.guildId! } });
+    if (!settings?.logChannelId) return;
+    const guild = message.guild;
+    const channel = guild ? await guild.channels.fetch(settings.logChannelId).catch(() => null) : null;
+    if (channel?.isTextBased() && "send" in channel) {
+      const content = message.content?.slice(0, 1200) || "[Content unavailable; message may have been uncached]";
+      await channel.send({ content: "## Message deleted\n**Channel:** <#" + message.channelId + ">\n**Author:** " + (message.author?.tag ?? "Unknown") + "\n**Content:** " + content }).catch(() => undefined);
+    }
+  })().catch(error => logger.warn({ error }, "Message deletion log failed"));
+});
+
+client.on("messageUpdate", (oldMessage, newMessage) => {
+  if (!newMessage.guildId || newMessage.author?.bot || oldMessage.content === newMessage.content) return;
+  void (async () => {
+    const settings = await prisma.guildConfig.findUnique({ where: { id: newMessage.guildId! } });
+    if (!settings?.logChannelId) return;
+    const guild = newMessage.guild;
+    const channel = guild ? await guild.channels.fetch(settings.logChannelId).catch(() => null) : null;
+    if (channel?.isTextBased() && "send" in channel) {
+      await channel.send({ content: "## Message edited\n**Channel:** <#" + newMessage.channelId + ">\n**Author:** " + (newMessage.author?.tag ?? "Unknown") + "\n**Before:** " + (oldMessage.content?.slice(0, 900) || "[Unavailable]") + "\n**After:** " + (newMessage.content?.slice(0, 900) || "[Unavailable]") }).catch(() => undefined);
+    }
+  })().catch(error => logger.warn({ error }, "Message edit log failed"));
+});
+
+client.on("voiceStateUpdate", (oldState, newState) => {
+  const guild = newState.guild;
+  void (async () => {
+    const settings = await prisma.guildConfig.findUnique({ where: { id: guild.id } });
+    if (!settings?.logChannelId) return;
+    const channel = await guild.channels.fetch(settings.logChannelId).catch(() => null);
+    if (!channel?.isTextBased() || !("send" in channel)) return;
+    const member = newState.member ?? oldState.member;
+    const user = member?.user.tag ?? newState.id;
+    let action = "";
+    if (!oldState.channelId && newState.channelId) action = "joined <#" + newState.channelId + ">";
+    else if (oldState.channelId && !newState.channelId) action = "left <#" + oldState.channelId + ">";
+    else if (oldState.channelId !== newState.channelId) action = "moved from <#" + oldState.channelId + "> to <#" + newState.channelId + ">";
+    else if (oldState.serverMute !== newState.serverMute) action = newState.serverMute ? "was server-muted" : "was server-unmuted";
+    else if (oldState.serverDeaf !== newState.serverDeaf) action = newState.serverDeaf ? "was server-deafened" : "was server-undeafened";
+    if (action) await channel.send({ content: "## Voice activity\n**" + user + "** " + action + "." }).catch(() => undefined);
+  })().catch(error => logger.warn({ error, guildId: guild.id }, "Voice state log failed"));
+});
 client.on("messageCreate", (message) => {
   enforceMessageComponentsV2(message);
   void handleAfkMessage(message).catch(error => logger.warn({ error }, "AFK handler failed"));
