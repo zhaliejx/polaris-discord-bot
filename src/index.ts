@@ -11,7 +11,7 @@ import { config } from "./config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
 import { handleAutomod } from "./services/moderation.js";
-import { claimTicket, closeTicket, createTicket, createTicketFromPanel, deleteTicket, postTicketPanel, reopenTicket } from "./services/tickets.js";
+import { addTicketMember, claimTicket, closeTicket, createTicket, createTicketFromPanel, deleteTicket, postTicketPanel, reopenTicket, sendTicketTranscript, showTicketInfo, removeTicketMember } from "./services/tickets.js";
 import { createMusic, handleMusicButton } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleReactionRole } from "./services/features.js";
@@ -277,6 +277,10 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (command === "ticket") { await createTicket(interaction); return; }
     if (command === "ticket-panel") { await postTicketPanel(interaction); return; }
+    if (command === "ticket-add") { await addTicketMember(interaction); return; }
+    if (command === "ticket-remove") { await removeTicketMember(interaction); return; }
+    if (command === "ticket-transcript") { await sendTicketTranscript(interaction); return; }
+    if (command === "ticket-info") { await showTicketInfo(interaction); return; }
     if (command === "suggest") { await createSuggestion(interaction); return; }
 
     if (command === "warnings") {
