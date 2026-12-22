@@ -37,7 +37,7 @@ const commands = [
   new SlashCommandBuilder().setName("rate").setDescription("Give someone a totally scientific rating.")
     .addUserOption(o => o.setName("user").setDescription("Who should be rated?").setRequired(true))
     .addStringOption(o => o.setName("category").setDescription("What are we rating?").setRequired(true).addChoices({name:"IQ",value:"iq"},{name:"Cuteness",value:"cuteness"},{name:"Handsome",value:"handsome"},{name:"Femboy",value:"femboy"},{name:"Rizz",value:"rizz"},{name:"Friendship",value:"friendship"},{name:"Chaos",value:"chaos"})),
-  new SlashCommandBuilder().setName("help").setDescription("Show available Continue bot features."),
+  new SlashCommandBuilder().setName("help").setDescription("Show available Solara bot features."),
   new SlashCommandBuilder().setName("features").setDescription("Enable or disable bot feature groups for this server.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName("list").setDescription("Show feature status for this server."))
@@ -123,7 +123,7 @@ const commands = [
       .addChoices({name:"Off",value:"off"},{name:"Current track",value:"track"},{name:"Entire queue",value:"queue"})),
   new SlashCommandBuilder().setName("autoplay").setDescription("Automatically find another track when the queue ends.")
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable or disable autoplay").setRequired(true)),
-  new SlashCommandBuilder().setName("stay").setDescription("Keep Continue connected to your current voice channel 24/7.")
+  new SlashCommandBuilder().setName("stay").setDescription("Keep Solara connected to your current voice channel 24/7.")
     .addBooleanOption(o=>o.setName("enabled").setDescription("Enable or disable 24/7 mode").setRequired(true)),
   new SlashCommandBuilder().setName("join").setDescription("Join your current voice channel."),
   new SlashCommandBuilder().setName("leave").setDescription("Stop music and leave your voice channel."),
@@ -163,9 +163,9 @@ const commands = [
       .addIntegerOption(o=>o.setName("amount").setDescription("XP to grant").setMinValue(1).setMaxValue(10000000).setRequired(true)))
     .addSubcommand(s=>s.setName("reset").setDescription("Reset a member's level and XP (owner only).")
       .addUserOption(o=>o.setName("user").setDescription("Member").setRequired(true))),
-  new SlashCommandBuilder().setName("restart").setDescription("Restart Continue (bot owner only)."),
+  new SlashCommandBuilder().setName("restart").setDescription("Restart Solara (bot owner only)."),
   new SlashCommandBuilder().setName("owner").setDescription("Bot owner controls.")
-    .addSubcommand(s=>s.setName("restart").setDescription("Restart Continue (owner only).")),
+    .addSubcommand(s=>s.setName("restart").setDescription("Restart Solara (owner only).")),
   new SlashCommandBuilder().setName("giveaway").setDescription("Start a giveaway.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(o=>o.setName("prize").setDescription("Giveaway prize").setRequired(true).setMaxLength(150))
