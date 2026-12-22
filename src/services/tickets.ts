@@ -33,7 +33,7 @@ async function provisionTicket(guild: Guild, opener: User, subject: string | nul
     ...(settings?.ticketCategoryId ? { parent: settings.ticketCategoryId } : {}),
     permissionOverwrites: overwrites
   });
-  const ticket = await prisma.ticket.create({
+  await prisma.ticket.create({
     data: { guildId: guild.id, channelId: channel.id, openerId: opener.id, subject }
   });
   const closeButton = new ButtonBuilder().setCustomId("ticket:close").setLabel("Close").setStyle(ButtonStyle.Danger);
