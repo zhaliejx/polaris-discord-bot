@@ -101,12 +101,12 @@ export function getApplicationEmojiPrompt(): string {
   if (!syncedApplicationEmojis.length) return "";
   const available = syncedApplicationEmojis.slice(0, 80)
     .map(emoji => `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}>`).join(" ");
-  return `\nAvailable Continue application emojis (use these exact tokens): ${available}\nUse one or two relevant emojis naturally in casual replies. Keep technical instructions, moderation incidents, and serious topics restrained; never spam emojis.`;
+  return `\nAvailable Solara application emojis (use these exact tokens): ${available}\nUse one or two relevant emojis naturally in casual replies. Keep technical instructions, moderation incidents, and serious topics restrained; never spam emojis.`;
 }
 
 async function writeManifest(emojis: ApplicationEmoji[]): Promise<void> {
   const lines = [
-    "# Continue application emoji registry",
+    "# Solara application emoji registry",
     "# Generated automatically by the bot at startup. Do not edit manually.",
     "# Format: name | id | Discord mention",
     "",
@@ -156,5 +156,5 @@ export async function syncApplicationEmojis(): Promise<void> {
   logger.info({
     assets: assets.length, categories: [...new Set(assets.map(asset => asset.path.split("/").slice(-2, -1)[0]))],
     uploadLimit, uploaded, skipped, failed, available: syncedApplicationEmojis.length, manifest: "emoji-id.txt"
-  }, "Continue application emoji synchronization complete");
+  }, "Solara application emoji synchronization complete");
 }
