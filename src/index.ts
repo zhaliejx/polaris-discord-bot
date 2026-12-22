@@ -254,7 +254,7 @@ client.on("interactionCreate", async (interaction) => {
         const container = new ContainerBuilder().setAccentColor(0xff8a4c)
           .addTextDisplayComponents(new TextDisplayBuilder().setContent("## " + headings[command]!))
           .addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true))
-          .addMediaGalleryComponents(new MediaGalleryBuilder().addItems([{ media: { url: imageUrl } }]))
+          .addMediaGalleryComponents(new MediaGalleryBuilder().addItems([new MediaGalleryItemBuilder().setURL(imageUrl)]))
           .addTextDisplayComponents(new TextDisplayBuilder().setContent("**" + interaction.user.username + "** " + verbs[command]! + " **" + target.username + "**."));
         await interaction.editReply({ components: [container], flags: MessageFlags.IsComponentsV2 });
       } catch (error) {
