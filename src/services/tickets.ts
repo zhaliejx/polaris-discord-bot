@@ -36,10 +36,11 @@ async function provisionTicket(guild: Guild, opener: User, subject: string | nul
   await prisma.ticket.create({
     data: { guildId: guild.id, channelId: channel.id, openerId: opener.id, subject }
   });
+  const claimButton = new ButtonBuilder().setCustomId("ticket:claim").setLabel("Claim").setStyle(ButtonStyle.Secondary);
   const closeButton = new ButtonBuilder().setCustomId("ticket:close").setLabel("Close").setStyle(ButtonStyle.Danger);
   const lockEmoji = getApplicationEmojiId("lock");
   if (lockEmoji) closeButton.setEmoji({ id: lockEmoji });
-  const controls = new ActionRowBuilder<ButtonBuilder>().addComponents(closeButton);
+  const controls = new ActionRowBuilder<ButtonBuilder>().addComponents(claimButton, closeButton);
   const panel = new ContainerBuilder().setAccentColor(SUNSET)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
       `## ${getAppEmoji("ticket", "🎫")} Solara Support\nHello <@${opener.id}>. A support team member will be with you shortly.\n\n**Subject:** ${subject ? subject.replace(/@/g, "@\\u200b") : "Not provided"}\n${settings?.staffRoleId ? `**Support team:** <@${settings.staffRoleId}>\n` : ""}Please describe your issue below. Use the button when your ticket is resolved.`
@@ -128,10 +129,80 @@ export async function closeTicket(interaction: ButtonInteraction): Promise<void>
     }
   }
   await prisma.ticket.update({ where: { channelId: interaction.channelId }, data: { status: "CLOSED", closedBy: interaction.user.id, closedAt: new Date() } });
-  await interaction.reply({ content: "Ticket closed. This channel is now read-only for the opener." });
+  const controls = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder().setCustomId("ticket:reopen").setLabel("Reopen").setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId("ticket:delete").setLabel("Delete ticket").setStyle(ButtonStyle.Danger)
+  );
+  await interaction.reply({ content: "Ticket closed. Staff can reopen or delete it using the controls below.", components: [controls] });
   if (interaction.channel?.type === ChannelType.GuildText) {
     const channel = interaction.channel as TextChannel;
     await channel.setName(`closed-${channel.name}`.slice(0, 100)).catch(() => undefined);
     await channel.permissionOverwrites.edit(ticket.openerId, { SendMessages: false }).catch(() => undefined);
   }
+}
+
+
+async function isTicketStaff(interaction: ButtonInteraction, guildId: string): Promise<boolean> {
+  if (interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels)) return true;
+  const settings = await prisma.guildConfig.findUnique({ where: { id: guildId } });
+  if (!settings?.staffRoleId || !interaction.guild) return false;
+  const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+  return Boolean(member?.roles.cache.has(settings.staffRoleId));
+}
+
+export async function claimTicket(interaction: ButtonInteraction): Promise<void> {
+  const ticket = await prisma.ticket.findUnique({ where: { channelId: interaction.channelId } });
+  if (!ticket || ticket.status !== "OPEN" || !interaction.channel || interaction.channel.type !== ChannelType.GuildText) {
+    await interaction.reply({ content: "This is not an open ticket.", ephemeral: true });
+    return;
+  }
+  if (!await isTicketStaff(interaction, ticket.guildId)) {
+    await interaction.reply({ content: "Only configured support staff can claim tickets.", ephemeral: true });
+    return;
+  }
+  const topic = interaction.channel.topic ?? "";
+  if (topic.startsWith("solara-ticket-claimed:")) {
+    await interaction.reply({ content: "This ticket has already been claimed.", ephemeral: true });
+    return;
+  }
+  await interaction.channel.setTopic(("solara-ticket-claimed:" + interaction.user.id).slice(0, 1024));
+  await interaction.reply({ content: "Ticket claimed by <@" + interaction.user.id + ">." });
+}
+
+export async function reopenTicket(interaction: ButtonInteraction): Promise<void> {
+  const ticket = await prisma.ticket.findUnique({ where: { channelId: interaction.channelId } });
+  if (!ticket || ticket.status !== "CLOSED" || !interaction.guild || !interaction.channel || interaction.channel.type !== ChannelType.GuildText) {
+    await interaction.reply({ content: "This ticket cannot be reopened.", ephemeral: true });
+    return;
+  }
+  if (!await isTicketStaff(interaction, ticket.guildId)) {
+    await interaction.reply({ content: "Only configured support staff can reopen tickets.", ephemeral: true });
+    return;
+  }
+  await prisma.ticket.update({ where: { id: ticket.id }, data: { status: "OPEN", closedBy: null, closedAt: null } });
+  await interaction.channel.setName(("ticket-" + interaction.channel.name.replace(/^closed-/, "")).slice(0, 100));
+  await interaction.channel.permissionOverwrites.edit(ticket.openerId, { SendMessages: true });
+  await interaction.reply({ content: "Ticket reopened. The opener can reply again." });
+}
+
+export async function deleteTicket(interaction: ButtonInteraction): Promise<void> {
+  const ticket = await prisma.ticket.findUnique({ where: { channelId: interaction.channelId } });
+  if (!ticket || !interaction.guild || !interaction.channel || interaction.channel.type !== ChannelType.GuildText) {
+    await interaction.reply({ content: "This ticket cannot be deleted.", ephemeral: true });
+    return;
+  }
+  if (!await isTicketStaff(interaction, ticket.guildId)) {
+    await interaction.reply({ content: "Only configured support staff can delete tickets.", ephemeral: true });
+    return;
+  }
+  await interaction.deferReply({ ephemeral: true });
+  const transcript = await prisma.ticketTranscript.findUnique({ where: { ticketId: ticket.id } });
+  if (transcript) {
+    const opener = await interaction.client.users.fetch(ticket.openerId).catch(() => null);
+    if (opener) {
+      await opener.send({ content: "Your Solara support ticket has been deleted. Here is its transcript.", files: [new AttachmentBuilder(Buffer.from(transcript.content, "utf8"), { name: "solara-ticket-" + ticket.id + ".txt" })] }).catch(() => undefined);
+    }
+  }
+  await interaction.editReply("Deleting this ticket channel.");
+  await interaction.channel.delete("Support ticket deleted by " + interaction.user.tag);
 }
