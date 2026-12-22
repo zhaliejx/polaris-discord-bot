@@ -244,7 +244,7 @@ client.on("interactionCreate", async (interaction) => {
         const category = command === "kill" ? "punch" : command === "deathstare" ? "stare" : command;
         const response = await fetch("https://nekos.best/api/v2/" + category, {
           signal: controller.signal,
-          headers: { Accept: "application/json", "User-Agent": "Continue Discord Bot" }
+          headers: { Accept: "application/json", "User-Agent": "Solara Discord Bot" }
         });
         if (!response.ok) throw new Error("GIF provider returned HTTP " + response.status);
         const payload = await response.json() as { results?: Array<{ url?: string; anime_name?: string }> };
