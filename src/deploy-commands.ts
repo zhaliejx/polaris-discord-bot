@@ -58,6 +58,12 @@ const commands = [
   new SlashCommandBuilder().setName("ticket-panel").setDescription("Publish a persistent support ticket panel.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption(o => o.setName("channel").setDescription("Channel where the panel should be posted").addChannelTypes(ChannelType.GuildText).setRequired(true)),
+  new SlashCommandBuilder().setName("ticket-add").setDescription("Add a member to the current support ticket.")
+    .addUserOption(o => o.setName("user").setDescription("Member to add").setRequired(true)),
+  new SlashCommandBuilder().setName("ticket-remove").setDescription("Remove a member from the current support ticket.")
+    .addUserOption(o => o.setName("user").setDescription("Member to remove").setRequired(true)),
+  new SlashCommandBuilder().setName("ticket-transcript").setDescription("Generate a transcript of the current support ticket."),
+  new SlashCommandBuilder().setName("ticket-info").setDescription("View details about the current support ticket."),
   moderation("warn", "Record a warning for a member.", PermissionFlagsBits.ModerateMembers),
   moderation("kick", "Kick a member.", PermissionFlagsBits.KickMembers),
   moderation("ban", "Ban a user.", PermissionFlagsBits.BanMembers),
@@ -76,7 +82,7 @@ const commands = [
   new SlashCommandBuilder().setName("setticketcategory").setDescription("Set the category used for new tickets.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption((o) => o.setName("category").setDescription("Ticket category").addChannelTypes(ChannelType.GuildCategory).setRequired(true)),
-  new SlashCommandBuilder().setName("aisettings").setDescription("Configure the Continue AI assistant.")
+  new SlashCommandBuilder().setName("aisettings").setDescription("Configure the Solara AI assistant.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addBooleanOption((o) => o.setName("enabled").setDescription("Enable or disable AI").setRequired(true))
     .addStringOption((o) => o.setName("system_prompt").setDescription("Custom system prompt").setMaxLength(3000)),
