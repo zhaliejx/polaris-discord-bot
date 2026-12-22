@@ -11,7 +11,7 @@ import { config } from "./config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
 import { handleAutomod } from "./services/moderation.js";
-import { closeTicket, createTicket } from "./services/tickets.js";
+import { closeTicket, createTicket, createTicketFromPanel, postTicketPanel } from "./services/tickets.js";
 import { createMusic, handleMusicButton } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleReactionRole } from "./services/features.js";
@@ -159,6 +159,7 @@ client.on("interactionCreate", async (interaction) => {
     }
     if (interaction.isButton()) {
       if (interaction.customId.startsWith("music:")) { if (interaction.guildId && !await isFeatureEnabled(interaction.guildId, "music")) { await interaction.reply({ content: "Music is disabled in this server.", ephemeral: true }); return; } await handleMusicButton(interaction, music); return; }
+      if (interaction.customId === "ticket:create") { await createTicketFromPanel(interaction); return; }
       if (interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
       if (await handleSuggestionButton(interaction)) return;
     }
@@ -277,6 +278,7 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     if (command === "ticket") { await createTicket(interaction); return; }
+    if (command === "ticket-panel") { await postTicketPanel(interaction); return; }
     if (command === "suggest") { await createSuggestion(interaction); return; }
 
     if (command === "warnings") {
