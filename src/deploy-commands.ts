@@ -230,8 +230,23 @@ const commands = [
   ].includes(command.name)),
 ].map((command) => command.toJSON());
 
-const registeredNames = commands.map(command => command.name);
-if (commands.length > 100) throw new Error("Discord allows at most 100 global slash commands; found " + commands.length + ".");
+// Keep the global command registry within Discord's 100-command limit.
+// These commands remain fully available through the prefix router; this only
+// removes their duplicate slash entry points. Random utilities are separately
+// prefix-only in the extended command filter above.
+const prefixOnlySlashCommands = new Set([
+  // Music controls (all have prefix equivalents in services/music.ts).
+  "play", "skip", "stop", "pause", "resume", "volume", "queue", "nowplaying",
+  "lyrics", "album", "shuffle", "loop", "autoplay", "stay", "join", "leave",
+  "previous", "seek", "clearqueue", "remove",
+  // Economy and progression shortcuts (handled by prefix parity).
+  "balance", "daily", "work", "pay", "deposit", "withdraw", "leaderboard", "rank"
+]);
+const slashCommandsBeforePrefixFallback = commands.length;
+const deployableCommands = commands.filter(command => !prefixOnlySlashCommands.has(command.name));
+
+const registeredNames = deployableCommands.map(command => command.name);
+if (deployableCommands.length > 100) throw new Error("Discord allows at most 100 global slash commands; found " + deployableCommands.length + ".");
 if (new Set(registeredNames).size !== registeredNames.length) throw new Error("Duplicate slash command names detected.");
 
 const polarisGuildCommands = [
@@ -246,8 +261,8 @@ const POLARIS_GUILD_ID = "1412296761355014156";
 // Keep the shared command set global (maximum 100). Polaris-only commands
 // are registered separately in the Polaris guild and never consume the
 // shared global command quota.
-await rest.put(Routes.applicationCommands(config.DISCORD_CLIENT_ID), { body: commands });
-console.log(`Global commands deployed: ${commands.length}/100.`);
+await rest.put(Routes.applicationCommands(config.DISCORD_CLIENT_ID), { body: deployableCommands });
+console.log(`Global commands deployed: ${deployableCommands.length}/100 (${slashCommandsBeforePrefixFallback - deployableCommands.length} prefix-only fallbacks).`);
 
 // PUT replaces the guild's existing command set, which also removes any
 // stale copies of the shared commands previously deployed to this guild.
