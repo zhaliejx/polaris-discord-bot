@@ -11,7 +11,7 @@ import { config } from "./config.js";
 import { refreshMinecraftStatuses, type MinecraftStatus } from "./services/minecraft.js";
 import { askPolarisAI } from "./services/ai.js";
 import { handleAutomod } from "./services/moderation.js";
-import { closeTicket, createTicket, createTicketFromPanel, postTicketPanel } from "./services/tickets.js";
+import { claimTicket, closeTicket, createTicket, createTicketFromPanel, deleteTicket, postTicketPanel, reopenTicket } from "./services/tickets.js";
 import { createMusic, handleMusicButton } from "./services/music.js";
 import { createSuggestion, handleSuggestionButton, postWelcome } from "./services/community.js";
 import { awardMessageXp, finishGiveaways, guardAuditAction, guardMemberJoin, handleReactionRole } from "./services/features.js";
@@ -160,7 +160,10 @@ client.on("interactionCreate", async (interaction) => {
     if (interaction.isButton()) {
       if (interaction.customId.startsWith("music:")) { if (interaction.guildId && !await isFeatureEnabled(interaction.guildId, "music")) { await interaction.reply({ content: "Music is disabled in this server.", ephemeral: true }); return; } await handleMusicButton(interaction, music); return; }
       if (interaction.customId === "ticket:create") { await createTicketFromPanel(interaction); return; }
+      if (interaction.customId === "ticket:claim") { await claimTicket(interaction); return; }
       if (interaction.customId === "ticket:close") { await closeTicket(interaction); return; }
+      if (interaction.customId === "ticket:reopen") { await reopenTicket(interaction); return; }
+      if (interaction.customId === "ticket:delete") { await deleteTicket(interaction); return; }
       if (await handleSuggestionButton(interaction)) return;
     }
     if (!interaction.isChatInputCommand()) return;
