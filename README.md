@@ -85,6 +85,7 @@ Each configurable area has its own setup command and dedicated panel:
 - `/logs-setup` — Choose the moderation and automod log channel.
 - `/automod-setup` — Toggle protection and invite filtering; optionally set mention thresholds and timeout duration.
 - `/ai-setup [system_prompt]` — Toggle the assistant and optionally save custom instructions.
+- `/safety-setup` — Toggle anti-raid and anti-nuke safeguards; use `/safety` for detailed thresholds.
 - `/autopost-setup add|list|remove` — Manage recurring community posts.
 - `/bumpreminder-setup channel interval` — Configure server-listing reminders.
 - `/vanityrole-setup set|reset` — Configure vanity URL role assignment.
